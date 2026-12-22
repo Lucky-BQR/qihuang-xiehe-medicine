@@ -1,9 +1,9 @@
-// 岐黄 · 协和 医学全科图文典藏 — 52 门顶尖高校双核教材与经典殿堂 × 逐科深挖攻坚 × 交互临床工具引擎
+// 岐黄 · 协和 医学全科图文典藏 — 64 门顶尖高校双核教材与经典殿堂 × 移动端原生App适配 × 全科交互工具引擎
 (function () {
   const DATA = window.MED_DATA || {};
   const STORAGE_KEY = 'qihuang_xiehe_med_progress_v3';
 
-  // 合并全部六阶段深度教材卷（西医 26 门 + 中医 26 门 = 52 门全科与经典专馆）
+  // 合并全部七阶段深度教材卷（西医 32 门 + 中医 32 门 = 64 门全科与经典专馆）
   const mergedWest = [
     ...(DATA.westStage1 || []),
     ...(DATA.westStage2 || []),
@@ -12,7 +12,13 @@
     ...(DATA.westStage5A || []),
     ...(DATA.westStage5B || []),
     ...(DATA.westStage6A || []),
-    ...(DATA.westStage6B || [])
+    ...(DATA.westStage6B || []),
+    ...(DATA.westStage7ChronicA || []),
+    ...(DATA.westStage7ChronicB || []),
+    ...(DATA.westStage7MaternalPeds || []),
+    ...(DATA.westStage7SportsPosture || []),
+    ...(DATA.westStage7GeriatricsSleep || []),
+    ...(DATA.westStage7Genetics || [])
   ];
   const mergedTcm = [
     ...(DATA.tcmStage1 || []),
@@ -28,7 +34,13 @@
     ...(DATA.tcmStage6Jingui || []),
     ...(DATA.tcmStage6Bencao || []),
     ...(DATA.tcmStage6Schools || []),
-    ...(DATA.tcmStage6Diag || [])
+    ...(DATA.tcmStage6Diag || []),
+    ...(DATA.tcmStage7Nanjing || []),
+    ...(DATA.tcmStage7ShanghanHefang || []),
+    ...(DATA.tcmStage7Cases || []),
+    ...(DATA.tcmStage7Constitution || []),
+    ...(DATA.tcmStage7Bonesetting || []),
+    ...(DATA.tcmStage7NiChronic || [])
   ];
 
   // 字段归一化 + 无损合并多卷扩展大词典（160 味中药 / 90 首名方 / 138 经络与董氏奇穴）
@@ -70,7 +82,7 @@
   }
 
   if (DATA.tools) {
-    const extras = [DATA.toolsExtra, DATA.toolsExtra2].filter(Boolean);
+    const extras = [DATA.toolsExtra, DATA.toolsExtra2, DATA.toolsExtra3].filter(Boolean);
     const normMap = { herbs: normalizeHerb, formulas: normalizeFormula, acupoints: normalizeAcupoint };
     ['herbs', 'formulas', 'acupoints'].forEach((k) => {
       if (!Array.isArray(DATA.tools[k])) DATA.tools[k] = [];
@@ -114,6 +126,13 @@
     mobileSidebarOpen: false,
     quizAnswers: {}, // { `${courseId}::${qIdx}`: optIdx }
     selectedSymptoms: ['chill', 'sweat_no', 'neck_stiff'],
+    constitutionAnswers: {}, // { q1: 1..5 }
+    checkupGroup: '全部',
+    checkupKeyword: '',
+    examPoolMode: 'all', // 'all' | 'western' | 'tcm' | 'wrong'
+    examQuestions: [],
+    examAnswers: {},
+    examSubmitted: false,
     calc: {
       abgPh: 7.28, abgPaco2: 28, abgHco3: 13, abgNa: 140, abgCl: 102, abgAlb: 40,
       egfrSex: 'male', egfrAge: 52, egfrScr: 115,
@@ -126,9 +145,12 @@
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { mastered: parsed.mastered || {}, bookmarks: parsed.bookmarks || {}, wrongBook: parsed.wrongBook || {} };
+      }
     } catch (e) {}
-    return { mastered: {}, bookmarks: {} };
+    return { mastered: {}, bookmarks: {}, wrongBook: {} };
   }
 
   function saveProgress() {
@@ -202,9 +224,19 @@
   }
 
   function updateNavHighlight() {
-    document.querySelectorAll('.nav-pill').forEach((btn) => {
+    document.querySelectorAll('.nav-pill, .mb-nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === state.view);
     });
+    const fabToc = document.getElementById('fabOpenDrawer');
+    if (fabToc) fabToc.classList.toggle('hidden', state.view !== 'western' && state.view !== 'tcm');
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (backdrop) backdrop.classList.toggle('open', !!state.mobileSidebarOpen);
+  }
+
+  function syncMobileDrawer() {
+    const backdrop = document.getElementById('mobileDrawerBackdrop');
+    if (backdrop) backdrop.classList.toggle('open', !!state.mobileSidebarOpen);
+    document.body.style.overflow = state.mobileSidebarOpen ? 'hidden' : '';
   }
 
   function scrollToElementById(elId) {
@@ -259,6 +291,10 @@
       { src: 'assets/images/west-chest-ct-lung.jpg', title: '肺段支气管树与胸CT纵隔图', sys: 'western', tag: '西医 · 读片', courseId: 'west-ecg-imaging' },
       { src: 'assets/images/west-icu-monitoring.jpg', title: 'ICU呼吸机与循环血流监测图', sys: 'western', tag: '西医 · 重症', courseId: 'west-icu-abg' },
       { src: 'assets/images/west-thyroid-breast-screen.jpg', title: '甲状腺与乳腺结节影像分级图', sys: 'western', tag: '西医 · 体检', courseId: 'west-ebm-preventive' },
+      { src: 'assets/images/west-maternal-fetal.jpg', title: '孕期胎儿发育与产后盆底修复', sys: 'western', tag: '西医 · 妇幼', courseId: 'west-maternal-peds' },
+      { src: 'assets/images/west-sports-joint-rehab.jpg', title: '运动医学关节韧带与体态力线', sys: 'western', tag: '西医 · 运动', courseId: 'west-sports-posture' },
+      { src: 'assets/images/west-sleep-brain-aging.jpg', title: '睡眠脑电节律与老年认知保护', sys: 'western', tag: '西医 · 睡眠', courseId: 'west-geriatrics-sleep' },
+      { src: 'assets/images/west-precision-genetics.jpg', title: '精准基因测序与CAR-T免疫图', sys: 'western', tag: '西医 · 精准', courseId: 'west-genetics-precision' },
       { src: 'assets/images/tcm-zangxiang-wuxing.jpg', title: '中医藏象学说与五行谐振图', sys: 'tcm', tag: '中医 · 藏象', courseId: 'tcm-basic' },
       { src: 'assets/images/tcm-tongue-atlas.jpg', title: '中医舌诊九宫格经典图谱', sys: 'tcm', tag: '中医 · 舌诊', courseId: 'tcm-diag' },
       { src: 'assets/images/tcm-herbs-formula.jpg', title: '道地本草博物与炮制图鉴', sys: 'tcm', tag: '中医 · 本草', courseId: 'tcm-herb' },
@@ -274,16 +310,20 @@
       { src: 'assets/images/tcm-jingui-scroll.jpg', title: '金匮要略25篇杂病经方长卷', sys: 'tcm', tag: '中医 · 金匮', courseId: 'tcm-jingui-deep' },
       { src: 'assets/images/tcm-shennong-herbs.jpg', title: '神农本草经三品与炮制长卷', sys: 'tcm', tag: '中医 · 本经', courseId: 'tcm-bencao-deep' },
       { src: 'assets/images/tcm-wenbing-huoshen.jpg', title: '温病清凉养阴与火神扶阳双壁', sys: 'tcm', tag: '中医 · 流派', courseId: 'tcm-wenbing-huoshen' },
-      { src: 'assets/images/tcm-abdominal-pulse.jpg', title: '三部脉诊与经方八大腹诊图', sys: 'tcm', tag: '中医 · 四诊', courseId: 'tcm-pulse-tongue-diag' }
+      { src: 'assets/images/tcm-abdominal-pulse.jpg', title: '三部脉诊与经方八大腹诊图', sys: 'tcm', tag: '中医 · 四诊', courseId: 'tcm-pulse-tongue-diag' },
+      { src: 'assets/images/tcm-nanjing-pulse.jpg', title: '难经81难与针灸歌赋绝学长卷', sys: 'tcm', tag: '中医 · 难经', courseId: 'tcm-nanjing-acuges' },
+      { src: 'assets/images/tcm-solar-terms-wheel.jpg', title: '二十四节气九体质食养导引图', sys: 'tcm', tag: '中医 · 节气', courseId: 'tcm-constitution-solar' },
+      { src: 'assets/images/tcm-bonesetting-spine.jpg', title: '中医正骨理筋与脊柱对齐图谱', sys: 'tcm', tag: '中医 · 正骨', courseId: 'tcm-bonesetting-fascia' },
+      { src: 'assets/images/tcm-baidamingyi-scroll.jpg', title: '古今百大名医诊室药案传承卷', sys: 'tcm', tag: '中医 · 百案', courseId: 'tcm-hundred-cases' }
     ];
 
     return `
       <section class="home-hero">
         <div class="hero-content">
-          <div class="hero-badge">协和 / 北医临床全科（${S.westCount}科） × 北中医与经典人纪全传（${S.tcmCount}科） · 百万字级交互图文全书</div>
-          <h1>中西医分治共生 · ${S.totalCourses} 科教材精讲与临床实战殿堂</h1>
+          <div class="hero-badge">协和 / 北医全科与单病种前沿（${S.westCount}科） × 北中医与经典人纪百案（${S.tcmCount}科） · 桌面 & 手机双端全书</div>
+          <h1>中西医分治共生 · ${S.totalCourses} 科终极医学百科与临床交互殿堂</h1>
           <p>
-            西医涵盖八年制全科与<strong>心电影像读片、ICU血气呼吸机、抗菌谱用药、体检RADS急救</strong>；中医纵深打通<strong>倪海厦《人纪》、针灸董氏奇穴、《伤寒论》113方、《金匮要略》25篇、《黄帝内经》全本、《神农本草经》40药对、温病火神与28脉舌腹诊</strong>；每科双模式精读自测，内置临床计算器与中医辨证选方引擎！
+            西医纵深贯通七阶段：八年制全科、读片急救用药、<strong>单病种指南滴定、妇幼产检儿科、运动体态康复、老年睡眠与基因精准治疗</strong>；中医横跨七阶段：教材经典、<strong>人纪五书、针灸董氏奇穴、伤寒398条50合方、金匮、内经、本经、难经、古今百大名医医案、九体质24节气与正骨理筋</strong>；内置五大实战交互引擎！
           </p>
           <div class="hero-stats">
             <div class="stat-box">
@@ -310,21 +350,21 @@
       <section class="dual-portals">
         <div class="portal-card portal-west">
           <div>
-            <div class="portal-kicker">MODERN MEDICINE · 协和 / 北医全科与高阶实战 ${S.westCount} 门</div>
+            <div class="portal-kicker">MODERN MEDICINE · 协和 / 北医七阶段全科与单病种前沿 ${S.westCount} 门</div>
             <h2>现代医学全书（西医殿堂）</h2>
             <p class="portal-desc">
-              六大阶段全覆盖：基础医学 → 桥梁学科 → 临床大科 → 康复营养 → 临床专科 → <strong>心电/CT影像读片、ICU血气呼吸机、抗菌谱与处方用药、体检RADS分级与家庭急救</strong>！
+              七大阶段全覆盖：基础桥梁 → 临床康养 → 八大专科 → 读片ICU用药急救 → <strong>单病种剂量路径、妇幼产检儿科、运动体态康复、老年睡眠与基因精准治疗</strong>！
             </p>
             <div class="portal-stages">
               <div class="mini-stage"><strong>基础 & 桥梁 (8门)</strong><span>解剖·组胚·生理·生化·免疫·病理·药理·诊断</span></div>
-              <div class="mini-stage"><strong>临床 & 康养 (6门)</strong><span>大内科·外骨科·妇儿·神经重症·筋膜康复·营养</span></div>
-              <div class="mini-stage"><strong>临床专科 (8门)</strong><span>眼科·耳鼻喉·口腔·皮肤·精神·感染·肿瘤·麻醉影像</span></div>
-              <div class="mini-stage"><strong>高阶实战专馆 (4门)</strong><span>心电读片·ICU血气呼吸机·临床用药·体检RADS急救</span></div>
+              <div class="mini-stage"><strong>临床与专科 (14门)</strong><span>大内外妇儿·神经康复营养·五官皮肤精神感染肿瘤</span></div>
+              <div class="mini-stage"><strong>临床读片与ICU (4门)</strong><span>心电影像读片·ICU血气呼吸机·抗菌用药·体检急救</span></div>
+              <div class="mini-stage"><strong>单病种与前沿 (6门)</strong><span>心脑代谢全路径·妇幼儿科·体态康复·睡眠·基因精准</span></div>
             </div>
             <div class="portal-preview-strip">
-              <img src="assets/images/west-anatomy-musculoskeletal.jpg" alt="西医解剖图谱" data-lightbox-img="assets/images/west-anatomy-musculoskeletal.jpg" data-lightbox-title="人体运动系统深浅肌群解剖图谱" />
               <img src="assets/images/west-ecg-conduction.jpg" alt="心电传导图谱" data-lightbox-img="assets/images/west-ecg-conduction.jpg" data-lightbox-title="心脏电传导系统与12导联空间解剖图谱" />
-              <img src="assets/images/west-chest-ct-lung.jpg" alt="胸部CT与肺段解剖图" data-lightbox-img="assets/images/west-chest-ct-lung.jpg" data-lightbox-title="肺段支气管树与胸部高清 CT 纵隔解剖彩图" />
+              <img src="assets/images/west-sports-joint-rehab.jpg" alt="运动医学康复图" data-lightbox-img="assets/images/west-sports-joint-rehab.jpg" data-lightbox-title="运动医学膝肩韧带与体态力线康复解剖彩图" />
+              <img src="assets/images/west-precision-genetics.jpg" alt="精准基因免疫图" data-lightbox-img="assets/images/west-precision-genetics.jpg" data-lightbox-title="DNA精准测序、靶向蛋白与CAR-T免疫治疗彩图" />
             </div>
           </div>
           <button class="btn-primary btn-west" data-go-view="western">进入现代医学全书（${S.westCount}门精读 + 逐科深挖） →</button>
@@ -332,21 +372,21 @@
 
         <div class="portal-card portal-tcm">
           <div>
-            <div class="portal-kicker">TRADITIONAL CHINESE MEDICINE · 北中医 + 八大经典大家专馆 ${S.tcmCount} 门</div>
+            <div class="portal-kicker">TRADITIONAL CHINESE MEDICINE · 北中医 + 十四大经典与实战专馆 ${S.tcmCount} 门</div>
             <h2>传统医学全书（中医殿堂）</h2>
             <p class="portal-desc">
-              六大阶段纵深打通：四大基石 → 四大经典 → 全科临床 → 针推外治 → 五官皮肛男科流派 → <strong>倪海厦人纪、针灸董氏奇穴、伤寒113方、金匮25篇、内经全本、本经40药对、温病火神、28脉舌腹诊</strong>！
+              七大阶段纵深打通：四大基石与经典 → 临床针推专科 → 人纪/奇穴/伤寒/金匮/内经/本经/火神/腹诊 → <strong>难经歌赋、伤寒398条50合方、古今百大名医医案、九体质24节气与正骨理筋</strong>！
             </p>
             <div class="portal-stages">
-              <div class="mini-stage"><strong>基石 & 经典 (8门)</strong><span>中基·舌脉·本草·方剂·内经伤寒金匮温病</span></div>
-              <div class="mini-stage"><strong>临床 & 针推 (4门)</strong><span>中医内科24病·外妇儿骨伤·十四经·推拿</span></div>
-              <div class="mini-stage"><strong>专科与炮制 (6门)</strong><span>五官·皮肛·男科·各家流派·炮制·疑难医案</span></div>
-              <div class="mini-stage"><strong>八大殿堂专馆 (8门)</strong><span>人纪·奇穴·伤寒·金匮·内经·本经·火神·腹诊</span></div>
+              <div class="mini-stage"><strong>基石 & 临床 (12门)</strong><span>中基·中诊·中药·方剂·四大经典·内妇儿骨伤针推</span></div>
+              <div class="mini-stage"><strong>专科与炮制 (6门)</strong><span>五官·皮肛·男科·各家流派·炮制食养·疑难医案</span></div>
+              <div class="mini-stage"><strong>经典大家真传 (8门)</strong><span>人纪·奇穴·伤寒·金匮·内经·本经·火神·28脉腹诊</span></div>
+              <div class="mini-stage"><strong>百案合方养生 (6门)</strong><span>难经歌赋·398条50合方·百大医案·九体质节气·正骨</span></div>
             </div>
             <div class="portal-preview-strip">
               <img src="assets/images/tcm-ni-renji-system.jpg" alt="倪海厦人纪长卷" data-lightbox-img="assets/images/tcm-ni-renji-system.jpg" data-lightbox-title="倪海厦《人纪》五书气化传承长卷" />
-              <img src="assets/images/tcm-jingui-scroll.jpg" alt="金匮要略杂病长卷" data-lightbox-img="assets/images/tcm-jingui-scroll.jpg" data-lightbox-title="《金匮要略》脏腑经络杂病论治全谱长卷" />
-              <img src="assets/images/tcm-abdominal-pulse.jpg" alt="脉诊腹诊工笔图" data-lightbox-img="assets/images/tcm-abdominal-pulse.jpg" data-lightbox-title="中医寸关尺三部脉诊与经方八大腹诊工笔图" />
+              <img src="assets/images/tcm-solar-terms-wheel.jpg" alt="二十四节气食养图" data-lightbox-img="assets/images/tcm-solar-terms-wheel.jpg" data-lightbox-title="二十四节气顺时养生与九种体质食养导引长卷" />
+              <img src="assets/images/tcm-baidamingyi-scroll.jpg" alt="古今百大名医长卷" data-lightbox-img="assets/images/tcm-baidamingyi-scroll.jpg" data-lightbox-title="古今百大名医诊室药案传承工笔长卷" />
             </div>
           </div>
           <button class="btn-primary btn-tcm" data-go-view="tcm">进入传统医学全书（${S.tcmCount}门精读 + 逐科深挖） →</button>
@@ -385,19 +425,28 @@
         </div>
         <div class="cards-grid-3">
           <div class="info-card">
-            <h4>🧮 西医临床公式与血气计算器 <span class="badge">实时交互</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">输入数值秒算动脉血气 ABG 酸碱失衡与 AG 间隙、CKD-EPI 肾功能 eGFR、房颤 CHA₂DS₂-VASc 抗凝评分、BMI/潮气量/MAP/校正血钙。</p>
-            <button class="btn-outline" data-go-tool="calc">打开临床计算器 →</button>
+            <h4>🧮 西医计算器 & 🩺 体检异常速查 <span class="badge">实时交互</span></h4>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">ABG 血气/eGFR/房颤评分/BMI 一键算，外加 24 项高频体检异常指标红黄绿灯速查与挂号指引。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" data-go-tool="calc">临床计算器 →</button>
+              <button class="btn-outline" data-go-tool="checkup">体检速查 →</button>
+            </div>
           </div>
           <div class="info-card">
-            <h4>🧭 中医辨证速筛与选方选穴向导 <span class="badge">智能匹配</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">自由勾选 24 项四诊症状或一键选 8 大高频主诉，实时匹配核心证候、仲景经方/名方与正经/董氏奇穴配穴方案。</p>
-            <button class="btn-outline" data-go-tool="tcmguide">打开辨证向导 →</button>
+            <h4>🌿 九种体质测评 & 🧭 经方选穴向导 <span class="badge">智能辨体</span></h4>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">18 题测出九维中医体质与专属食养艾灸方案，叠加 24 项四诊症状自由勾选匹配经方与董氏奇穴。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" data-go-tool="constitution">九体质测评 →</button>
+              <button class="btn-outline" data-go-tool="tcmguide">辨证选方 →</button>
+            </div>
           </div>
           <div class="info-card">
-            <h4>🌿 本草 · 经方 · 腧穴 · 检验大词典 <span class="badge">${S.totalDict}词条</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">覆盖 ${DATA.tools.herbs.length} 味中药、${DATA.tools.formulas.length} 首经方名方、${DATA.tools.acupoints.length} 大经络与董氏奇穴、子午流注实时时钟、危急值与肌骨试验。</p>
-            <button class="btn-outline" data-go-tool="herbs">浏览全科词典 →</button>
+            <h4>🎓 全站模拟考场 & 📚 ${S.totalDict}词条大词典 <span class="badge">${S.quizzes}题库</span></h4>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">随机组卷模拟执业医/经方考核并自动沉淀错题本，内置 ${DATA.tools.herbs.length} 味中药、${DATA.tools.formulas.length} 首名方、${DATA.tools.acupoints.length} 穴。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" data-go-tool="exam">进入考场 →</button>
+              <button class="btn-outline" data-go-tool="herbs">浏览词典 →</button>
+            </div>
           </div>
         </div>
       </section>
@@ -518,8 +567,11 @@
         <!-- 左侧顶尖高校课程大纲树 -->
         <aside class="sidebar ${state.mobileSidebarOpen ? 'mobile-open' : ''}">
           <div class="sidebar-head">
-            <h2>${isWest ? '现代医学 · 协和/北医体系' : '传统医学 · 北中医体系'}</h2>
-            <p>六阶段全覆盖（共 ${courses.length} 门学科）</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <h2>${isWest ? '现代医学 · 协和/北医体系' : '传统医学 · 北中医体系'}</h2>
+              <button class="sidebar-close-mobile" id="closeMobileDrawerBtn" aria-label="关闭学科目录">✕</button>
+            </div>
+            <p>七阶段全覆盖（共 ${courses.length} 门学科）</p>
             <div class="progress-bar-wrap">
               <div class="progress-label">
                 <span>学习掌握进度</span>
@@ -906,14 +958,245 @@
     return { abgHtml, egfrHtml, chaHtml, genHtml };
   }
 
+  // 模拟考场随机抽题助手
+  function buildExamPool(mode) {
+    const allQ = [];
+    const addFrom = (courses, sys) => {
+      courses.forEach((c) => {
+        const dd = DEEP_DIVES[c.id];
+        if (!dd || !Array.isArray(dd.quizzes)) return;
+        dd.quizzes.forEach((qz, qIdx) => {
+          allQ.push({
+            uid: `${c.id}::${qIdx}`,
+            courseId: c.id,
+            courseTitle: c.title,
+            system: sys,
+            ...qz
+          });
+        });
+      });
+    };
+    if (mode === 'western') addFrom(WEST_COURSES, 'western');
+    else if (mode === 'tcm') addFrom(TCM_COURSES, 'tcm');
+    else { addFrom(WEST_COURSES, 'western'); addFrom(TCM_COURSES, 'tcm'); }
+    if (mode === 'wrong') {
+      const wb = state.progress.wrongBook || {};
+      return allQ.filter((x) => wb[x.uid]);
+    }
+    const copy = [...allQ];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, 10);
+  }
+
   // ===================== 3. 全科词典与临床速查库 =====================
   function renderTools() {
     const t = DATA.tools;
+    const v2 = DATA.interactiveToolsV2 || { constitutionQuestions: [], constitutionProfiles: {}, checkupItems: [] };
     const tab = state.activeToolTab;
     const nowHour = new Date().getHours();
     let bodyHtml = '';
 
-    if (tab === 'calc') {
+    if (tab === 'constitution') {
+      const qs = v2.constitutionQuestions || [];
+      const profs = v2.constitutionProfiles || {};
+      const ans = state.constitutionAnswers || {};
+      const answeredCount = Object.keys(ans).length;
+      const scaleLabels = ['没有(1)', '很少(2)', '有时(3)', '经常(4)', '总是(5)'];
+      const scores = {};
+      Object.keys(profs).forEach((k) => { scores[k] = { raw: 0, cnt: 0, pct: 0 }; });
+      qs.forEach((q) => {
+        if (ans[q.id]) {
+          scores[q.type].raw += Number(ans[q.id]);
+          scores[q.type].cnt += 1;
+        }
+      });
+      Object.keys(scores).forEach((k) => {
+        if (scores[k].cnt > 0) {
+          scores[k].pct = Math.round(((scores[k].raw - scores[k].cnt) / (scores[k].cnt * 4)) * 100);
+        }
+      });
+      const biased = Object.entries(scores)
+        .filter(([k, v]) => k !== 'pinghe' && v.cnt > 0)
+        .sort((a, b) => b[1].pct - a[1].pct);
+      const topBiased = biased[0];
+      let mainKey = 'pinghe';
+      if (topBiased && topBiased[1].pct >= 40) mainKey = topBiased[0];
+      else if (scores.pinghe && scores.pinghe.cnt > 0 && scores.pinghe.pct < 50 && topBiased) mainKey = topBiased[0];
+      const mainProf = profs[mainKey];
+      const secondBiased = biased.filter(([k, v]) => k !== mainKey && v.pct >= 45).slice(0, 2);
+
+      bodyHtml = `
+        <div class="tcm-guide-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0;color:#1b4332;font-size:18px;">🌿 中医九种体质交互测评系统（已完成 ${answeredCount} / ${qs.length} 题）</h3>
+              <div style="font-size:13px;color:#57534e;margin-top:4px;">按近一年身体感受点击 1–5 分，每点一题下方实时刷新九维体质得分与专属调养方案：</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="preset-btn" data-const-demo="yangxu">模拟：阳虚痰湿型</button>
+              <button class="preset-btn" data-const-demo="qiyu">模拟：气郁阴虚型</button>
+              <button class="btn-outline" data-const-reset="1">重置测评</button>
+            </div>
+          </div>
+
+          <div class="const-quiz-list">
+            ${qs.map((q, idx) => `
+              <div class="const-q-card">
+                <div class="const-q-text">${idx + 1}. ${escHtml(q.text)}</div>
+                <div class="const-scale">
+                  ${[1, 2, 3, 4, 5].map((v) => `
+                    <button class="scale-btn ${ans[q.id] === v ? 'active' : ''}" data-const-q="${q.id}" data-const-val="${v}">${scaleLabels[v - 1]}</button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${answeredCount >= 3 && mainProf ? `
+            <div class="match-pattern-card" style="border-left-color:${mainProf.color};">
+              <div class="match-pattern-head">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <h4 style="margin:0;font-size:17.5px;color:${mainProf.color};">主导体质倾向：${escHtml(mainProf.name)}</h4>
+                  <span class="match-score-pill">${escHtml(mainProf.badge)}</span>
+                  ${secondBiased.length ? `<span class="badge">兼夹倾向：${secondBiased.map(([k, v]) => `${profs[k].name.split('（')[0]} ${v.pct}%`).join('、')}</span>` : ''}
+                </div>
+                <button class="btn-outline" data-jump-system="tcm" data-jump-course="${mainProf.courseId}">📖 精读专属调养专馆 →</button>
+              </div>
+              <div class="const-bar-grid">
+                ${Object.entries(profs).map(([k, p]) => `
+                  <div class="const-bar-item">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                      <span>${escHtml(p.name.split('（')[0])}</span>
+                      <span style="color:${p.color};">${scores[k].pct}%</span>
+                    </div>
+                    <div class="const-bar-track"><div class="const-bar-fill" style="width:${scores[k].pct}%;background:${p.color};"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="match-line"><strong>体质核心画像：</strong>${escHtml(mainProf.summary)}</div>
+              <div class="match-line" style="color:#15803d;"><strong>饮食与茶饮方案：</strong>${escHtml(mainProf.diet)}</div>
+              <div class="match-line" style="color:#78350f;"><strong>经典经方参考：</strong>${escHtml(mainProf.formula)}</div>
+              <div class="match-line" style="color:#1b4332;"><strong>经络艾灸与导引：</strong>${escHtml(mainProf.acupoints)}</div>
+            </div>
+          ` : `
+            <div class="info-card" style="text-align:center;color:var(--text-muted);">
+              请至少作答 3 道题（或点击上方“模拟体质”按钮）立即生成九维体质柱状图与定制调养处方！
+            </div>
+          `}
+        </div>
+      `;
+    } else if (tab === 'checkup') {
+      const items = v2.checkupItems || [];
+      const groups = ['全部', ...Array.from(new Set(items.map((x) => x.group)))];
+      const kw = (state.checkupKeyword || '').trim().toLowerCase();
+      const filtered = items.filter((x) => {
+        if (state.checkupGroup !== '全部' && x.group !== state.checkupGroup) return false;
+        if (!kw) return true;
+        return (x.name + x.group + x.dept + x.summary + x.action).toLowerCase().includes(kw);
+      });
+      const badgeMap = { ok: '🟢 多为良性/常规随访', warn: '🟠 建议专科规范评估', danger: '🔴 高度警惕/尽快就诊' };
+      bodyHtml = `
+        <div class="filter-toolbar">
+          <div class="chip-group">
+            ${groups.map((g) => `<button class="chip ${state.checkupGroup === g ? 'active' : ''}" data-checkup-group="${escHtml(g)}">${escHtml(g)}</button>`).join('')}
+          </div>
+          <input id="checkupSearchInput" class="inline-input" type="text" value="${escHtml(state.checkupKeyword)}" placeholder="搜体检异常词：如 结节、脂肪肝、HPV、CEA、尿酸、幽门..." />
+        </div>
+        ${filtered.map((x) => `
+          <div class="checkup-card level-${x.level}">
+            <div class="match-pattern-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h4 style="margin:0;font-size:16px;color:var(--text);">${escHtml(x.name)}</h4>
+                <span class="badge">${badgeMap[x.level] || ''}</span>
+                <span class="badge" style="background:#eff6ff;color:#1e3a8a;">推荐挂号：${escHtml(x.dept)}</span>
+              </div>
+              <button class="btn-outline" data-jump-system="western" data-jump-course="${x.courseId}">📖 看详尽指南 →</button>
+            </div>
+            <div class="match-line"><strong>真相解读：</strong>${escHtml(x.summary)}</div>
+            <div class="match-line" style="color:#0f766e;"><strong>下一步行动路线：</strong>${escHtml(x.action)}</div>
+          </div>
+        `).join('')}
+      `;
+    } else if (tab === 'exam') {
+      const wbCount = Object.keys(state.progress.wrongBook || {}).length;
+      if (!state.examQuestions.length) {
+        state.examQuestions = buildExamPool(state.examPoolMode);
+      }
+      const eqs = state.examQuestions;
+      const doneCnt = Object.keys(state.examAnswers).length;
+      let correctCnt = 0;
+      if (state.examSubmitted) {
+        eqs.forEach((q) => { if (state.examAnswers[q.uid] === q.answer) correctCnt++; });
+      }
+      const scorePct = eqs.length ? Math.round((correctCnt / eqs.length) * 100) : 0;
+      bodyHtml = `
+        <div class="exam-toolbar">
+          <div>
+            <h3 style="margin:0;font-size:18px;">🎓 执业医师 / 经方临床随机模拟考场（全站总题库 ${SITE_STATS.quizzes} 题）</h3>
+            <div style="font-size:13px;opacity:0.88;margin-top:4px;">自由选择抽卷范围，交卷自动判分并把做错的临床病例题收入个人错题本（当前错题本：${wbCount} 题）</div>
+          </div>
+          <div class="exam-mode-btns">
+            <button class="exam-btn ${state.examPoolMode === 'all' ? 'active' : ''}" data-exam-start="all">🎲 全科混考10题</button>
+            <button class="exam-btn ${state.examPoolMode === 'western' ? 'active' : ''}" data-exam-start="western">🩺 西医执业10题</button>
+            <button class="exam-btn ${state.examPoolMode === 'tcm' ? 'active' : ''}" data-exam-start="tcm">🌿 中医经方10题</button>
+            <button class="exam-btn ${state.examPoolMode === 'wrong' ? 'active' : ''}" data-exam-start="wrong">📕 错题本复盘 (${wbCount})</button>
+          </div>
+        </div>
+
+        ${state.examSubmitted && eqs.length ? `
+          <div class="calc-result-box ${scorePct >= 80 ? 'level-ok' : (scorePct >= 60 ? 'level-warn' : 'level-danger')}" style="margin-bottom:16px;">
+            <div style="font-size:17px;font-weight:900;">本次模拟考成绩：${scorePct} 分（答对 ${correctCnt} / ${eqs.length} 题）${scorePct >= 80 ? ' · 🏆 主治/经方高手水准！' : (scorePct >= 60 ? ' · 👍 基础扎实，建议复盘错题！' : ' · 💡 错题已自动收录错题本，建议对应专馆深读！')}</div>
+          </div>
+        ` : ''}
+
+        ${eqs.length ? `
+          <div class="quiz-stack">
+            ${eqs.map((qz, idx) => {
+              const chosen = state.examAnswers[qz.uid];
+              const showRes = state.examSubmitted;
+              return `
+                <div class="quiz-card">
+                  <div class="quiz-q">
+                    <span class="badge" style="margin-right:6px;">${qz.system === 'western' ? '西医' : '中医'} · ${escHtml(qz.courseTitle.slice(0, 10))}</span>
+                    <span>第 ${idx + 1} 题：${fmtRich(qz.q)}</span>
+                  </div>
+                  <div class="quiz-options">
+                    ${qz.options.map((opt, oIdx) => {
+                      let cls = '';
+                      if (showRes) {
+                        if (oIdx === qz.answer) cls = 'opt-correct';
+                        else if (oIdx === chosen) cls = 'opt-wrong';
+                      } else if (chosen === oIdx) {
+                        cls = 'active-mark';
+                      }
+                      return `<button class="quiz-opt-btn ${cls}" style="${!showRes && chosen === oIdx ? 'border-color:var(--accent);background:var(--accent-soft);font-weight:700;' : ''}" data-exam-uid="${escHtml(qz.uid)}" data-exam-opt="${oIdx}">${fmtRich(opt)}</button>`;
+                    }).join('')}
+                  </div>
+                  ${showRes ? `
+                    <div class="quiz-explain">
+                      <strong>${chosen === qz.answer ? '✅ 回答正确！' : `❌ 正确答案是第 ${['A', 'B', 'C', 'D'][qz.answer] || ''} 项（已加入错题本）。`}</strong>
+                      <div style="margin-top:4px;">${fmtRich(qz.explanation)}</div>
+                      <button class="btn-outline" style="margin-top:8px;padding:4px 10px;font-size:12px;" data-jump-system="${qz.system}" data-jump-course="${qz.courseId}">跳转精读本科教材 →</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;align-items:center;">
+            ${!state.examSubmitted ? `<button class="btn-primary btn-west" style="width:auto;padding:12px 26px;" data-exam-submit="1">📝 一键交卷并自动判分（已答 ${doneCnt}/${eqs.length}）</button>` : `<button class="btn-primary btn-tcm" style="width:auto;padding:12px 26px;" data-exam-start="${state.examPoolMode}">🔄 再抽一套新卷</button>`}
+            ${wbCount > 0 ? `<button class="btn-outline" data-exam-clear-wrong="1">清空错题本</button>` : ''}
+          </div>
+        ` : `
+          <div class="info-card" style="text-align:center;padding:32px;color:var(--text-muted);">
+            错题本目前空空如也！点击上方「全科混考10题」开启一场模拟考核吧。
+          </div>
+        `}
+      `;
+    } else if (tab === 'calc') {
       const c = state.calc;
       const res = buildCalcResultsHtml();
       const chaItems = [
@@ -1258,14 +1541,17 @@
       </div>
 
       <div class="tools-tabs">
-        <button class="tool-tab ${tab === 'calc' ? 'active' : ''}" data-tool-tab="calc">🧮 西医临床计算器 (4)</button>
-        <button class="tool-tab ${tab === 'tcmguide' ? 'active' : ''}" data-tool-tab="tcmguide">🧭 中医辨证选方选穴</button>
-        <button class="tool-tab ${tab === 'crossref' ? 'active' : ''}" data-tool-tab="crossref">⇄ 中西医互参 (${t.crossReference.length})</button>
-        <button class="tool-tab ${tab === 'herbs' ? 'active' : ''}" data-tool-tab="herbs">🌿 高频中药词典 (${t.herbs.length})</button>
-        <button class="tool-tab ${tab === 'formulas' ? 'active' : ''}" data-tool-tab="formulas">📜 经方与名方库 (${t.formulas.length})</button>
-        <button class="tool-tab ${tab === 'acupoints' ? 'active' : ''}" data-tool-tab="acupoints">📍 腧穴与子午流注 (${t.acupoints.length})</button>
+        <button class="tool-tab ${tab === 'calc' ? 'active' : ''}" data-tool-tab="calc">🧮 西医计算器 (4)</button>
+        <button class="tool-tab ${tab === 'checkup' ? 'active' : ''}" data-tool-tab="checkup">🩺 体检异常速查 (${(v2.checkupItems || []).length})</button>
+        <button class="tool-tab ${tab === 'constitution' ? 'active' : ''}" data-tool-tab="constitution">🌿 九种体质测评</button>
+        <button class="tool-tab ${tab === 'tcmguide' ? 'active' : ''}" data-tool-tab="tcmguide">🧭 辨证选方选穴</button>
+        <button class="tool-tab ${tab === 'exam' ? 'active' : ''}" data-tool-tab="exam">🎓 模拟考场 (${SITE_STATS.quizzes}题)</button>
+        <button class="tool-tab ${tab === 'crossref' ? 'active' : ''}" data-tool-tab="crossref">⇄ 中西互参 (${t.crossReference.length})</button>
+        <button class="tool-tab ${tab === 'herbs' ? 'active' : ''}" data-tool-tab="herbs">🪴 中药词典 (${t.herbs.length})</button>
+        <button class="tool-tab ${tab === 'formulas' ? 'active' : ''}" data-tool-tab="formulas">📜 经方名方 (${t.formulas.length})</button>
+        <button class="tool-tab ${tab === 'acupoints' ? 'active' : ''}" data-tool-tab="acupoints">📍 腧穴流注 (${t.acupoints.length})</button>
         <button class="tool-tab ${tab === 'labs' ? 'active' : ''}" data-tool-tab="labs">🧪 检验危急值 (${t.labValues.length})</button>
-        <button class="tool-tab ${tab === 'ortho' ? 'active' : ''}" data-tool-tab="ortho">🦴 肌骨检查 (${t.orthoTests.length})</button>
+        <button class="tool-tab ${tab === 'ortho' ? 'active' : ''}" data-tool-tab="ortho">🦴 肌骨试验 (${t.orthoTests.length})</button>
       </div>
 
       ${bodyHtml}
@@ -1470,6 +1756,17 @@
       });
     });
 
+    (DATA.interactiveToolsV2?.checkupItems || []).forEach((ck) => {
+      items.push({
+        scope: 'tools',
+        badge: '体检速查',
+        title: `${ck.name}（${ck.dept}）`,
+        desc: ck.summary,
+        text: (ck.name + ' ' + ck.group + ' ' + ck.dept + ' ' + ck.summary + ' ' + ck.action).toLowerCase(),
+        action: () => { state.checkupGroup = '全部'; state.checkupKeyword = ck.name.split('（')[0].split('/')[0].trim(); navigate('tools', { toolTab: 'checkup' }); }
+      });
+    });
+
     (DATA.imaCatalog?.knowledgeBases || []).forEach((kb) => {
       const booksText = (kb.folders || []).flatMap((f) => [f.name, ...(f.books || [])]).join(' ');
       items.push({
@@ -1485,7 +1782,12 @@
     return items;
   }
 
-  const searchIndex = buildSearchIndex();
+  // 延迟懒加载全文索引：首屏 0 阻塞秒开，首次点击搜索时瞬间构建并缓存
+  let _cachedSearchIndex = null;
+  function getSearchIndex() {
+    if (!_cachedSearchIndex) _cachedSearchIndex = buildSearchIndex();
+    return _cachedSearchIndex;
+  }
   let currentSearchMatches = [];
 
   function renderSearchResults() {
@@ -1493,7 +1795,7 @@
     const container = document.getElementById('searchResults');
     const kw = (input.value || '').trim().toLowerCase();
 
-    const list = searchIndex.filter((item) => {
+    const list = getSearchIndex().filter((item) => {
       if (state.searchScope !== 'all' && item.scope !== state.searchScope) return false;
       if (!kw) return true;
       return kw.split(/\s+/).every((part) => item.text.includes(part));
@@ -1551,6 +1853,7 @@
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'ima') root.innerHTML = renderImaCatalog();
+    syncMobileDrawer();
     bindDynamicInputs();
   }
 
@@ -1561,7 +1864,8 @@
       ['formulaSearchInput', 'formulaKeyword'],
       ['acupointSearchInput', 'acupointKeyword'],
       ['labSearchInput', 'labKeyword'],
-      ['orthoSearchInput', 'orthoKeyword']
+      ['orthoSearchInput', 'orthoKeyword'],
+      ['checkupSearchInput', 'checkupKeyword']
     ];
     map.forEach(([id, key]) => {
       const el = document.getElementById(id);
@@ -1591,14 +1895,32 @@
   document.addEventListener('click', (e) => {
     const target = e.target;
 
-    const navPill = target.closest('.nav-pill');
+    const navPill = target.closest('.nav-pill, .mb-nav-item');
     if (navPill) { navigate(navPill.dataset.view); return; }
 
     if (target.closest('#brandBtn')) { navigate('home'); return; }
 
-    if (target.closest('#mobileSidebarBtn')) {
-      if (state.view !== 'western' && state.view !== 'tcm') navigate('western');
-      else { state.mobileSidebarOpen = !state.mobileSidebarOpen; render(); }
+    if (target.closest('#mobileSidebarBtn') || target.closest('#fabOpenDrawer')) {
+      if (state.view !== 'western' && state.view !== 'tcm') {
+        state.mobileSidebarOpen = true;
+        navigate('western');
+        state.mobileSidebarOpen = true;
+        render();
+      } else {
+        state.mobileSidebarOpen = !state.mobileSidebarOpen;
+        render();
+      }
+      return;
+    }
+
+    if (target.closest('#closeMobileDrawerBtn') || target.id === 'mobileDrawerBackdrop') {
+      state.mobileSidebarOpen = false;
+      render();
+      return;
+    }
+
+    if (target.closest('#fabScrollTop')) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -1698,6 +2020,75 @@
 
     if (target.closest('[data-tcm-clear]')) {
       state.selectedSymptoms = [];
+      render();
+      return;
+    }
+
+    const constBtn = target.closest('[data-const-q]');
+    if (constBtn) {
+      state.constitutionAnswers[constBtn.dataset.constQ] = Number(constBtn.dataset.constVal);
+      render();
+      return;
+    }
+
+    const constDemo = target.closest('[data-const-demo]');
+    if (constDemo) {
+      const m = constDemo.dataset.constDemo;
+      if (m === 'yangxu') {
+        state.constitutionAnswers = { q1: 2, q2: 2, q3: 3, q4: 3, q5: 5, q6: 4, q7: 1, q8: 1, q9: 4, q10: 4, q11: 1, q12: 2, q13: 2, q14: 2, q15: 2, q16: 1, q17: 2, q18: 1 };
+      } else {
+        state.constitutionAnswers = { q1: 2, q2: 2, q3: 2, q4: 2, q5: 2, q6: 1, q7: 4, q8: 4, q9: 2, q10: 2, q11: 2, q12: 2, q13: 3, q14: 3, q15: 5, q16: 5, q17: 2, q18: 1 };
+      }
+      render();
+      return;
+    }
+
+    if (target.closest('[data-const-reset]')) {
+      state.constitutionAnswers = {};
+      render();
+      return;
+    }
+
+    const ckGroup = target.closest('[data-checkup-group]');
+    if (ckGroup) {
+      state.checkupGroup = ckGroup.dataset.checkupGroup;
+      render();
+      return;
+    }
+
+    const exStart = target.closest('[data-exam-start]');
+    if (exStart) {
+      state.examPoolMode = exStart.dataset.examStart;
+      state.examQuestions = buildExamPool(state.examPoolMode);
+      state.examAnswers = {};
+      state.examSubmitted = false;
+      render();
+      return;
+    }
+
+    const exOpt = target.closest('[data-exam-uid]');
+    if (exOpt && !state.examSubmitted) {
+      state.examAnswers[exOpt.dataset.examUid] = Number(exOpt.dataset.examOpt);
+      render();
+      return;
+    }
+
+    if (target.closest('[data-exam-submit]')) {
+      state.examSubmitted = true;
+      state.progress.wrongBook = state.progress.wrongBook || {};
+      state.examQuestions.forEach((qz) => {
+        if (state.examAnswers[qz.uid] !== qz.answer) state.progress.wrongBook[qz.uid] = true;
+        else if (state.examPoolMode === 'wrong') delete state.progress.wrongBook[qz.uid];
+      });
+      saveProgress();
+      render();
+      return;
+    }
+
+    if (target.closest('[data-exam-clear-wrong]')) {
+      state.progress.wrongBook = {};
+      saveProgress();
+      if (state.examPoolMode === 'wrong') state.examQuestions = [];
       render();
       return;
     }

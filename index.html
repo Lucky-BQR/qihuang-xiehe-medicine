@@ -2,9 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>岐黄 · 协和 医学全科图文典藏 — 中西医双体系高校教材级知识全书</title>
-  <meta name="description" content="严格对标北京协和医学院/北京大学医学部（现代医学）与北京中医药大学（传统医学）高校课程体系，独立分馆、详尽图文精讲、经典译注、临床病案与全科方药穴位检验大词典。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2942" />
+  <title>岐黄 · 协和 医学全科图文典藏 — 中西医双体系64科交互全书</title>
+  <meta name="description" content="对标北京协和医学院/北京大学医学部（现代医学32门）与北京中医药大学及经典大家（传统医学32门），独立分馆、详尽图文精讲、经典译注、临床计算器、九体质测评、模拟考场与全科大词典。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-home">
@@ -15,7 +16,7 @@
         <span class="brand-emblem">医</span>
         <div class="brand-text">
           <div class="brand-title">岐黄 · 协和 医学全科图文典藏</div>
-          <div class="brand-sub">协和/北医 × 北中医 · 高校教材级图文全书</div>
+          <div class="brand-sub">协和/北医 × 北中医 · 64科图文全书</div>
         </div>
       </div>
 
@@ -27,7 +28,7 @@
         <button class="nav-pill nav-tcm" data-view="tcm">
           <span class="dot dot-tcm"></span>中医全书
         </button>
-        <button class="nav-pill" data-view="tools">全科词典</button>
+        <button class="nav-pill" data-view="tools">工具词典</button>
         <button class="nav-pill" data-view="ima">参考书目</button>
       </nav>
 
@@ -40,13 +41,46 @@
           <span>全文检索</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="展开课程目录" title="课程目录">☰</button>
+        <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="展开学科目录" title="学科目录">📑 目录</button>
       </div>
     </div>
   </header>
 
+  <!-- 移动端侧滑抽屉暗色遮罩 -->
+  <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+
   <!-- 主内容挂载容器 -->
   <main id="appRoot" class="app-root"></main>
+
+  <!-- 移动端右下角悬浮快捷操作（单手切换学科 & 一键回顶） -->
+  <div id="mobileFabStack" class="mobile-fab-stack" aria-label="快捷悬浮操作">
+    <button class="mobile-fab fab-toc hidden" id="fabOpenDrawer" title="打开学科目录" aria-label="打开学科目录">📑</button>
+    <button class="mobile-fab fab-top" id="fabScrollTop" title="返回顶部" aria-label="返回顶部">↑</button>
+  </div>
+
+  <!-- 移动端原生 App 式底部固定导航栏 -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端主导航">
+    <button class="mb-nav-item active" data-view="home">
+      <span class="mb-icon">🏛️</span>
+      <span class="mb-label">首页</span>
+    </button>
+    <button class="mb-nav-item" data-view="western">
+      <span class="mb-icon">🩺</span>
+      <span class="mb-label">西医</span>
+    </button>
+    <button class="mb-nav-item" data-view="tcm">
+      <span class="mb-icon">🌿</span>
+      <span class="mb-label">中医</span>
+    </button>
+    <button class="mb-nav-item" data-view="tools">
+      <span class="mb-icon">🧰</span>
+      <span class="mb-label">工具词典</span>
+    </button>
+    <button class="mb-nav-item" data-view="ima">
+      <span class="mb-icon">📚</span>
+      <span class="mb-label">书目</span>
+    </button>
+  </nav>
 
   <!-- 全站检索弹窗 -->
   <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="全站医学知识检索">
@@ -56,14 +90,14 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input id="globalSearchInput" type="text" placeholder="全文检索：如 冠心病、小柴胡汤、足三里、解剖列车、桂枝汤、糖尿病、血钾、Lachman、病机十九条..." autocomplete="off" />
+        <input id="globalSearchInput" type="text" placeholder="全文检索64科：如 心电图、小柴胡汤、董氏奇穴、产检、CBT-I、八段锦、药对、血气..." autocomplete="off" />
         <button id="closeSearchBtn" class="icon-close" aria-label="关闭搜索">✕</button>
       </div>
       <div class="search-filters" id="searchFilters">
         <button class="chip active" data-scope="all">全部内容</button>
-        <button class="chip" data-scope="western">西医教材章节</button>
-        <button class="chip" data-scope="tcm">中医教材与经典</button>
-        <button class="chip" data-scope="tools">中药/方剂/穴位/检验/肌骨</button>
+        <button class="chip" data-scope="western">西医32科</button>
+        <button class="chip" data-scope="tcm">中医32科</button>
+        <button class="chip" data-scope="tools">中药/方剂/穴位/检验</button>
         <button class="chip" data-scope="ima">参考书目</button>
       </div>
       <div id="searchResults" class="search-results"></div>
@@ -86,7 +120,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>岐黄 · 协和 医学全科图文典藏</strong> · 现代医学（协和/北医体系）与传统医学（北中医体系）独立分馆精编全书，零依赖离线可查。
+        <strong>岐黄 · 协和 医学全科图文典藏</strong> · 现代医学（32科）与传统医学（32科）独立分馆精编全书，电脑与手机双端自适应、零依赖离线可查。
       </div>
       <div class="footer-disclaimer">
         学术声明：本站内容用于系统化医学学习、理论精读与临床知识查阅，不替代执业医师面对面诊疗；急危重症请立即拨打 120 或前往急诊。
@@ -94,7 +128,7 @@
     </div>
   </footer>
 
-  <!-- 零构建依赖的模块化教材、52科深挖攻坚、交互工具与全科词典数据集 -->
+  <!-- 零构建依赖的模块化教材、64科深挖攻坚、交互工具与全科词典数据集 -->
   <script src="./data/svg-diagrams.js"></script>
   <script src="./data/ima-catalog.js"></script>
   <script src="./data/western-courses.js"></script>
@@ -106,6 +140,12 @@
   <script src="./data/west-stage5-subspecialty-b.js"></script>
   <script src="./data/west-stage6-diagnostics-a.js"></script>
   <script src="./data/west-stage6-diagnostics-b.js"></script>
+  <script src="./data/west-stage7-chronic-a.js"></script>
+  <script src="./data/west-stage7-chronic-b.js"></script>
+  <script src="./data/west-stage7-maternal-peds.js"></script>
+  <script src="./data/west-stage7-sports-posture.js"></script>
+  <script src="./data/west-stage7-geriatrics-sleep.js"></script>
+  <script src="./data/west-stage7-genetics.js"></script>
   <script src="./data/tcm-courses.js"></script>
   <script src="./data/tcm-stage1-foundation.js"></script>
   <script src="./data/tcm-stage2-classics.js"></script>
@@ -121,16 +161,26 @@
   <script src="./data/tcm-stage6-bencao-deep.js"></script>
   <script src="./data/tcm-stage6-schools-deep.js"></script>
   <script src="./data/tcm-stage6-diag-deep.js"></script>
+  <script src="./data/tcm-stage7-nanjing-acu.js"></script>
+  <script src="./data/tcm-stage7-shanghan-hefang.js"></script>
+  <script src="./data/tcm-stage7-hundred-cases.js"></script>
+  <script src="./data/tcm-stage7-constitution-solar.js"></script>
+  <script src="./data/tcm-stage7-bonesetting.js"></script>
+  <script src="./data/tcm-stage7-ni-chronic.js"></script>
   <script src="./data/deepdive-west-1.js"></script>
   <script src="./data/deepdive-west-2.js"></script>
   <script src="./data/deepdive-tcm-1.js"></script>
   <script src="./data/deepdive-tcm-2.js"></script>
   <script src="./data/deepdive-tcm-3.js"></script>
   <script src="./data/deepdive-stage6-all.js"></script>
+  <script src="./data/deepdive-stage7-west.js"></script>
+  <script src="./data/deepdive-stage7-tcm.js"></script>
   <script src="./data/tools-data.js"></script>
   <script src="./data/tools-extra.js"></script>
   <script src="./data/tools-extra-2.js"></script>
+  <script src="./data/tools-extra-3.js"></script>
   <script src="./data/interactive-tools.js"></script>
+  <script src="./data/interactive-tools-v2.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

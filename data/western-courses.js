@@ -7,7 +7,8 @@ window.MED_DATA.westernStages = [
   { id: 'clinical', name: '第三阶段 · 临床医学', subtitle: '各系统疾病诊疗、外科学、妇儿与急危重症（大四至临床）' },
   { id: 'specialty', name: '第四阶段 · 康复与临床营养', subtitle: '深度整合骨科康复、肌筋膜解剖列车与临床营养医学' },
   { id: 'subspecialty', name: '第五阶段 · 临床专科与交叉学科', subtitle: '眼科·耳鼻喉·口腔·皮肤性病·精神心理·感染传染·肿瘤·麻醉影像（全科无死角）' },
-  { id: 'advanced', name: '第六阶段 · 临床读片·危重抢救·用药与体检实战', subtitle: '心电图与影像读片 · ICU血气与呼吸机 · 抗菌谱与安全处方 · 体检RADS分级与家庭急救' }
+  { id: 'advanced', name: '第六阶段 · 临床读片·危重抢救·用药与体检实战', subtitle: '心电图与影像读片 · ICU血气与呼吸机 · 抗菌谱与安全处方 · 体检RADS分级与家庭急救' },
+  { id: 'frontier', name: '第七阶段 · 单病种指南·妇幼·运动·老年与精准医学', subtitle: '心血管/代谢单病种全周期 · 备孕产检儿科 · 体态运动康复 · 老年睡眠 · 遗传基因精准治疗' }
 ];
 
 window.MED_DATA.westernCourses = [

@@ -2928,5 +2928,642 @@ window.MED_DATA.svgDiagrams = {
         <text x="430" y="280" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="700">核心口诀：复查尽量选同一医院同档高清设备对比动态变化；切忌轻信“一吃就消结节”偏方耽误 4B 以上规范诊治！</text>
       </g>
     </svg>`
+  },
+
+  // 46. 十二正经表里配属、流注走向与手足三阴三阳立体总览图
+  'tcm-twelve-meridians-overview': {
+    title: '针灸总纲：十二正经“手足三阴三阳”表里配属与流注走向全景矩阵',
+    caption: '记住铁律：“手三阴从胸走手，手三阳从手走头，足三阳从头走足，足三阴从足走腹胸”；六组表里经互为原络，左右上下对称取穴皆出于此！',
+    svg: `<svg viewBox="0 0 860 326" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="326" rx="12" fill="#faf7f0"/>
+      <g font-family="system-ui, sans-serif">
+        <!-- 顶部走向口诀栏 -->
+        <rect x="20" y="14" width="820" height="36" rx="8" fill="#1b4332"/>
+        <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">循行总诀：手三阴（胸→手）→ 手三阳（手→头）→ 足三阳（头→足）→ 足三阴（足→胸腹）周而复始</text>
+
+        <!-- 六组表里经卡片 3x2 -->
+        <g transform="translate(20, 62)">
+          <rect x="0" y="0" width="264" height="114" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+          <rect x="0" y="0" width="264" height="30" rx="10" fill="#fef3c7"/>
+          <text x="132" y="20" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">① 金 · 肺 ⇄ 大肠（手太阴/阳明）</text>
+          <text x="12" y="52" fill="#334155" font-size="11.2">• 肺经：寅时 3–5点 ｜ 原:太渊 络:列缺</text>
+          <text x="12" y="72" fill="#334155" font-size="11.2">• 大肠经：卯时 5–7点 ｜ 原:合谷 络:偏历</text>
+          <text x="12" y="96" fill="#92400e" font-size="11" font-weight="700">主治战略：呼吸咳喘、咽喉头面齿痛、便秘</text>
+
+          <rect x="278" y="0" width="264" height="114" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+          <rect x="278" y="0" width="264" height="30" rx="10" fill="#fffbeb"/>
+          <text x="410" y="20" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">② 土 · 脾 ⇄ 胃（足太阴/阳明）</text>
+          <text x="290" y="52" fill="#334155" font-size="11.2">• 胃经：辰时 7–9点 ｜ 原:冲阳 络:丰隆</text>
+          <text x="290" y="72" fill="#334155" font-size="11.2">• 脾经：巳时 9–11点 ｜ 原:太白 络:公孙</text>
+          <text x="290" y="96" fill="#b45309" font-size="11" font-weight="700">主治战略：脾胃运化、痰湿水肿、妇科统血</text>
+
+          <rect x="556" y="0" width="264" height="114" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+          <rect x="556" y="0" width="264" height="30" rx="10" fill="#fef2f2"/>
+          <text x="688" y="20" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">③ 君火 · 心 ⇄ 小肠（手少阴/太阳）</text>
+          <text x="568" y="52" fill="#334155" font-size="11.2">• 心经：午时 11–13点 ｜ 原:神门 络:通里</text>
+          <text x="568" y="72" fill="#334155" font-size="11.2">• 小肠经：未时 13–15点 ｜ 原:腕骨 络:支正</text>
+          <text x="568" y="96" fill="#991b1b" font-size="11" font-weight="700">主治战略：心悸神志失眠、颈肩胛痛、耳目</text>
+
+          <!-- 下排 -->
+          <rect x="0" y="128" width="264" height="114" rx="10" fill="#ffffff" stroke="#1e40af" stroke-width="1.6"/>
+          <rect x="0" y="128" width="264" height="30" rx="10" fill="#eff6ff"/>
+          <text x="132" y="148" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800">④ 水 · 肾 ⇄ 膀胱（足少阴/太阳）</text>
+          <text x="12" y="180" fill="#334155" font-size="11.2">• 膀胱经：申时 15–17点 ｜ 原:京骨 络:飞扬</text>
+          <text x="12" y="200" fill="#334155" font-size="11.2">• 肾经：酉时 17–19点 ｜ 原:太溪 络:大钟</text>
+          <text x="12" y="224" fill="#1e3a8a" font-size="11" font-weight="700">主治战略：背俞调五脏、腰腿脊柱、生殖水液</text>
+
+          <rect x="278" y="128" width="264" height="114" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="1.6"/>
+          <rect x="278" y="128" width="264" height="30" rx="10" fill="#fdf2f8"/>
+          <text x="410" y="148" text-anchor="middle" fill="#9d174d" font-size="12.5" font-weight="800">⑤ 相火 · 心包 ⇄ 三焦（手厥阴/少阳）</text>
+          <text x="290" y="180" fill="#334155" font-size="11.2">• 心包经：戌时 19–21点 ｜ 原:大陵 络:内关</text>
+          <text x="290" y="200" fill="#334155" font-size="11.2">• 三焦经：亥时 21–23点 ｜ 原:阳池 络:外关</text>
+          <text x="290" y="224" fill="#9d174d" font-size="11" font-weight="700">主治战略：胸闷胃呕、偏头痛耳鸣、气机水道</text>
+
+          <rect x="556" y="128" width="264" height="114" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+          <rect x="556" y="128" width="264" height="30" rx="10" fill="#ecfdf5"/>
+          <text x="688" y="148" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="800">⑥ 木 · 肝 ⇄ 胆（足厥阴/少阳）</text>
+          <text x="568" y="180" fill="#334155" font-size="11.2">• 胆经：子时 23–01点 ｜ 原:丘墟 络:光明</text>
+          <text x="568" y="200" fill="#334155" font-size="11.2">• 肝经：丑时 01–03点 ｜ 原:太冲 络:蠡沟</text>
+          <text x="568" y="224" fill="#14532d" font-size="11" font-weight="700">主治战略：情志疏泄、巅顶偏头痛、胁痛筋骨</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 47. 王琦院士中医九种体质九宫格全谱图
+  'tcm-nine-constitutions': {
+    title: '治未病核心：中医九种体质（平和 × 八大偏颇）辨识特征与调养总图',
+    caption: '人群体质决定发病倾向与药食宜忌；除 1 种平和质外，8 种偏颇体质可单独或兼夹出现（如常见的阳虚夹痰湿、气郁夹血瘀），辨体施养事半功倍！',
+    svg: `<svg viewBox="0 0 860 326" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="326" rx="12" fill="#faf7f0"/>
+      <g font-family="system-ui, sans-serif">
+        <g transform="translate(20, 16)">
+          <!-- 行1 -->
+          <rect x="0" y="0" width="264" height="90" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+          <text x="12" y="22" fill="#14532d" font-size="13" font-weight="800">① 平和质（阴阳气血调和 · 理想型）</text>
+          <text x="12" y="42" fill="#334155" font-size="11">特征：面色润泽、精力充沛、耐寒热、舌淡红</text>
+          <text x="12" y="60" fill="#15803d" font-size="11" font-weight="700">调养：顺应四时节气、饮食有节、八段锦维持</text>
+          <text x="12" y="78" fill="#64748b" font-size="10.5">忌过度进补或熬夜耗伤平衡</text>
+
+          <rect x="278" y="0" width="264" height="90" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="290" y="22" fill="#92400e" font-size="13" font-weight="800">② 气虚质（元气不足 · 易累易感冒）</text>
+          <text x="290" y="42" fill="#334155" font-size="11">特征：语声低微、动则自汗、舌淡胖边有齿痕</text>
+          <text x="290" y="60" fill="#b45309" font-size="11" font-weight="700">调养：黄芪山药粥 · 玉屏风散 · 灸足三里/气海</text>
+          <text x="290" y="78" fill="#64748b" font-size="10.5">忌大汗剧烈运动与过度生冷耗气</text>
+
+          <rect x="556" y="0" width="264" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="568" y="22" fill="#1e3a8a" font-size="13" font-weight="800">③ 阳虚质（火力不足 · 手脚冰凉）</text>
+          <text x="568" y="42" fill="#334155" font-size="11">特征：畏寒喜热饮、易便溏夜尿、舌淡胖苔白滑</text>
+          <text x="568" y="60" fill="#1d4ed8" font-size="11" font-weight="700">调养：当归生姜羊肉 · 肾气丸 · 督脉灸/三伏灸</text>
+          <text x="568" y="78" fill="#64748b" font-size="10.5">忌冷饮绿茶苦寒凉茶、护腰腹与足底</text>
+
+          <!-- 行2 -->
+          <rect x="0" y="102" width="264" height="90" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="12" y="124" fill="#991b1b" font-size="13" font-weight="800">④ 阴虚质（津液亏虚 · 干瘦虚火）</text>
+          <text x="12" y="144" fill="#334155" font-size="11">特征：手足心热、口干咽燥、大便干、舌红少苔</text>
+          <text x="12" y="162" fill="#b91c1c" font-size="11" font-weight="700">调养：沙参麦冬银耳 · 六味地黄 · 揉太溪/照海</text>
+          <text x="12" y="180" fill="#64748b" font-size="10.5">忌熬夜烧烤火锅辣椒，静养少剧汗</text>
+
+          <rect x="278" y="102" width="264" height="90" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="290" y="124" fill="#115e59" font-size="13" font-weight="800">⑤ 痰湿质（水湿停聚 · 腹肥困重）</text>
+          <text x="290" y="144" fill="#334155" font-size="11">特征：腹部肥满松软、面部油腻、痰多苔厚腻</text>
+          <text x="290" y="162" fill="#0f766e" font-size="11" font-weight="700">调养：陈皮茯苓薏米 · 苓桂术甘 · 拍丰隆/阴陵泉</text>
+          <text x="290" y="180" fill="#64748b" font-size="10.5">戒甜饮肥甘宵夜，坚持快走微汗排湿</text>
+
+          <rect x="556" y="102" width="264" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+          <text x="568" y="124" fill="#9a3412" font-size="13" font-weight="800">⑥ 湿热质（湿热郁蒸 · 痘油口苦）</text>
+          <text x="568" y="144" fill="#334155" font-size="11">特征：满面油光痤疮、口苦口臭、大便黏滞苔黄腻</text>
+          <text x="568" y="162" fill="#c2410c" font-size="11" font-weight="700">调养：绿豆赤小豆冬瓜 · 甘露消毒 · 按曲池/内庭</text>
+          <text x="568" y="180" fill="#64748b" font-size="10.5">忌烟酒辛辣油炸、防痛风脂肪肝</text>
+
+          <!-- 行3 -->
+          <rect x="0" y="204" width="264" height="90" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="1.5"/>
+          <text x="12" y="226" fill="#9d174d" font-size="13" font-weight="800">⑦ 血瘀质（血行不畅 · 暗斑痛经）</text>
+          <text x="12" y="246" fill="#334155" font-size="11">特征：肤色晦暗黑眼圈、痛经血块、舌紫暗络怒张</text>
+          <text x="12" y="264" fill="#be185d" font-size="11" font-weight="700">调养：山楂玫瑰丹参茶 · 桂枝茯苓 · 按血海/三阴交</text>
+          <text x="12" y="282" fill="#64748b" font-size="10.5">防心脑血管与肌瘤结节，多温通运动</text>
+
+          <rect x="278" y="204" width="264" height="90" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="290" y="226" fill="#5b21b6" font-size="13" font-weight="800">⑧ 气郁质（肝气郁结 · 敏感叹气）</text>
+          <text x="290" y="246" fill="#334155" font-size="11">特征：胸胁胀满善太息、咽中异物感、多虑失眠</text>
+          <text x="290" y="264" fill="#6d28d9" font-size="11" font-weight="700">调养：玫瑰佛手茶 · 逍遥/四逆散 · 推太冲膻中</text>
+          <text x="290" y="282" fill="#64748b" font-size="10.5">多户外社交大笑宣泄，护甲状腺与乳腺</text>
+
+          <rect x="556" y="204" width="264" height="90" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+          <text x="568" y="226" fill="#0f172a" font-size="13" font-weight="800">⑨ 特禀质（先天过敏 · 易鼻炎荨麻疹）</text>
+          <text x="568" y="246" fill="#334155" font-size="11">特征：无感冒也狂打喷嚏、换季哮喘/湿疹/过敏</text>
+          <text x="568" y="264" fill="#334155" font-size="11" font-weight="700">调养：玉屏风散合消风散 · 灸迎香/风池/足三里</text>
+          <text x="568" y="282" fill="#64748b" font-size="10.5">远离尘螨花粉海鲜发物，健脾益肺固表</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 48. 二十四节气四时气机与养生要穴食养全景图
+  'tcm-24-solar-terms': {
+    title: '《素问·四气调神》实践：二十四节气四时养生、食疗与经络灸法全年图',
+    caption: '春生、夏长、秋收、冬藏；每逢节气交接前三天至后三天是人体气机转化节点，顺时食养与艾灸关键穴位（三伏灸/冬至灸）可事半功倍！',
+    svg: `<svg viewBox="0 0 860 304" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="304" rx="12" fill="#faf7f0"/>
+      <g font-family="system-ui, sans-serif">
+        <g transform="translate(20, 18)">
+          <!-- 春 -->
+          <rect x="0" y="0" width="196" height="236" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.6"/>
+          <rect x="0" y="0" width="196" height="36" rx="10" fill="#16a34a"/>
+          <text x="98" y="23" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">春 · 发陈（养肝升阳）</text>
+          <text x="12" y="58" fill="#14532d" font-size="11" font-weight="700">立春·雨水·惊蛰·春分·清明·谷雨</text>
+          <text x="12" y="84" fill="#334155" font-size="11">• 作息：夜卧早起，广步于庭</text>
+          <text x="12" y="106" fill="#334155" font-size="11">• 食养：省酸增甘（韭菜/芽菜</text>
+          <text x="12" y="122" fill="#334155" font-size="11">  山药/大枣/玫瑰菊花茶）</text>
+          <text x="12" y="148" fill="#15803d" font-size="11" font-weight="700">• 要穴：太冲·期门·风池·胆经</text>
+          <text x="12" y="176" fill="#b45309" font-size="10.8">• 防病：春捂防风寒、过敏鼻炎</text>
+          <text x="12" y="194" fill="#b45309" font-size="10.8">  与血压波动、情绪焦躁</text>
+
+          <!-- 夏 -->
+          <rect x="208" y="0" width="196" height="236" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <rect x="208" y="0" width="196" height="36" rx="10" fill="#dc2626"/>
+          <text x="306" y="23" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">夏 · 蕃秀（养心祛湿）</text>
+          <text x="220" y="58" fill="#991b1b" font-size="11" font-weight="700">立夏·小满·芒种·夏至·小暑·大暑</text>
+          <text x="220" y="84" fill="#334155" font-size="11">• 作息：夜卧早起，小憩子午觉</text>
+          <text x="220" y="106" fill="#334155" font-size="11">• 食养：清心健脾（莲子/绿豆</text>
+          <text x="220" y="122" fill="#334155" font-size="11">  冬瓜/乌梅酸梅汤/姜枣防空调）</text>
+          <text x="220" y="148" fill="#b91c1c" font-size="11" font-weight="700">• 要穴：内关·神门·阴陵泉·大椎</text>
+          <text x="220" y="176" fill="#b45309" font-size="10.8">• 特色：三伏贴/三伏灸冬病夏治</text>
+          <text x="220" y="194" fill="#b45309" font-size="10.8">  忌狂灌冰饮伤脾胃阳气</text>
+
+          <!-- 秋 -->
+          <rect x="416" y="0" width="196" height="236" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <rect x="416" y="0" width="196" height="36" rx="10" fill="#d97706"/>
+          <text x="514" y="23" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">秋 · 容平（润肺收敛）</text>
+          <text x="428" y="58" fill="#92400e" font-size="11" font-weight="700">立秋·处暑·白露·秋分·寒露·霜降</text>
+          <text x="428" y="84" fill="#334155" font-size="11">• 作息：早卧早起，收敛神气</text>
+          <text x="428" y="106" fill="#334155" font-size="11">• 食养：增酸减辛润燥（雪梨</text>
+          <text x="428" y="122" fill="#334155" font-size="11">  百合/银耳/玉竹/蜂蜜黑芝麻）</text>
+          <text x="428" y="148" fill="#b45309" font-size="11" font-weight="700">• 要穴：太渊·列缺·尺泽·迎香</text>
+          <text x="428" y="176" fill="#b45309" font-size="10.8">• 防病：秋燥干咳鼻干、皮肤痒</text>
+          <text x="428" y="194" fill="#b45309" font-size="10.8">  与悲秋情绪低落</text>
+
+          <!-- 冬 -->
+          <rect x="624" y="0" width="196" height="236" rx="10" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
+          <rect x="624" y="0" width="196" height="36" rx="10" fill="#1e40af"/>
+          <text x="722" y="23" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">冬 · 闭藏（藏精补肾）</text>
+          <text x="636" y="58" fill="#1e3a8a" font-size="11" font-weight="700">立冬·小雪·大雪·冬至·小寒·大寒</text>
+          <text x="636" y="84" fill="#334155" font-size="11">• 作息：早卧晚起，必待日光</text>
+          <text x="636" y="106" fill="#334155" font-size="11">• 食养：温补封藏（当归羊肉</text>
+          <text x="636" y="122" fill="#334155" font-size="11">  黑豆核桃/冬季定制滋补膏方）</text>
+          <text x="636" y="148" fill="#1d4ed8" font-size="11" font-weight="700">• 要穴：关元·肾俞·命门·涌泉</text>
+          <text x="636" y="176" fill="#b91c1c" font-size="10.8">• 特色：冬至一阳生三九温灸</text>
+          <text x="636" y="194" fill="#b91c1c" font-size="10.8">  严防心梗脑卒中清晨高发！</text>
+        </g>
+
+        <rect x="20" y="264" width="820" height="26" rx="6" fill="#ffffff" stroke="#d6cfc2"/>
+        <text x="430" y="281" text-anchor="middle" fill="#1b4332" font-size="11.5" font-weight="800">四季通法：立春/立夏/立秋/立冬前 18 天为“脾旺土寄”之时，健脾和胃（四神汤/足三里）可平稳换季少生病！</text>
+      </g>
+    </svg>`
+  },
+
+  // 49. 传统导引绝学：八段锦全八式动作与靶向经络脏腑速查图
+  'tcm-baduanjin-guide': {
+    title: '传统导引第一功法：健身气功《八段锦》全八式呼吸引导与经络脏腑效应图',
+    caption: '八段锦动作柔和连绵、松紧结合、动静相兼，12 分钟即可完整牵拉十二正经与督任二脉，是现代久坐族与慢病康复最安全的传统导引处方。',
+    svg: `<svg viewBox="0 0 860 286" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="286" rx="12" fill="#faf7f0"/>
+      <g font-family="system-ui, sans-serif">
+        <g transform="translate(20, 16)">
+          <!-- 上排 1-4 -->
+          <rect x="0" y="0" width="196" height="118" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+          <text x="12" y="23" fill="#14532d" font-size="12.5" font-weight="800">第一式 · 两手托天理三焦</text>
+          <text x="12" y="44" fill="#047857" font-size="11" font-weight="700">靶向：三焦经 · 胸腹脊柱</text>
+          <text x="12" y="64" fill="#334155" font-size="10.8">• 上托吸气拔伸、下落呼气松沉</text>
+          <text x="12" y="82" fill="#334155" font-size="10.8">• 效用：畅通上中下三焦气血</text>
+          <text x="12" y="100" fill="#64748b" font-size="10.5">缓解久坐颈肩僵硬、提振精神</text>
+
+          <rect x="208" y="0" width="196" height="118" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+          <text x="220" y="23" fill="#92400e" font-size="12.5" font-weight="800">第二式 · 左右开弓似射雕</text>
+          <text x="220" y="44" fill="#b45309" font-size="11" font-weight="700">靶向：肺经 · 大肠经 · 肩背</text>
+          <text x="220" y="64" fill="#334155" font-size="10.8">• 马步开弓拉满、八字掌翘食指</text>
+          <text x="220" y="82" fill="#334155" font-size="10.8">• 效用：扩胸展肩宣肺益宗气</text>
+          <text x="220" y="100" fill="#64748b" font-size="10.5">改善圆肩驼背、增强肺活量</text>
+
+          <rect x="416" y="0" width="196" height="118" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+          <text x="428" y="23" fill="#92400e" font-size="12.5" font-weight="800">第三式 · 调理脾胃须单举</text>
+          <text x="428" y="44" fill="#d97706" font-size="11" font-weight="700">靶向：脾经 · 胃经 · 肝胆</text>
+          <text x="428" y="64" fill="#334155" font-size="10.8">• 一手上撑一手下按对拉腹腔</text>
+          <text x="428" y="82" fill="#334155" font-size="10.8">• 效用：升脾清降胃浊促运化</text>
+          <text x="428" y="100" fill="#64748b" font-size="10.5">改善胃胀消化不良与胁肋郁滞</text>
+
+          <rect x="624" y="0" width="196" height="118" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="636" y="23" fill="#1e3a8a" font-size="12.5" font-weight="800">第四式 · 五劳七伤往后瞧</text>
+          <text x="636" y="44" fill="#1d4ed8" font-size="11" font-weight="700">靶向：督脉 · 颈胸椎 · 脑腑</text>
+          <text x="636" y="64" fill="#334155" font-size="10.8">• 展臂旋掌沉肩、转头目视后方</text>
+          <text x="636" y="82" fill="#334155" font-size="10.8">• 效用：刺激大椎疏泄脏腑劳损</text>
+          <text x="636" y="100" fill="#64748b" font-size="10.5">改善眼疲劳、低头族颈椎酸紧</text>
+
+          <!-- 下排 5-8 -->
+          <rect x="0" y="132" width="196" height="118" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="12" y="155" fill="#991b1b" font-size="12.5" font-weight="800">第五式 · 摇头摆尾去心火</text>
+          <text x="12" y="176" fill="#b91c1c" font-size="11" font-weight="700">靶向：心经 · 肾经 · 脊柱侧屈</text>
+          <text x="12" y="196" fill="#334155" font-size="10.8">• 宽马步俯身旋脊、尾闾摆动</text>
+          <text x="12" y="214" fill="#334155" font-size="10.8">• 效用：交通心肾、清降虚烦火</text>
+          <text x="12" y="232" fill="#64748b" font-size="10.5">改善熬夜心烦口疮与下肢无力</text>
+
+          <rect x="208" y="132" width="196" height="118" rx="10" fill="#ffffff" stroke="#1e40af" stroke-width="1.5"/>
+          <text x="220" y="155" fill="#1e3a8a" font-size="12.5" font-weight="800">第六式 · 两手攀足固肾腰</text>
+          <text x="220" y="176" fill="#1d4ed8" font-size="11" font-weight="700">靶向：膀胱经 · 肾经 · 督脉</text>
+          <text x="220" y="196" fill="#334155" font-size="10.8">• 摩运命门腰骶沿腿后摸足背</text>
+          <text x="220" y="214" fill="#334155" font-size="10.8">• 效用：拉通后表筋膜强腰益肾</text>
+          <text x="220" y="232" fill="#b91c1c" font-size="10.5">⚠ 高血压/急性腰突切勿过度低头</text>
+
+          <rect x="416" y="132" width="196" height="118" rx="10" fill="#ffffff" stroke="#166534" stroke-width="1.5"/>
+          <text x="428" y="155" fill="#14532d" font-size="12.5" font-weight="800">第七式 · 攒拳怒目增气力</text>
+          <text x="428" y="176" fill="#15803d" font-size="11" font-weight="700">靶向：肝经（开窍于目主筋）</text>
+          <text x="428" y="196" fill="#334155" font-size="10.8">• 瞪目冲拳旋腕、十趾抓地生力</text>
+          <text x="428" y="214" fill="#334155" font-size="10.8">• 效用：疏泄肝气、强健筋骨力</text>
+          <text x="428" y="232" fill="#64748b" font-size="10.5">缓解气郁胸闷与四肢倦怠乏力</text>
+
+          <rect x="624" y="132" width="196" height="118" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="636" y="155" fill="#5b21b6" font-size="12.5" font-weight="800">第八式 · 背后七颠百病消</text>
+          <text x="636" y="176" fill="#6d28d9" font-size="11" font-weight="700">靶向：足底涌泉 · 脊柱微震</text>
+          <text x="636" y="196" fill="#334155" font-size="10.8">• 提踵立定吸气、轻落颠足呼气</text>
+          <text x="636" y="214" fill="#334155" font-size="10.8">• 效用：轻震通督脉、收功归元</text>
+          <text x="636" y="232" fill="#64748b" font-size="10.5">促下肢静脉回流，切忌重摔震脑</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 50. 仲景经方经典合方配伍黄金矩阵图
+  'tcm-hefang-matrix': {
+    title: '经方进阶秘钥：十大最高频仲景“经典合方”复合病机与专病靶点图',
+    caption: '临床杂病多为多经合病、寒热错杂或气血水同病；两首经典经方按“去重留精、主次分明”合用，可精准击中复杂现代慢病！',
+    svg: `<svg viewBox="0 0 860 318" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="318" rx="12" fill="#faf7f0"/>
+      <g font-family="system-ui, sans-serif">
+        <g transform="translate(20, 16)">
+          <!-- 左列 1-5 -->
+          <rect x="0" y="0" width="402" height="50" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+          <text x="12" y="20" fill="#92400e" font-size="12.5" font-weight="800">① 柴胡桂枝干姜汤 ＋ 当归芍药散</text>
+          <text x="12" y="39" fill="#334155" font-size="11">上热口干失眠 ＋ 下寒便溏 ＋ 血虚水停 → 桥本甲减/更年期/顽固失眠</text>
+
+          <rect x="0" y="58" width="402" height="50" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.4"/>
+          <text x="12" y="78" fill="#991b1b" font-size="12.5" font-weight="800">② 大柴胡汤 ＋ 桂枝茯苓丸</text>
+          <text x="12" y="97" fill="#334155" font-size="11">少阳阳明郁实 ＋ 下焦瘀血腹实满 → 肥胖三高/重度脂肪肝/胆结石</text>
+
+          <rect x="0" y="116" width="402" height="50" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.4"/>
+          <text x="12" y="136" fill="#115e59" font-size="12.5" font-weight="800">③ 小柴胡汤 ＋ 五苓散（柴苓汤）</text>
+          <text x="12" y="155" fill="#334155" font-size="11">少阳枢机不利 ＋ 膀胱水湿停蓄 → 病毒发热呕泻/肾炎水肿/梅尼埃眩晕</text>
+
+          <rect x="0" y="174" width="402" height="50" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+          <text x="12" y="194" fill="#5b21b6" font-size="12.5" font-weight="800">④ 小柴胡汤 ＋ 半夏厚朴汤（柴朴汤）</text>
+          <text x="12" y="213" fill="#334155" font-size="11">肝胆郁热 ＋ 咽喉痰气互结梅核气 → 焦虑躯体化/支气管哮喘/反流咽炎</text>
+
+          <rect x="0" y="232" width="402" height="50" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+          <text x="12" y="252" fill="#1e3a8a" font-size="12.5" font-weight="800">⑤ 半夏泻心汤 ＋ 旋覆代赭汤</text>
+          <text x="12" y="271" fill="#334155" font-size="11">中焦寒热错杂痞满 ＋ 胃气上逆噫气 → 顽固反流性食管炎/化疗恶心呕吐</text>
+
+          <!-- 右列 6-10 -->
+          <rect x="418" y="0" width="402" height="50" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.4"/>
+          <text x="430" y="20" fill="#14532d" font-size="12.5" font-weight="800">⑥ 麻杏石甘汤 ＋ 千金苇茎汤</text>
+          <text x="430" y="39" fill="#334155" font-size="11">肺热壅盛喘咳 ＋ 痰瘀热毒蕴肺 → 重度肺炎恢复/慢阻肺黄痰/肺脓肿协同</text>
+
+          <rect x="418" y="58" width="402" height="50" rx="8" fill="#ffffff" stroke="#1e40af" stroke-width="1.4"/>
+          <text x="430" y="78" fill="#1e3a8a" font-size="12.5" font-weight="800">⑦ 真武汤 ＋ 桂枝茯苓丸</text>
+          <text x="430" y="97" fill="#334155" font-size="11">肾阳虚寒水泛 ＋ 血瘀暗紫水肿 → 慢性心衰畏寒浮肿/慢性肾病下肢肿</text>
+
+          <rect x="418" y="116" width="402" height="50" rx="8" fill="#ffffff" stroke="#be185d" stroke-width="1.4"/>
+          <text x="430" y="136" fill="#9d174d" font-size="12.5" font-weight="800">⑧ 温经汤 ＋ 桂枝茯苓丸</text>
+          <text x="430" y="155" fill="#334155" font-size="11">冲任虚寒唇干 ＋ 胞宫瘀血癥块 → 子宫肌瘤/腺肌病剧烈痛经/寒瘀不孕</text>
+
+          <rect x="418" y="174" width="402" height="50" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="1.4"/>
+          <text x="430" y="194" fill="#9a3412" font-size="12.5" font-weight="800">⑨ 麻黄附子细辛汤 ＋ 桂枝汤/小青龙</text>
+          <text x="430" y="213" fill="#334155" font-size="11">少阴阳虚外感寒邪 ＋ 肺寒清涕 → 高龄嗜睡低热感冒/重度过敏性鼻炎</text>
+
+          <rect x="418" y="232" width="402" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+          <text x="430" y="252" fill="#92400e" font-size="12.5" font-weight="800">⑩ 乌梅丸 ＋ 半夏泻心汤</text>
+          <text x="430" y="271" fill="#334155" font-size="11">厥阴上热下寒极度错杂 ＋ 久泻口疮 → 溃疡性结肠炎/顽固复发口疮失眠</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 51. 西医慢病管理核心达标靶值总览图（血压/血糖/血脂/尿酸/肾功）
+  'west-chronic-targets': {
+    title: '单病种临床指南总览：五大高频慢病核心达标靶值与一线基石药物图谱',
+    caption: '慢病长期管理的核心不是“吃药就行”，而是“监测达标（Treat-to-Target）”；不同合并症与年龄人群靶值存在分层差异，务必结合医师定期复评！',
+    svg: `<svg viewBox="0 0 860 286" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="286" rx="12" fill="#f8fafc"/>
+      <g font-family="system-ui, sans-serif">
+        <g transform="translate(20, 18)">
+          <rect x="0" y="0" width="154" height="248" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+          <rect x="0" y="0" width="154" height="38" rx="10" fill="#dc2626"/>
+          <text x="77" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">① 高血压达标</text>
+          <text x="77" y="64" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="900">&lt; 130/80</text>
+          <text x="77" y="80" text-anchor="middle" fill="#7f1d1d" font-size="10.5">mmHg（一般可耐受）</text>
+          <line x1="12" y1="94" x2="142" y2="94" stroke="#fecaca"/>
+          <text x="12" y="114" fill="#334155" font-size="10.8">• 高龄衰弱：&lt;140/90</text>
+          <text x="12" y="134" fill="#334155" font-size="10.8">• 家庭自测：&lt;135/85</text>
+          <text x="12" y="160" fill="#991b1b" font-size="11" font-weight="700">一线基石：A+C / A+D</text>
+          <text x="12" y="178" fill="#475569" font-size="10.5">沙坦/普利 + 地平/噻嗪</text>
+          <text x="12" y="210" fill="#dc2626" font-size="10.5" font-weight="700">红线：严禁 ACEI+ARB</text>
+          <text x="12" y="228" fill="#475569" font-size="10.5">每日限盐 &lt; 5g</text>
+
+          <rect x="166" y="0" width="154" height="248" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+          <rect x="166" y="0" width="154" height="38" rx="10" fill="#d97706"/>
+          <text x="243" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">② 2型糖尿病</text>
+          <text x="243" y="64" text-anchor="middle" fill="#92400e" font-size="14" font-weight="900">HbA1c &lt; 7.0%</text>
+          <text x="243" y="80" text-anchor="middle" fill="#78350f" font-size="10.5">空腹 4.4–7.0 mmol/L</text>
+          <line x1="178" y1="94" x2="308" y2="94" stroke="#fde68a"/>
+          <text x="178" y="114" fill="#334155" font-size="10.8">• 餐后2h：&lt; 10.0</text>
+          <text x="178" y="134" fill="#334155" font-size="10.8">• CGM TIR：&gt; 70%</text>
+          <text x="178" y="160" fill="#92400e" font-size="11" font-weight="700">心肾保护：SGLT2i</text>
+          <text x="178" y="178" fill="#475569" font-size="10.5">二甲双胍 + 列净/司美</text>
+          <text x="178" y="210" fill="#b45309" font-size="10.5" font-weight="700">年检：眼底/UACR/足</text>
+          <text x="178" y="228" fill="#475569" font-size="10.5">防低血糖 &lt;3.9 15-15法</text>
+
+          <rect x="332" y="0" width="154" height="248" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+          <rect x="332" y="0" width="154" height="38" rx="10" fill="#2563eb"/>
+          <text x="409" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">③ 血脂 LDL-C</text>
+          <text x="409" y="64" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="900">&lt; 1.8 / 1.4</text>
+          <text x="409" y="80" text-anchor="middle" fill="#1e40af" font-size="10.5">极高危&lt;1.8 / 超高危&lt;1.4</text>
+          <line x1="344" y1="94" x2="474" y2="94" stroke="#bfdbfe"/>
+          <text x="344" y="114" fill="#334155" font-size="10.8">• 普通低危：&lt; 3.4</text>
+          <text x="344" y="134" fill="#334155" font-size="10.8">• 中高危：&lt; 2.6</text>
+          <text x="344" y="160" fill="#1e3a8a" font-size="11" font-weight="700">三阶梯：他汀→依折</text>
+          <text x="344" y="178" fill="#475569" font-size="10.5">→ PCSK9抑制剂/针剂</text>
+          <text x="344" y="210" fill="#1d4ed8" font-size="10.5" font-weight="700">监测：4–8周 ALT/CK</text>
+          <text x="344" y="228" fill="#475569" font-size="10.5">TG ≥5.6 急降防胰腺炎</text>
+
+          <rect x="498" y="0" width="154" height="248" rx="10" fill="#ecfdf5" stroke="#0d9488" stroke-width="1.6"/>
+          <rect x="498" y="0" width="154" height="38" rx="10" fill="#0d9488"/>
+          <text x="575" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">④ 尿酸痛风</text>
+          <text x="575" y="64" text-anchor="middle" fill="#115e59" font-size="14" font-weight="900">&lt; 360 / 300</text>
+          <text x="575" y="80" text-anchor="middle" fill="#0f766e" font-size="10.5">μmol/L（有痛风石&lt;300）</text>
+          <line x1="510" y1="94" x2="640" y2="94" stroke="#99f6e4"/>
+          <text x="510" y="114" fill="#334155" font-size="10.8">• 急性期：只抗炎止痛</text>
+          <text x="510" y="134" fill="#334155" font-size="10.8">  秋水仙碱/NSAIDs</text>
+          <text x="510" y="160" fill="#115e59" font-size="11" font-weight="700">降酸：非布司他/别嘌醇</text>
+          <text x="510" y="178" fill="#475569" font-size="10.5">苯溴马隆（无结石肾好）</text>
+          <text x="510" y="210" fill="#b91c1c" font-size="10.5" font-weight="700">别嘌醇查 HLA-B*5801</text>
+          <text x="510" y="228" fill="#475569" font-size="10.5">忌啤酒果糖内脏浓汤</text>
+
+          <rect x="664" y="0" width="156" height="248" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+          <rect x="664" y="0" width="156" height="38" rx="10" fill="#7c3aed"/>
+          <text x="742" y="24" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">⑤ 甲功与心衰</text>
+          <text x="742" y="64" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="900">甲减 TSH 达标</text>
+          <text x="742" y="80" text-anchor="middle" fill="#6d28d9" font-size="10.5">早孕期 TSH 严控 &lt;2.5</text>
+          <line x1="676" y1="94" x2="808" y2="94" stroke="#ddd6fe"/>
+          <text x="676" y="114" fill="#334155" font-size="10.8">• HFrEF 心衰新四联：</text>
+          <text x="676" y="132" fill="#334155" font-size="10.8">  ARNI + β阻 + MRA</text>
+          <text x="676" y="150" fill="#334155" font-size="10.8">  + SGLT2i 黄金组合</text>
+          <text x="676" y="176" fill="#5b21b6" font-size="11" font-weight="700">L-T4 晨空腹水服</text>
+          <text x="676" y="194" fill="#475569" font-size="10.5">4–6周复查精准微调</text>
+          <text x="676" y="222" fill="#6d28d9" font-size="10.5" font-weight="700">心衰每日晨起称体重！</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 52. 妇幼医学：全孕期关键产检时间轴与妊娠高危红灯图
+  'west-prenatal-timeline': {
+    title: '妇幼全周期核心：全孕期关键产检里程碑（6周 → 40周）与紧急就医红灯',
+    caption: '规范产检是母婴安全的最大防线；切记三大不可错过“时间窗”：NT（11–13⁺⁶周）、系统大排畸（20–24周）、75g OGTT 糖耐量（24–28周）！',
+    svg: `<svg viewBox="0 0 860 286" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="286" rx="12" fill="#f8fafc"/>
+      <g font-family="system-ui, sans-serif">
+        <!-- 主时间轴横线 -->
+        <line x1="44" y1="118" x2="816" y2="118" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+
+        <!-- 6 大产检里程碑节点 -->
+        <g text-anchor="middle">
+          <!-- 1 -->
+          <circle cx="88" cy="118" r="10" fill="#0284c7" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="24" y="22" width="128" height="76" rx="8" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.4"/>
+          <text x="88" y="42" fill="#0369a1" font-size="12" font-weight="800">6–8周 · 确认宫内</text>
+          <text x="88" y="60" fill="#334155" font-size="10.5">B超见胎心胎芽</text>
+          <text x="88" y="76" fill="#334155" font-size="10.5">排除宫外孕·查甲功</text>
+          <text x="88" y="90" fill="#0284c7" font-size="10" font-weight="700">叶酸 0.4–0.8mg/d</text>
+
+          <!-- 2 -->
+          <circle cx="225" cy="118" r="10" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="160" y="140" width="130" height="76" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+          <text x="225" y="160" fill="#0f766e" font-size="12" font-weight="800">11–13⁺⁶周 · NT建档</text>
+          <text x="225" y="178" fill="#334155" font-size="10.5">NT &lt; 2.5mm 正常</text>
+          <text x="225" y="194" fill="#334155" font-size="10.5">核对预产期·建产检档</text>
+          <text x="225" y="208" fill="#0f766e" font-size="10" font-weight="700">必查首次血尿传染病</text>
+
+          <!-- 3 -->
+          <circle cx="362" cy="118" r="10" fill="#7c3aed" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="296" y="22" width="132" height="76" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.4"/>
+          <text x="362" y="42" fill="#5b21b6" font-size="12" font-weight="800">15–20周 · 染色体筛查</text>
+          <text x="362" y="60" fill="#334155" font-size="10.5">中唐 / 无创DNA NIPT</text>
+          <text x="362" y="76" fill="#334155" font-size="10.5">高龄/高危→羊水穿刺</text>
+          <text x="362" y="90" fill="#6d28d9" font-size="10" font-weight="700">排查21/18/13三体</text>
+
+          <!-- 4 -->
+          <circle cx="498" cy="118" r="10" fill="#ea580c" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="432" y="140" width="132" height="76" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
+          <text x="498" y="160" fill="#9a3412" font-size="12" font-weight="800">20–24周 · 系统大排畸</text>
+          <text x="498" y="178" fill="#334155" font-size="10.5">三维/四维结构详查</text>
+          <text x="498" y="194" fill="#334155" font-size="10.5">颅脑/心脏/脊柱/四肢</text>
+          <text x="498" y="208" fill="#c2410c" font-size="10" font-weight="700">全孕期最关键B超！</text>
+
+          <!-- 5 -->
+          <circle cx="635" cy="118" r="10" fill="#d97706" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="568" y="22" width="134" height="76" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+          <text x="635" y="42" fill="#92400e" font-size="12" font-weight="800">24–28周 · OGTT 糖耐</text>
+          <text x="635" y="60" fill="#334155" font-size="10.5">喝75g糖水测三点血糖</text>
+          <text x="635" y="76" fill="#b45309" font-size="10.5" font-weight="700">阈值 5.1 / 10.0 / 8.5</text>
+          <text x="635" y="90" fill="#78350f" font-size="10">任一达标即诊妊娠糖尿</text>
+
+          <!-- 6 -->
+          <circle cx="772" cy="118" r="10" fill="#15803d" stroke="#ffffff" stroke-width="2.5"/>
+          <rect x="706" y="140" width="132" height="76" rx="8" fill="#ecfdf5" stroke="#86efac" stroke-width="1.4"/>
+          <text x="772" y="160" fill="#14532d" font-size="12" font-weight="800">32–40周 · 胎监与分娩</text>
+          <text x="772" y="178" fill="#334155" font-size="10.5">32周起每周胎心监护</text>
+          <text x="772" y="194" fill="#334155" font-size="10.5">36周查 GBS + 估体重</text>
+          <text x="772" y="208" fill="#15803d" font-size="10" font-weight="700">每日自数胎动防缺氧</text>
+        </g>
+
+        <!-- 底部紧急红灯 -->
+        <rect x="20" y="236" width="820" height="36" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+        <text x="430" y="259" text-anchor="middle" fill="#991b1b" font-size="11.5" font-weight="800">🚨 孕期紧急就医红灯：阴道流血/流液（破水立即平卧垫高臀部）· 胎动骤减50% · 血压≥140/90伴头痛眼花上腹痛 · 规律剧烈宫缩！</text>
+      </g>
+    </svg>`
+  },
+
+  // 53. 运动医学：上交叉综合征（圆肩驼背）× 下交叉综合征（骨盆前倾）矫正图
+  'west-posture-crossed': {
+    title: '体态矫正生物力学：上交叉（头前引圆肩）× 下交叉（骨盆前倾）肌群失衡矩阵',
+    caption: '不良体态的根源是“过紧缩短肌群”与“拉长无力肌群”呈对角线交叉失衡；矫正铁律永远是“先松解拉伸紧张肌，再强化激活薄弱肌”！',
+    svg: `<svg viewBox="0 0 860 288" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="288" rx="12" fill="#f8fafc"/>
+      <g font-family="system-ui, sans-serif">
+        <!-- 左侧：上交叉 -->
+        <rect x="20" y="18" width="400" height="252" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+        <rect x="20" y="18" width="400" height="38" rx="12" fill="#1e3a8a"/>
+        <text x="220" y="42" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">一、上交叉综合征（头前引 · 圆肩 · 含胸驼背）</text>
+
+        <rect x="34" y="70" width="178" height="86" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="123" y="90" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">🔴 过紧缩短肌（先松解拉伸）</text>
+        <text x="44" y="112" fill="#334155" font-size="11">• 前侧：胸大肌、胸小肌</text>
+        <text x="44" y="130" fill="#334155" font-size="11">• 后上：上斜方肌、肩胛提肌</text>
+        <text x="44" y="148" fill="#b91c1c" font-size="10.5">• 枕下肌群（易致紧张性头痛）</text>
+
+        <rect x="228" y="70" width="178" height="86" rx="8" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="317" y="90" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">🟢 拉长无力肌（重点强化）</text>
+        <text x="238" y="112" fill="#334155" font-size="11">• 前上：深层颈屈肌（收下巴）</text>
+        <text x="238" y="130" fill="#334155" font-size="11">• 后下：中下斜方肌、菱形肌</text>
+        <text x="238" y="148" fill="#15803d" font-size="10.5">• 前锯肌（稳定肩胛防翼状肩）</text>
+
+        <rect x="34" y="168" width="372" height="88" rx="8" fill="#eff6ff"/>
+        <text x="46" y="189" fill="#1e3a8a" font-size="12" font-weight="800">核心矫正三步处方（每日 10 分钟）：</text>
+        <text x="46" y="209" fill="#334155" font-size="11">1. 门框拉伸胸大/胸小肌 30s×3组 + 泡沫轴松胸椎</text>
+        <text x="46" y="227" fill="#334155" font-size="11">2. 靠墙收下巴（Chin Tuck）15次×3组激活深层颈屈肌</text>
+        <text x="46" y="245" fill="#1d4ed8" font-size="11" font-weight="700">3. 弹力带面拉（Face Pull）与俯卧 Y-T-W 练下斜方</text>
+
+        <!-- 右侧：下交叉 -->
+        <rect x="440" y="18" width="400" height="252" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <rect x="440" y="18" width="400" height="38" rx="12" fill="#0f766e"/>
+        <text x="640" y="42" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">二、下交叉综合征（骨盆前倾 · 挺腹 · 慢性下腰痛）</text>
+
+        <rect x="454" y="70" width="178" height="86" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+        <text x="543" y="90" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">🔴 过紧缩短肌（先松解拉伸）</text>
+        <text x="464" y="112" fill="#334155" font-size="11">• 前下：髂腰肌、股直肌</text>
+        <text x="464" y="130" fill="#334155" font-size="11">• 后上：腰段竖脊肌、腰方肌</text>
+        <text x="464" y="148" fill="#b91c1c" font-size="10.5">• 久坐导致屈髋肌极度挛缩</text>
+
+        <rect x="648" y="70" width="178" height="86" rx="8" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="737" y="90" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">🟢 拉长无力肌（重点强化）</text>
+        <text x="658" y="112" fill="#334155" font-size="11">• 前上：腹横肌、腹直肌</text>
+        <text x="658" y="130" fill="#334155" font-size="11">• 后下：臀大肌、臀中肌</text>
+        <text x="658" y="148" fill="#15803d" font-size="10.5">• 腘绳肌（辅助维持骨盆中立）</text>
+
+        <rect x="454" y="168" width="372" height="88" rx="8" fill="#f0fdfa"/>
+        <text x="466" y="189" fill="#0f766e" font-size="12" font-weight="800">核心矫正三步处方（每日 10 分钟）：</text>
+        <text x="466" y="209" fill="#334155" font-size="11">1. 跪姿弓箭步骨盆后倾拉伸髂腰肌 每侧 45s×3组</text>
+        <text x="466" y="227" fill="#334155" font-size="11">2. 仰卧死虫式（Dead Bug）保持腰贴地练深层腹横肌</text>
+        <text x="466" y="245" fill="#0f766e" font-size="11" font-weight="700">3. 骨盆后倾臀桥 + 蚌式开合强臀肌，严防仰卧起坐代偿</text>
+      </g>
+    </svg>`
+  },
+
+  // 54. 睡眠医学：正常睡眠周期架构（N1-N2-N3-REM）与 CBT-I 五大黄金技术图
+  'west-sleep-architecture': {
+    title: '临床睡眠医学：夜间 90 分钟睡眠周期结构图（深睡 N3 / REM）× CBT-I 一线疗法',
+    caption: '人类每晚经历 4–5 个约 90 分钟的睡眠周期：前半夜富含修复身体与清除脑内 β-淀粉样蛋白的 N3 深度睡眠，后半夜富含巩固记忆与情绪的 REM 梦境睡眠！',
+    svg: `<svg viewBox="0 0 860 302" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="302" rx="12" fill="#f8fafc"/>
+      <g font-family="system-ui, sans-serif">
+        <!-- 上半：睡眠周期阶梯波形 -->
+        <rect x="20" y="16" width="820" height="156" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="36" y="38" fill="#0f172a" font-size="13" font-weight="800">整夜 8 小时睡眠分期图（Hypnogram：前半夜重 N3 深睡，后半夜重 REM 梦境）</text>
+        <!-- Y 轴标签 -->
+        <g font-size="10.5" fill="#475569" text-anchor="end">
+          <text x="74" y="60" font-weight="700" fill="#dc2626">清醒 W</text>
+          <text x="74" y="84" font-weight="700" fill="#d97706">REM 梦</text>
+          <text x="74" y="108">浅睡 N1</text>
+          <text x="74" y="132">中睡 N2</text>
+          <text x="74" y="156" font-weight="700" fill="#4338ca">深睡 N3</text>
+        </g>
+        <!-- 网格线 -->
+        <line x1="82" y1="56" x2="816" y2="56" stroke="#f1f5f9"/>
+        <line x1="82" y1="80" x2="816" y2="80" stroke="#fef3c7"/>
+        <line x1="82" y1="104" x2="816" y2="104" stroke="#f1f5f9"/>
+        <line x1="82" y1="128" x2="816" y2="128" stroke="#f1f5f9"/>
+        <line x1="82" y1="152" x2="816" y2="152" stroke="#e0e7ff"/>
+        <!-- 睡眠周期曲线 -->
+        <path d="M 86 56 L 106 56 L 116 104 L 136 128 L 154 152 L 222 152 L 236 128 L 252 80 L 278 80 L 290 128 L 312 152 L 368 152 L 386 128 L 406 80 L 448 80 L 462 128 L 486 152 L 516 152 L 532 128 L 552 80 L 608 80 L 622 128 L 672 128 L 692 80 L 766 80 L 784 104 L 800 56"
+              fill="none" stroke="#1d4ed8" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- REM 高亮色块 -->
+        <rect x="252" y="75" width="26" height="10" rx="3" fill="#f59e0b"/>
+        <rect x="406" y="75" width="42" height="10" rx="3" fill="#f59e0b"/>
+        <rect x="552" y="75" width="56" height="10" rx="3" fill="#f59e0b"/>
+        <rect x="692" y="75" width="74" height="10" rx="3" fill="#f59e0b"/>
+
+        <!-- 下半：CBT-I 慢性失眠一线非药物五大支柱 -->
+        <g transform="translate(20, 184)">
+          <rect x="0" y="0" width="156" height="102" rx="9" fill="#eff6ff" stroke="#3b82f6"/>
+          <text x="78" y="22" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">① 刺激控制法</text>
+          <text x="10" y="44" fill="#334155" font-size="10.5">• 床只用于睡觉与亲密</text>
+          <text x="10" y="62" fill="#334155" font-size="10.5">• 躺超20分睡不着就起床</text>
+          <text x="10" y="80" fill="#1d4ed8" font-size="10.5" font-weight="700">• 困倦再回床重建反射</text>
+
+          <rect x="166" y="0" width="156" height="102" rx="9" fill="#ecfdf5" stroke="#16a34a"/>
+          <text x="244" y="22" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">② 睡眠限制法</text>
+          <text x="176" y="44" fill="#334155" font-size="10.5">• 拒绝醒着赖床凑小时</text>
+          <text x="176" y="62" fill="#334155" font-size="10.5">• 短期压缩在床时长</text>
+          <text x="176" y="80" fill="#15803d" font-size="10.5" font-weight="700">• 效率≥85%后渐延长</text>
+
+          <rect x="332" y="0" width="156" height="102" rx="9" fill="#fffbeb" stroke="#d97706"/>
+          <text x="410" y="22" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">③ 昼夜光照节律</text>
+          <text x="342" y="44" fill="#334155" font-size="10.5">• 固定起床比早睡更重要</text>
+          <text x="342" y="62" fill="#334155" font-size="10.5">• 晨晒20分太阳定生物钟</text>
+          <text x="342" y="80" fill="#b45309" font-size="10.5" font-weight="700">• 午后14点后禁咖啡因</text>
+
+          <rect x="498" y="0" width="156" height="102" rx="9" fill="#f5f3ff" stroke="#7c3aed"/>
+          <text x="576" y="22" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">④ 认知焦虑重构</text>
+          <text x="508" y="44" fill="#334155" font-size="10.5">• 破除“必须睡满8小时”</text>
+          <text x="508" y="62" fill="#334155" font-size="10.5">• 绝不在半夜反复看表</text>
+          <text x="508" y="80" fill="#6d28d9" font-size="10.5" font-weight="700">• 越用力逼睡越清醒</text>
+
+          <rect x="664" y="0" width="156" height="102" rx="9" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="742" y="22" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">⑤ 排雷 OSA 与用药</text>
+          <text x="674" y="44" fill="#334155" font-size="10.5">• 响鼾憋气必查睡眠PSG</text>
+          <text x="674" y="62" fill="#334155" font-size="10.5">• 切忌拿饮酒助眠毁深睡</text>
+          <text x="674" y="80" fill="#b91c1c" font-size="10.5" font-weight="700">• 助眠药须遵医嘱缓减</text>
+        </g>
+      </g>
+    </svg>`
+  },
+
+  // 55. 精准肿瘤学：NGS 驱动基因靶向与免疫标志物临床决策树
+  'west-precision-oncology': {
+    title: '精准医学核心：肿瘤 NGS 基因检测驱动突变（靶向）× 免疫标志物临床决策树',
+    caption: '现代肿瘤治疗已进入“分子分型时代”：先分清胚系突变（遗传家族风险）与体细胞突变（肿瘤靶点），匹配精准靶向/ADC/免疫疗法可大幅延长生存与提升生活质量！',
+    svg: `<svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+      <rect width="860" height="300" rx="12" fill="#f8fafc"/>
+      <g font-family="system-ui, sans-serif">
+        <!-- 顶部入口 -->
+        <rect x="230" y="14" width="400" height="44" rx="10" fill="#1e3a8a"/>
+        <text x="430" y="34" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">组织活检（金标准）或液体活检 ctDNA → NGS 二代基因测序</text>
+        <text x="430" y="50" text-anchor="middle" fill="#bfdbfe" font-size="10.8">严格区分 ACMG 致病突变 vs 意义未明 VUS（切忌把 VUS 当阳性过度治疗！）</text>
+
+        <!-- 三大分支连线 -->
+        <path d="M 430 58 L 430 74 M 150 74 L 710 74 M 150 74 L 150 90 M 430 74 L 430 90 M 710 74 L 710 90" stroke="#64748b" stroke-width="1.8" fill="none"/>
+
+        <!-- 分支1：靶向驱动基因 -->
+        <rect x="20" y="90" width="260" height="192" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+        <rect x="20" y="90" width="260" height="34" rx="10" fill="#eff6ff"/>
+        <text x="150" y="112" text-anchor="middle" fill="#1e3a8a" font-size="13" font-weight="800">① 明确驱动基因（精准靶向）</text>
+        <text x="32" y="146" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#1d4ed8">EGFR</tspan> (肺癌)：奥希替尼（三代TKI）</text>
+        <text x="32" y="168" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#1d4ed8">ALK / ROS1</tspan>：阿来替尼 / 洛拉替尼</text>
+        <text x="32" y="190" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#1d4ed8">HER2</tspan> (乳/胃)：曲妥珠 / T-DXd ADC</text>
+        <text x="32" y="212" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#1d4ed8">BRCA1/2</tspan>：奥拉帕利（PARP抑制剂）</text>
+        <text x="32" y="234" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#1d4ed8">BRAF / KRAS G12C</tspan>：达拉非尼等</text>
+        <text x="32" y="264" fill="#0f766e" font-size="10.8" font-weight="700">优势：高效低毒，耐药后可再活检换代</text>
+
+        <!-- 分支2：免疫标志物 -->
+        <rect x="300" y="90" width="260" height="192" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+        <rect x="300" y="90" width="260" height="34" rx="10" fill="#f0fdfa"/>
+        <text x="430" y="112" text-anchor="middle" fill="#115e59" font-size="13" font-weight="800">② 免疫检查点标志物（PD-1/L1）</text>
+        <text x="312" y="146" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#0f766e">MSI-H / dMMR</tspan>：跨癌种免疫特效</text>
+        <text x="312" y="168" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#0f766e">PD-L1 高表达</tspan>：TPS ≥50% 单药免疫</text>
+        <text x="312" y="190" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#0f766e">TMB-H</tspan>（高肿瘤突变负荷）：获益高</text>
+        <text x="312" y="216" fill="#b45309" font-size="11" font-weight="700">⚠ 警惕免疫不良反应（irAEs）：</text>
+        <text x="312" y="236" fill="#475569" font-size="10.8">免疫性肺炎、心肌炎、肝炎、甲减</text>
+        <text x="312" y="264" fill="#991b1b" font-size="10.8" font-weight="700">EGFR/ALK 阳性肺癌慎盲目单用免疫！</text>
+
+        <!-- 分支3：药物基因组学与遗传咨询 -->
+        <rect x="580" y="90" width="260" height="192" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+        <rect x="580" y="90" width="260" height="34" rx="10" fill="#f5f3ff"/>
+        <text x="710" y="112" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">③ 药物基因 PGx &amp; 遗传咨询</text>
+        <text x="592" y="146" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#6d28d9">CYP2C19 慢代谢</tspan>：氯吡格雷低效换药</text>
+        <text x="592" y="168" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#6d28d9">HLA-B*5801 阳性</tspan>：禁用别嘌醇防剥脱</text>
+        <text x="592" y="190" fill="#334155" font-size="11.2">• <tspan font-weight="800" fill="#6d28d9">UGT1A1 / DPYD</tspan>：预警化疗重度骨髓毒</text>
+        <text x="592" y="216" fill="#5b21b6" font-size="11" font-weight="700">胚系致病突变（如 BRCA / Lynch）：</text>
+        <text x="592" y="236" fill="#475569" font-size="10.8">建议一级亲属遗传咨询与提前早筛</text>
+        <text x="592" y="264" fill="#15803d" font-size="10.8" font-weight="700">前沿突破：CAR-T · ADC · CRISPR</text>
+      </g>
+    </svg>`
   }
 };
