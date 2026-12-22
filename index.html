@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2942" />
-  <title>岐黄 · 协和 医学全科图文典藏 — 中西医64科与独立435穴经络总馆</title>
-  <meta name="description" content="对标北京协和医学院/北京大学医学部（现代医学32门）与北京中医药大学及经典大家（传统医学32门），独立设经络腧穴交互总馆（十四正经361穴+奇穴+50董氏奇穴+陈玉琴/吴清忠循经指压体系），全站图文精讲、临床计算器与模拟考场。" />
+  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 435穴 · 五运六气 · 仲景经方全书</title>
+  <meta name="description" content="现代医学32门与传统医学32门双体系全书，独立设经络腧穴435穴总馆（含陈玉琴/吴清忠循经指压）、五运六气实时排盘与三因司天方、仲景112首经方演化与汉制剂量换算、十八反十九畏及中西药冲突检测、家庭急症3分钟分诊与个人医学书房。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-home">
@@ -21,7 +21,7 @@
       </div>
 
       <nav class="main-nav" aria-label="主体系导航">
-        <button class="nav-pill active" data-view="home">门户总览</button>
+        <button class="nav-pill active" data-view="home">门户</button>
         <button class="nav-pill nav-west" data-view="western">
           <span class="dot dot-west"></span>西医全书
         </button>
@@ -31,8 +31,10 @@
         <button class="nav-pill nav-meridian" data-view="meridians">
           <span class="dot dot-meridian"></span>经络总馆
         </button>
-        <button class="nav-pill" data-view="tools">工具词典</button>
-        <button class="nav-pill" data-view="ima">参考书目</button>
+        <button class="nav-pill nav-classics" data-view="classics">
+          <span class="dot dot-classics"></span>经方运气
+        </button>
+        <button class="nav-pill" data-view="tools">工具避坑</button>
       </nav>
 
       <div class="topbar-actions">
@@ -79,6 +81,10 @@
       <span class="mb-icon">🧭</span>
       <span class="mb-label">经络</span>
     </button>
+    <button class="mb-nav-item" data-view="classics">
+      <span class="mb-icon">☯</span>
+      <span class="mb-label">经方</span>
+    </button>
     <button class="mb-nav-item" data-view="tools">
       <span class="mb-icon">🧰</span>
       <span class="mb-label">工具</span>
@@ -93,15 +99,16 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input id="globalSearchInput" type="text" placeholder="全文检索64科与435穴：如 环跳、敲胆经、压心包经、陈玉琴、吴清忠、灵骨、小柴胡汤、心电图..." autocomplete="off" />
+        <input id="globalSearchInput" type="text" placeholder="全文检索：如 2026丙午、三因司天方、桂枝汤、胡希恕、十八反、华法林、海姆立克、环跳、敲胆经..." autocomplete="off" />
         <button id="closeSearchBtn" class="icon-close" aria-label="关闭搜索">✕</button>
       </div>
       <div class="search-filters" id="searchFilters">
         <button class="chip active" data-scope="all">全部内容</button>
         <button class="chip" data-scope="western">西医32科</button>
         <button class="chip" data-scope="tcm">中医32科</button>
-        <button class="chip" data-scope="meridians">经络435穴/指压</button>
-        <button class="chip" data-scope="tools">中药/方剂/检验</button>
+        <button class="chip" data-scope="meridians">经络435穴</button>
+        <button class="chip" data-scope="classics">经方/五运六气/外治</button>
+        <button class="chip" data-scope="tools">避坑/急救/词典</button>
         <button class="chip" data-scope="ima">参考书目</button>
       </div>
       <div id="searchResults" class="search-results"></div>
@@ -191,6 +198,13 @@
   <script src="./data/meridians-361-part4.js"></script>
   <script src="./data/meridian-vectors.js"></script>
   <script src="./data/meridian-chen-wu.js"></script>
+  <script src="./data/classic-vectors-2.js"></script>
+  <script src="./data/wuyun-liuqi.js"></script>
+  <script src="./data/jingfang-part1.js"></script>
+  <script src="./data/jingfang-part2.js"></script>
+  <script src="./data/drug-safety-checker.js"></script>
+  <script src="./data/external-firstaid.js"></script>
+  <script src="./classics-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

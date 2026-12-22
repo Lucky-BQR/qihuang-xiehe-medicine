@@ -173,6 +173,21 @@
     all435Region: '全部',
     all435Keyword: '',
     all435ShowAll: false,
+    classicsTab: 'wuyun', // 'wuyun' | 'jingfang' | 'external' | 'study'
+    wuyunYear: 2026,
+    sanyinFilter: 'all',
+    sanyinKeyword: '',
+    jfFamily: '全部',
+    jfDosageSchool: 'textbook3',
+    jfKeyword: '',
+    jfShowAll: false,
+    extTherapyId: 'moxa',
+    extProtoKeyword: '',
+    safetyHerbs: ['附子', '半夏'],
+    safetyWests: [],
+    safetyPregnant: false,
+    firstAidId: 'cpr',
+    firstAidFlags: {},
     imaFilterSystem: 'all',
     imaKeyword: '',
     activeToolTab: 'crossref',
@@ -208,10 +223,10 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return { mastered: parsed.mastered || {}, bookmarks: parsed.bookmarks || {}, wrongBook: parsed.wrongBook || {} };
+        return { mastered: parsed.mastered || {}, bookmarks: parsed.bookmarks || {}, wrongBook: parsed.wrongBook || {}, notes: Array.isArray(parsed.notes) ? parsed.notes : [] };
       }
     } catch (e) {}
-    return { mastered: {}, bookmarks: {}, wrongBook: {} };
+    return { mastered: {}, bookmarks: {}, wrongBook: {}, notes: [] };
   }
 
   function saveProgress() {
@@ -256,7 +271,7 @@
         if (dd.diffMatrix) tables++;
       }
     });
-    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {});
+    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {}) + JSON.stringify(DATA.wuyunLiuqi || {}) + JSON.stringify(DATA.jingfangPart1 || []) + JSON.stringify(DATA.jingfangPart2 || []) + JSON.stringify(DATA.jingfangMeta || {}) + JSON.stringify(DATA.drugSafety || {}) + JSON.stringify(DATA.externalFirstAid || {});
     const matches = str.match(/[\u4e00-\u9fff]/g);
     const totalHan = matches ? matches.length : 0;
     const std361Count = MERIDIAN_GROUPS.filter((m) => m.id !== 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
@@ -272,11 +287,12 @@
       deepTopics,
       quizzes,
       wanChars: (totalHan / 10000).toFixed(1),
-      totalSvg: Object.keys(DATA.svgDiagrams || {}).length + Object.keys(MERIDIAN_VECTORS).length,
+      totalSvg: Object.keys(DATA.svgDiagrams || {}).length + Object.keys(MERIDIAN_VECTORS).length + Object.keys(DATA.classicVectors2 || {}).length,
       std361Count,
       ex24Count,
       dongshiCount: DONGSHI_50.length,
       totalAcupoints: ALL_435_POINTS.length,
+      jingfangCount: (DATA.jingfangPart1 || []).length + (DATA.jingfangPart2 || []).length,
       totalDict: (DATA.tools.herbs.length + DATA.tools.formulas.length + ALL_435_POINTS.length + DATA.tools.crossReference.length + DATA.tools.labValues.length + DATA.tools.orthoTests.length)
     };
   }
@@ -284,10 +300,11 @@
   const SITE_STATS = calcStats();
 
   function setTheme(view) {
-    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians');
+    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-classics');
     if (view === 'western') document.body.classList.add('theme-western');
     else if (view === 'tcm') document.body.classList.add('theme-tcm');
     else if (view === 'meridians') document.body.classList.add('theme-meridians');
+    else if (view === 'classics') document.body.classList.add('theme-classics');
     else document.body.classList.add('theme-home');
   }
 
@@ -327,6 +344,7 @@
       if (options.meridianTab) state.meridianTab = options.meridianTab;
       if (options.meridianId) state.activeMeridianId = options.meridianId;
     }
+    if (view === 'classics' && options.classicsTab) state.classicsTab = options.classicsTab;
     if (view === 'ima' && options.filter) state.imaFilterSystem = options.filter;
     state.mobileSidebarOpen = false;
     setTheme(view);
@@ -388,7 +406,11 @@
       { src: 'assets/images/tcm-bonesetting-spine.jpg', title: '中医正骨理筋与脊柱对齐图谱', sys: 'tcm', tag: '中医 · 正骨', courseId: 'tcm-bonesetting-fascia' },
       { src: 'assets/images/tcm-baidamingyi-scroll.jpg', title: '古今百大名医诊室药案传承卷', sys: 'tcm', tag: '中医 · 百案', courseId: 'tcm-hundred-cases' },
       { src: 'assets/images/tcm-meridian-361-atlas.jpg', title: '十四正经361穴三视图铜人长卷', sys: 'meridians', tag: '经络 · 361穴', meridianTab: 'atlas361' },
-      { src: 'assets/images/tcm-chen-wu-acupuressure.jpg', title: '敲胆经与压心包经循经指压图', sys: 'meridians', tag: '指压 · 一式三招', meridianTab: 'chenwu' }
+      { src: 'assets/images/tcm-chen-wu-acupuressure.jpg', title: '敲胆经与压心包经循经指压图', sys: 'meridians', tag: '指压 · 一式三招', meridianTab: 'chenwu' },
+      { src: 'assets/images/tcm-wuyun-liuqi-cosmos.jpg', title: '五运六气天人圆运动星官长卷', sys: 'classics', tag: '运气 · 排盘', classicsTab: 'wuyun' },
+      { src: 'assets/images/tcm-jingfang-herb-scroll.jpg', title: '仲景经方药秤陶罐与九味本草', sys: 'classics', tag: '经方 · 112方', classicsTab: 'jingfang' },
+      { src: 'assets/images/tcm-five-tones-moxa.jpg', title: '古琴五音情志与艾灸刮痧拔罐', sys: 'classics', tag: '外治 · 五音', classicsTab: 'external' },
+      { src: 'assets/images/west-firstaid-cpr-home.jpg', title: '家庭急救CPR·药箱·海姆立克图', sys: 'firstaid', tag: '急救 · 分诊' }
     ];
 
     return `
@@ -501,6 +523,26 @@
         </div>
       </section>
 
+      <!-- 四大王牌高频实战神器直通金刚条（桌面4列 / 手机2×2） -->
+      <section class="home-quick-strip">
+        <button class="quick-tile" data-go-classics="wuyun">
+          <div class="quick-tile-title">☯ 五运六气实时排盘</div>
+          <div class="quick-tile-sub">输任意年份/出生年秒算司天在泉、六步加临与16首三因司天方</div>
+        </button>
+        <button class="quick-tile" data-go-classics="jingfang">
+          <div class="quick-tile-title">📜 仲景经方 (${S.jingfangCount || 112}首)</div>
+          <div class="quick-tile-sub">十大类方演化树 · 胡希恕/黄煌抓独症 · 汉制四派剂量实时换算</div>
+        </button>
+        <button class="quick-tile" data-go-tool="drugsafety">
+          <div class="quick-tile-title">🛡️ 十八反 & 中西药冲突仪</div>
+          <div class="quick-tile-sub">勾选在服西药与中药毫秒扫雷：十八反十九畏/孕禁/毒药先煎</div>
+        </button>
+        <button class="quick-tile" data-go-tool="firstaid">
+          <div class="quick-tile-title">🏥 家庭急症3分钟分诊</div>
+          <div class="quick-tile-sub">12大急症红旗交互判别（CPR/海姆立克/卒中）＋ 六大外治与书房</div>
+        </button>
+      </section>
+
       <!-- 全站高清医学教学图谱长廊 -->
       <section class="section-block">
         <div class="section-header-row">
@@ -512,10 +554,10 @@
         </div>
         <div class="atlas-gallery">
           ${featuredAtlases.map(item => `
-            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`}>
+            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (item.sys === 'firstaid' ? `data-go-tool="firstaid"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`))}>
               <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
               <div class="atlas-thumb-meta">
-                <span class="tag ${item.sys === 'western' ? 'tag-west' : (item.sys === 'meridians' ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
+                <span class="tag ${item.sys === 'western' || item.sys === 'firstaid' ? 'tag-west' : (item.sys === 'meridians' || item.sys === 'classics' ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
                 <div class="atlas-thumb-title">${escHtml(item.title)}</div>
               </div>
             </div>
@@ -1644,21 +1686,28 @@
           </table>
         </div>
       `;
+    } else if (tab === 'drugsafety') {
+      bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderDrugSafetyTool({ DATA, state, SITE_STATS }) : '';
+    } else if (tab === 'firstaid') {
+      bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderFirstAidTool({ DATA, state, SITE_STATS }) : '';
     }
 
     return `
       <div class="section-header-row" style="margin-bottom:14px;">
         <div>
-          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、临床计算器与中医辨证速查库</h1>
-          <p>覆盖 ${t.crossReference.length} 大中西医互参、${t.herbs.length} 味中药、${t.formulas.length} 首经方名方、${SITE_STATS.totalAcupoints} 大经络腧穴、${t.labValues.length} 项危急值、${t.orthoTests.length} 项肌骨试验及五大实时交互引擎</p>
+          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、临床避坑安全与家庭急症速查库</h1>
+          <p>内置 十八反十九畏与中西药冲突扫雷仪、家庭急症3分钟分诊树、西医计算器、九体质测评、辨证选方、模拟考场及 ${SITE_STATS.totalDict} 词条大词典</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-meridian="atlas361">🧭 独立经络总馆 (${SITE_STATS.totalAcupoints}穴)</button>
-          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📚 延伸参考书目</button>
+          <button class="btn-classics" style="padding:8px 14px;font-size:13px;" data-go-classics="wuyun">☯ 五运六气 & 112经方</button>
+          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-meridian="atlas361">🧭 经络总馆 (${SITE_STATS.totalAcupoints}穴)</button>
+          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📚 延伸参考书目 (${(DATA.imaCatalog?.knowledgeBases || []).length}库)</button>
         </div>
       </div>
 
       <div class="tools-tabs">
+        <button class="tool-tab ${tab === 'drugsafety' ? 'active' : ''}" data-tool-tab="drugsafety">🛡️ 中西药冲突避坑</button>
+        <button class="tool-tab ${tab === 'firstaid' ? 'active' : ''}" data-tool-tab="firstaid">🏥 家庭急症分诊 (12)</button>
         <button class="tool-tab ${tab === 'calc' ? 'active' : ''}" data-tool-tab="calc">🧮 西医计算器 (4)</button>
         <button class="tool-tab ${tab === 'checkup' ? 'active' : ''}" data-tool-tab="checkup">🩺 体检异常速查 (${(v2.checkupItems || []).length})</button>
         <button class="tool-tab ${tab === 'constitution' ? 'active' : ''}" data-tool-tab="constitution">🌿 九种体质测评</button>
@@ -2430,6 +2479,74 @@
       });
     }
 
+    // 索引五运六气、16首三因司天方、112首仲景经方、六大外治与家庭急症
+    if (DATA.wuyunLiuqi) {
+      (DATA.wuyunLiuqi.sanyinFormulas || []).forEach((f) => {
+        items.push({
+          scope: 'classics',
+          badge: `三因司天方 · ${f.matchKey}`,
+          title: `${f.name}（${f.eraTitle}）`,
+          desc: `${f.composition}｜${f.indications}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['五运六气', '三因司天方', '陈无择', f.name, f.eraTitle, f.matchKey, f.composition, f.indications, f.mechanism].join(' ').toLowerCase(),
+          action: () => { state.sanyinFilter = 'all'; state.sanyinKeyword = f.name; navigate('classics', { classicsTab: 'wuyun' }); }
+        });
+      });
+      (DATA.wuyunLiuqi.focusYears || []).forEach((fy) => {
+        items.push({
+          scope: 'classics',
+          badge: `五运六气 · ${fy.year}`,
+          title: `${fy.year} ${fy.ganzhi}年五运六气排盘`,
+          desc: `${fy.highlight}｜${fy.summary}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['五运六气', '排盘', String(fy.year), fy.ganzhi, fy.highlight, fy.summary, fy.advice].join(' ').toLowerCase(),
+          action: () => { state.wuyunYear = fy.year; navigate('classics', { classicsTab: 'wuyun' }); }
+        });
+      });
+    }
+    [...(DATA.jingfangPart1 || []), ...(DATA.jingfangPart2 || [])].forEach((f) => {
+      items.push({
+        scope: 'classics',
+        badge: `仲景经方 · ${f.family}`,
+        title: `${f.name}（${f.source}）`,
+        desc: `${f.keySymptoms}｜${f.huangType}`.replace(/\*\*/g, '').slice(0, 94),
+        text: ['仲景经方', '伤寒论', '金匮要略', '胡希恕', '黄煌', '倪海厦', f.name, f.family, f.sixMeridian, f.source, f.keySymptoms, f.abdominalSign, f.huangType, f.evolution, ...(f.tags || []), ...(f.ingredients || []).map((i) => i.herb)].join(' ').toLowerCase(),
+        action: () => { state.jfFamily = '全部'; state.jfKeyword = f.name; navigate('classics', { classicsTab: 'jingfang' }); }
+      });
+    });
+    if (DATA.externalFirstAid) {
+      (DATA.externalFirstAid.externalTherapies || []).forEach((th) => {
+        items.push({
+          scope: 'classics',
+          badge: '中医外治实操',
+          title: `${th.name}（${th.tagline}）`,
+          desc: (th.principle || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['中医外治', '艾灸', '刮痧', '拔罐', '放血', '五音', th.name, th.tagline, th.principle, ...(th.methods || [])].join(' ').toLowerCase(),
+          action: () => { state.extTherapyId = th.id; navigate('classics', { classicsTab: 'external' }); }
+        });
+      });
+      (DATA.externalFirstAid.firstAidTrees || []).forEach((tr) => {
+        items.push({
+          scope: 'tools',
+          badge: '家庭急救分诊',
+          title: `${tr.icon || '🚨'} ${tr.title}（${tr.goldenTime}）`,
+          desc: (tr.summary || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['家庭急救', '急救', '120', 'CPR', '海姆立克', tr.title, tr.summary, ...(tr.redFlags || []), ...(tr.steps || [])].join(' ').toLowerCase(),
+          action: () => { state.firstAidId = tr.id; navigate('tools', { toolTab: 'firstaid' }); }
+        });
+      });
+    }
+    if (DATA.drugSafety) {
+      (DATA.drugSafety.herbWestConflicts || []).forEach((cf) => {
+        items.push({
+          scope: 'tools',
+          badge: '中西药冲突避坑',
+          title: `${cf.title}（${(cf.herbs || []).slice(0, 3).join('/')}）`,
+          desc: `${cf.mechanism}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['十八反', '十九畏', '用药禁忌', '中西药联用', cf.title, ...(cf.herbs || []), cf.mechanism, cf.recommendation].join(' ').toLowerCase(),
+          action: () => navigate('tools', { toolTab: 'drugsafety' })
+        });
+      });
+    }
+
     (DATA.imaCatalog?.knowledgeBases || []).forEach((kb) => {
       const booksText = (kb.folders || []).flatMap((f) => [f.name, ...(f.books || [])]).join(' ');
       items.push({
@@ -2515,6 +2632,7 @@
     else if (state.view === 'western') root.innerHTML = renderCurriculum('western');
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
     else if (state.view === 'meridians') root.innerHTML = renderMeridians();
+    else if (state.view === 'classics') root.innerHTML = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderClassicsView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'ima') root.innerHTML = renderImaCatalog();
     syncMobileDrawer();
@@ -2533,8 +2651,43 @@
       ['meridianPointSearchInput', 'meridianKeyword'],
       ['cwSymSearchInput', 'cwSymKeyword'],
       ['dongshiSearchInput', 'dongshiKeyword'],
-      ['all435SearchInput', 'all435Keyword']
+      ['all435SearchInput', 'all435Keyword'],
+      ['sanyinSearchInput', 'sanyinKeyword'],
+      ['jfSearchInput', 'jfKeyword'],
+      ['extProtoSearchInput', 'extProtoKeyword']
     ];
+    const wyInput = document.getElementById('wuyunYearInput');
+    if (wyInput) {
+      wyInput.addEventListener('change', (e) => {
+        const y = parseInt(e.target.value, 10);
+        if (y >= 1900 && y <= 2100) { state.wuyunYear = y; render(); }
+      });
+    }
+    const impInput = document.getElementById('importProgressFile');
+    if (impInput) {
+      impInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state.progress = {
+              mastered: parsed.mastered || {},
+              bookmarks: parsed.bookmarks || {},
+              wrongBook: parsed.wrongBook || {},
+              notes: Array.isArray(parsed.notes) ? parsed.notes : []
+            };
+            saveProgress();
+            alert('备份恢复成功！已同步你的学习进度、收藏、错题本与个人笔记。');
+            render();
+          } catch (err) {
+            alert('备份文件格式无效，请选择本站导出的 .json 备份文件。');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
     map.forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (el) {
@@ -2622,6 +2775,117 @@
 
     const goMeridian = target.closest('[data-go-meridian]');
     if (goMeridian) { navigate('meridians', { meridianTab: goMeridian.dataset.goMeridian }); return; }
+
+    const goClassics = target.closest('[data-go-classics]');
+    if (goClassics) { navigate('classics', { classicsTab: goClassics.dataset.goClassics }); return; }
+
+    const cTab = target.closest('[data-classics-tab]');
+    if (cTab) { state.classicsTab = cTab.dataset.classicsTab; render(); window.scrollTo(0, 0); return; }
+
+    const wyBtn = target.closest('[data-wuyun-year]');
+    if (wyBtn) { state.wuyunYear = Number(wyBtn.dataset.wuyunYear) || 2026; render(); return; }
+
+    const syFilter = target.closest('[data-sanyin-filter]');
+    if (syFilter) { state.sanyinFilter = syFilter.dataset.sanyinFilter; render(); return; }
+
+    const jfSch = target.closest('[data-jf-school]');
+    if (jfSch) { state.jfDosageSchool = jfSch.dataset.jfSchool; render(); return; }
+
+    const jfFam = target.closest('[data-jf-family]');
+    if (jfFam) { state.jfFamily = jfFam.dataset.jfFamily; state.jfShowAll = false; render(); return; }
+
+    const jfTag = target.closest('[data-jf-quicktag]');
+    if (jfTag) { state.jfKeyword = jfTag.dataset.jfQuicktag; render(); return; }
+
+    if (target.closest('[data-jf-expand]')) { state.jfShowAll = true; render(); return; }
+
+    const extTh = target.closest('[data-ext-therapy]');
+    if (extTh) { state.extTherapyId = extTh.dataset.extTherapy; render(); return; }
+
+    const sHerb = target.closest('[data-safety-herb]');
+    if (sHerb) {
+      const h = sHerb.dataset.safetyHerb;
+      state.safetyHerbs = state.safetyHerbs.includes(h) ? state.safetyHerbs.filter((x) => x !== h) : [...state.safetyHerbs, h];
+      render();
+      return;
+    }
+
+    const sWest = target.closest('[data-safety-west]');
+    if (sWest) {
+      const w = sWest.dataset.safetyWest;
+      state.safetyWests = state.safetyWests.includes(w) ? state.safetyWests.filter((x) => x !== w) : [...state.safetyWests, w];
+      render();
+      return;
+    }
+
+    if (target.closest('[data-safety-preg]')) { state.safetyPregnant = !state.safetyPregnant; render(); return; }
+
+    const sDemo = target.closest('[data-safety-demo]');
+    if (sDemo) {
+      const dm = sDemo.dataset.safetyDemo;
+      if (dm === 'fan18') { state.safetyHerbs = ['附子', '半夏', '甘草', '甘遂']; state.safetyWests = []; }
+      else if (dm === 'warfarin') { state.safetyHerbs = ['丹参', '当归', '三七']; state.safetyWests = ['warfarin']; }
+      else if (dm === 'bp') { state.safetyHerbs = ['麻黄', '甘草']; state.safetyWests = ['antihypertensive', 'diuretic']; }
+      render();
+      return;
+    }
+
+    if (target.closest('[data-safety-clear]')) { state.safetyHerbs = []; state.safetyWests = []; state.safetyPregnant = false; render(); return; }
+
+    const faSc = target.closest('[data-fa-scene]');
+    if (faSc) { state.firstAidId = faSc.dataset.faScene; render(); return; }
+
+    const faFlag = target.closest('[data-fa-flag]');
+    if (faFlag) {
+      const idx = Number(faFlag.dataset.faFlag);
+      const sid = state.firstAidId;
+      const cur = state.firstAidFlags[sid] || [];
+      state.firstAidFlags[sid] = cur.includes(idx) ? cur.filter((x) => x !== idx) : [...cur, idx];
+      render();
+      return;
+    }
+
+    if (target.closest('[data-save-study-note]')) {
+      const tEl = document.getElementById('studyNoteTitle');
+      const gEl = document.getElementById('studyNoteTag');
+      const bEl = document.getElementById('studyNoteBody');
+      const title = (tEl && tEl.value || '').trim();
+      const body = (bEl && bEl.value || '').trim();
+      if (!title && !body) { alert('请填写笔记标题或内容后再保存。'); return; }
+      state.progress.notes = Array.isArray(state.progress.notes) ? state.progress.notes : [];
+      state.progress.notes.unshift({
+        id: 'n_' + Date.now(),
+        title: title || '医学学习随记',
+        tag: (gEl && gEl.value) || '经方心得',
+        body,
+        time: new Date().toLocaleString('zh-CN', { hour12: false })
+      });
+      saveProgress();
+      render();
+      return;
+    }
+
+    const delNote = target.closest('[data-del-study-note]');
+    if (delNote) {
+      const nid = delNote.dataset.delStudyNote;
+      state.progress.notes = (state.progress.notes || []).filter((n) => n.id !== nid);
+      saveProgress();
+      render();
+      return;
+    }
+
+    if (target.closest('[data-export-progress]')) {
+      const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `qihuang-xiehe-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      return;
+    }
 
     const mTab = target.closest('[data-meridian-tab]');
     if (mTab) { state.meridianTab = mTab.dataset.meridianTab; render(); window.scrollTo(0, 0); return; }
@@ -2830,6 +3094,13 @@
     if (lbMvec) {
       const svg = MERIDIAN_VECTORS[lbMvec.dataset.lightboxMvec];
       if (svg) openLightbox({ svgHtml: svg, title: lbMvec.dataset.lightboxTitle || '经络循行中文矢量图', caption: '独立经络腧穴交互总馆高清矢量图谱' });
+      return;
+    }
+
+    const lbCvec = target.closest('[data-lightbox-cvec]');
+    if (lbCvec) {
+      const svg = (DATA.classicVectors2 || {})[lbCvec.dataset.lightboxCvec];
+      if (svg) openLightbox({ svgHtml: svg, title: lbCvec.dataset.lightboxTitle || '中文医学原理与演化图谱', caption: '全站原创高清中文矢量图谱' });
       return;
     }
 

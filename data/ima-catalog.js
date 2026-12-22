@@ -632,6 +632,109 @@ window.MED_DATA.imaCatalog = {
           ]
         }
       ]
+    },
+    {
+      id: 'kb-sub-shanghan-4802',
+      name: '伤寒杂病论（胡希恕 × 黄煌经方全集库）',
+      creator: '@随缘（用户已订阅 ima 库）',
+      system: 'tcm',
+      status: 'subscribed',
+      subscribers: '2,823',
+      totalItems: 4802,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7304694703617349',
+      tags: ['胡希恕六经八纲', '黄煌十大类方', '伤寒论', '经方方证', '汉制剂量'],
+      description: '超大规模仲景经方专题库，涵括胡希恕经方方证体系 14 部、黄煌药证方人与十大类方 14 部及历代伤寒注家精义。',
+      relatedCourses: ['tcm-shanghan-deep', 'tcm-shanghan-hefang', 'tcm-jingui-deep', 'tcm-bencao-deep'],
+      folders: [
+        {
+          name: '胡希恕经方医学与方证辨证系列（14部）',
+          count: 14,
+          books: [
+            '胡希恕经方方证传真 / 病位类方解 / 伤寒论方证辨证',
+            '跟师胡希恕抄方实录 / 辨析五十证 / 经方表证与六经八纲讲记'
+          ]
+        },
+        {
+          name: '黄煌十大类方与方人药证系列（14部）',
+          count: 14,
+          books: [
+            '中医十大类方 / 黄煌经方使用手册 / 经方100首 / 方药心悟',
+            '经方实践得失录（130案）/ 药证与经方 / 黄煌经方沙龙实录'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-wuyun-liuqi',
+      name: '五运六气学习 × 三因司天方专题库',
+      creator: '@清风摇影 / @守望星空（ima 发现广场 & 藏书）',
+      system: 'tcm',
+      status: 'discover',
+      subscribers: '442+',
+      totalItems: 496,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7306662654271487',
+      tags: ['五运六气', '素问七篇大论', '三因司天方', '开阖枢', '标本中气'],
+      description: '涵盖《素问入式运气论奥》《运气心法》《三因极一病证方论》十六首三因司天方、主客加临与标本中气推演法则。',
+      relatedCourses: ['tcm-neijing', 'tcm-neijing-deep', 'tcm-constitution-solar'],
+      folders: [
+        {
+          name: '运气核心典籍与三因司天十六方',
+          count: 496,
+          books: [
+            '五运六气三十二讲 / 运气论问答录 / 标本中气从化与开阖枢图解',
+            '陈无择《三因极一病证方论》十干岁运方＋六气司天方十六首整理',
+            '《素问入式运气论奥》《医宗金鉴·运气心法》《李阳波五运六气讲记》'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-drug-safety',
+      name: '合理用药决策支持库（儿童/孕产/老人/抗菌药）',
+      creator: '@中药执业药师知识号（ima 发现广场）',
+      system: 'both',
+      status: 'discover',
+      subscribers: '1,399',
+      totalItems: 6460,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7318610854826315',
+      tags: ['合理用药', '儿童安全用药', '孕产妇用药', '老年多重用药', '中西药联用'],
+      description: '25 大临床药学专题文件夹，覆盖合理用药科普、抗菌药物分级管理、儿童/孕产妇/高龄老人特殊人群用药与中西药相互作用。',
+      relatedCourses: ['west-pharm', 'west-prescribing', 'west-maternal-peds', 'west-geriatrics-sleep'],
+      folders: [
+        {
+          name: '临床合理用药与特殊人群安全专题',
+          count: 6460,
+          books: [
+            '合理用药科普（1,272项）· 抗菌药物分级管理与防耐药（719项）',
+            '儿童安全用药（305项）· 高龄共病多重用药（72项）· 孕产妇用药（60项）',
+            '《临床用药须知》与中药炮制/十八反十九畏/化药联用防冲突指南'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-firstaid-aed',
+      name: '急救知识普及（含 CPR / AED / 海姆立克）',
+      creator: '@公益践行者（ima 发现广场）',
+      system: 'western',
+      status: 'discover',
+      subscribers: '913',
+      totalItems: 298,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7311562230482156',
+      tags: ['CPR心肺复苏', 'AED除颤', '海姆立克', '家庭急救', '烧烫伤应急'],
+      description: '系统收录《现场生命急救知识与技能》全十章、海姆立克急救法、心梗卒中早期识别、烧烫伤与家庭常备急救包规范。',
+      relatedCourses: ['west-neuro-em', 'west-ebm-preventive', 'west-icu-abg'],
+      folders: [
+        {
+          name: '家庭现场生命急救标准化流程',
+          count: 298,
+          books: [
+            '心肺复苏 CPR 黄金四分钟与 AED 自动体外除颤器实操流程',
+            '气道异物梗阻海姆立克急救（成人/婴幼儿/孕妇差异与自救）',
+            '烧烫伤冲脱泡盖送、外伤止血包扎、急性中毒与家庭急救药箱配置（298项）'
+          ]
+        }
+      ]
     }
   ]
 };

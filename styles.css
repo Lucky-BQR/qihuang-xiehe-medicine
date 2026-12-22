@@ -68,6 +68,18 @@ body.theme-meridians {
   --accent-soft: #fdf2ec;
 }
 
+body.theme-classics {
+  --bg: #f8f6f0;
+  --surface: #fffefb;
+  --surface-soft: #f2ece1;
+  --text: #232026;
+  --text-muted: #575261;
+  --border: #dfd6c7;
+  --accent: #4c1d95;
+  --accent-2: #8c2f1b;
+  --accent-soft: #f3effc;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -107,7 +119,8 @@ button {
 }
 
 body.theme-tcm .topbar,
-body.theme-meridians .topbar {
+body.theme-meridians .topbar,
+body.theme-classics .topbar {
   background: rgba(250, 247, 240, 0.94);
 }
 
@@ -206,6 +219,11 @@ body.theme-meridians .topbar {
   color: #fff;
 }
 
+.nav-pill.nav-classics.active {
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 100%);
+  color: #fff;
+}
+
 .dot {
   width: 8px;
   height: 8px;
@@ -216,6 +234,7 @@ body.theme-meridians .topbar {
 .dot-west { background: #38bdf8; }
 .dot-tcm { background: #34d399; }
 .dot-meridian { background: #f59e0b; }
+.dot-classics { background: #c084fc; }
 
 .topbar-actions {
   display: flex;
@@ -2267,10 +2286,10 @@ table.med-table tr:hover td {
     white-space: nowrap;
   }
 
-  /* 底部原生 App 固定 5 栏毛玻璃导航 */
+  /* 底部原生 App 固定 6 栏毛玻璃导航（首页/西医/中医/经络/经方/工具 全直达） */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -2280,12 +2299,13 @@ table.med-table tr:hover td {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
   }
 
   body.theme-tcm .mobile-bottom-nav,
-  body.theme-meridians .mobile-bottom-nav {
+  body.theme-meridians .mobile-bottom-nav,
+  body.theme-classics .mobile-bottom-nav {
     background: rgba(250, 247, 240, 0.96);
   }
 
@@ -2297,11 +2317,11 @@ table.med-table tr:hover td {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 2px;
+    padding: 4px 1px;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
-    border-radius: 10px;
+    border-radius: 9px;
     cursor: pointer;
     min-height: 44px;
     transition: all 0.15s;
@@ -3474,5 +3494,404 @@ table.med-table tr:hover td {
 
   .meridian-selector-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   终极五大升级专属美学样式：五运六气排盘 · 仲景经方总馆 · 用药冲突检测 · 外治与急救 · 我的书房
+   ========================================================================== */
+.home-quick-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+
+.quick-tile {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  padding: 15px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-tile-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.quick-tile-sub {
+  font-size: 12.2px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.classics-hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 45%, #7c2d12 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.classics-hero h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+  font-family: var(--font-serif);
+}
+
+.classics-hero p {
+  margin: 0 0 16px;
+  font-size: 14.2px;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 960px;
+  line-height: 1.7;
+}
+
+.btn-classics {
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 100%);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  padding: 10px 16px;
+  font-size: 13.8px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(76, 29, 149, 0.24);
+}
+
+/* 五运六气实时排盘面板 */
+.wylq-calc-box {
+  background: linear-gradient(135deg, #fffdf8 0%, #f7f0e2 100%);
+  border: 2px solid #d4b98c;
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.wylq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.wylq-year-input {
+  width: 118px;
+  padding: 9px 12px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 10px;
+  border: 1.5px solid #b45309;
+  background: #fff;
+  color: #431407;
+  text-align: center;
+}
+
+.wylq-result-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e5d8c3;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.wylq-seal {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #7c2d12 0%, #991b1b 100%);
+  color: #fef3c7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  box-shadow: 0 6px 16px rgba(124, 45, 18, 0.24);
+}
+
+.wylq-seal strong {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.wylq-seal span {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.wylq-six-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 12px;
+}
+
+.wylq-step-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 12.8px;
+}
+
+.wylq-step-card.is-sitian {
+  border: 2px solid #dc2626;
+  background: #fffaf9;
+}
+
+.wylq-step-card.is-zaiquan {
+  border: 2px solid #1d4ed8;
+  background: #f8fbff;
+}
+
+/* 经方总馆与汉制剂量换算 */
+.jf-school-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.jf-school-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 11px 12px;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.jf-school-btn.active {
+  background: #fdf2ec;
+  border-color: #8c2f1b;
+  box-shadow: var(--shadow-sm);
+}
+
+.jf-school-btn strong {
+  display: block;
+  font-size: 13.5px;
+  color: #7c2d12;
+}
+
+.jf-school-btn span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.jf-herb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.jf-herb-chip {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #faf6ed;
+  border: 1px solid #e3d5bd;
+  color: #292524;
+}
+
+.jf-herb-chip em {
+  font-style: normal;
+  font-weight: 800;
+  color: #9a3412;
+  margin-left: 3px;
+}
+
+/* 十八反十九畏与中西药冲突实时扫雷仪 */
+.safety-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.safety-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  padding: 16px 18px;
+}
+
+.safety-chip-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.s-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12.6px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+
+.s-chip.selected-herb {
+  background: #1b4332;
+  color: #fff;
+  border-color: #1b4332;
+}
+
+.s-chip.selected-west {
+  background: #1e3a8a;
+  color: #fff;
+  border-color: #1e3a8a;
+}
+
+.safety-alert-card {
+  border-radius: 13px;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  font-size: 13.4px;
+  line-height: 1.6;
+}
+
+.safety-alert-card.lvl-danger {
+  background: #fef2f2;
+  border: 1.5px solid #fca5a5;
+  border-left: 5px solid #dc2626;
+  color: #7f1d1d;
+}
+
+.safety-alert-card.lvl-warn {
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  border-left: 5px solid #d97706;
+  color: #78350f;
+}
+
+.safety-alert-card.lvl-ok {
+  background: #ecfdf5;
+  border: 1.5px solid #86efac;
+  border-left: 5px solid #15803d;
+  color: #14532d;
+}
+
+/* 家庭急症 3 分钟交互分诊树 */
+.fa-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.fa-scene-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 11px;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.fa-scene-btn.active {
+  background: #fef2f2;
+  border-color: #dc2626;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.15);
+}
+
+.fa-flag-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+
+.fa-flag-item.checked {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+/* 我的书房 */
+.study-note-form {
+  display: grid;
+  gap: 10px;
+  background: var(--surface-soft);
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.study-textarea {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text);
+  resize: vertical;
+}
+
+@media (max-width: 960px) {
+  .home-quick-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .classics-hero {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .classics-hero h1 {
+    font-size: 21px;
+  }
+
+  .wylq-result-header {
+    grid-template-columns: 1fr;
+  }
+
+  .wylq-six-grid,
+  .jf-school-bar,
+  .safety-picker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fa-scene-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wylq-year-input,
+  .study-textarea {
+    font-size: 16px !important;
   }
 }
