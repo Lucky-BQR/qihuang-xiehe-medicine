@@ -478,6 +478,27 @@
                 <span class="acu-special-tag">${escHtml(activeTh.tagline)}</span>
               </div>
               <div class="meridian-flow-box"><strong>核心机理：</strong>${fmtRich(activeTh.principle)}</div>
+              ${activeTh.id === 'fivetones' ? `
+                <div class="fivetone-studio">
+                  <div>
+                    <h3 style="margin:0 0 6px;font-size:16.5px;color:#1b4332;">🎵 《黄帝内经》五音古琴泛音在线合成体验（零依赖离线可响）</h3>
+                    <div style="font-size:12.6px;color:var(--text-muted);margin-bottom:10px;">点选任意一音，实时生成舒缓古琴纯泛音共振和声（再点可平滑淡出停止）：</div>
+                    <div class="chip-group">
+                      <button class="chip" data-play-tone="jue">🎵 角音 Mi（木·疏肝）</button>
+                      <button class="chip" data-play-tone="zhi">🎵 徵音 Sol（火·养心）</button>
+                      <button class="chip" data-play-tone="gong">🎵 宫音 Do（土·健脾）</button>
+                      <button class="chip" data-play-tone="shang">🎵 商音 Re（金·润肺）</button>
+                      <button class="chip" data-play-tone="yu">🎵 羽音 La（水·安肾）</button>
+                      <button class="chip" data-stop-tone="1">⏹ 静音</button>
+                    </div>
+                    <div id="fiveToneStatus" style="font-size:12.5px;color:#1b4332;font-weight:700;margin-top:9px;">点击上方任意一音，聆听柔和泛音和声（建议调低音量配合深呼吸放松）</div>
+                  </div>
+                  <div class="breath-orb-wrap">
+                    <div id="breathOrb" class="breath-orb">准备静心</div>
+                    <button id="breathCoachBtn" class="btn-outline" style="font-size:12.5px;padding:7px 12px;" data-toggle-breath="1">🌬️ 启动 4-7-8 助眠减压呼吸光环</button>
+                  </div>
+                </div>
+              ` : ''}
               <div class="acu-row" style="margin-bottom:10px;"><strong>🧰 器械与介质准备：</strong>${fmtRich(activeTh.tools)}</div>
               <div style="margin-bottom:14px;">
                 <strong style="font-size:14px;color:#44403c;">✋ 主流操作手法与规范参数：</strong>
@@ -953,6 +974,19 @@
           </div>
           <p style="margin:0 0 14px;font-size:14px;color:var(--text-muted);">${fmtRich(activeTree.summary)}</p>
 
+          ${activeTree.id === 'cpr' ? `
+            <div class="cpr-metro-box">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div id="cprPulseOrb" class="cpr-pulse-orb">♥</div>
+                <div>
+                  <div style="font-size:15.5px;font-weight:900;color:#991b1b;">国际标准 110 次/分钟 CPR 胸外按压声光节拍器</div>
+                  <div id="cprBeatCounter" style="font-size:13px;color:#7f1d1d;margin-top:3px;">点击右侧启动：每声滴答用力垂直下压 5–6 cm 并让胸廓完全回弹！</div>
+                </div>
+              </div>
+              <button id="cprMetroBtn" class="btn-meridian" style="background:#dc2626;" data-toggle-cpr="1">❤️ 启动 110 次/分 CPR 按压声光节拍器</button>
+            </div>
+          ` : ''}
+
           <!-- 动态分诊警示横幅 -->
           <div class="safety-alert-card ${hasRed ? 'lvl-danger' : 'lvl-warn'}" style="margin-bottom:16px;">
             ${hasRed
@@ -1338,6 +1372,471 @@
     `;
   }
 
+  // ===================== 八、首页实时【今日天时养生仪表盘 × 每日精进三连签】 =====================
+  function renderTodayWellnessWidget(ctx) {
+    const { DATA, state, ALL_385_POINTS } = ctx;
+    const now = new Date();
+    const yr = now.getFullYear();
+    const mo = now.getMonth() + 1;
+    const dy = now.getDate();
+    const hr = now.getHours();
+    const mdKey = mo * 100 + dy;
+
+    const ltg = DATA.labTriageGuide || {};
+    const terms = ltg.solarTerms || [];
+    let curTerm = terms[0] || { name: '冬至', season: '冬', stepIdx: 5, climate: '阴极阳生、封藏护阳', diet: '温补脾肾、避生冷', acupoint: '关元(CV4) / 足三里(ST36)', daoyin: '早睡晚起、温水泡脚' };
+    if (terms.length) {
+      const sorted = [...terms].sort((a, b) => (a.month * 100 + a.day) - (b.month * 100 + b.day));
+      curTerm = sorted[sorted.length - 1];
+      for (let i = 0; i < sorted.length; i++) {
+        if (sorted[i].month * 100 + sorted[i].day <= mdKey) curTerm = sorted[i];
+      }
+    }
+
+    const wl = DATA.wuyunLiuqi;
+    const wyRes = wl ? computeWuyun(yr, wl) : null;
+    const curStep = wyRes && wyRes.steps ? wyRes.steps[curTerm.stepIdx ?? 0] : null;
+    const ziwuClock = (DATA.tools && DATA.tools.ziwuClock) || [];
+    const curSlot = ziwuClock.find((z) => z.hours.includes(hr)) || ziwuClock[0];
+
+    // 每日精进三连签（默认按公历年月日确定，点「换一组」刷新 seed）
+    const seed = (yr * 10000 + mo * 100 + dy) + (Number(state.dailySeed) || 0) * 17;
+    const pts = ALL_385_POINTS || [];
+    const jfs = [...(DATA.jingfangPart1 || []), ...(DATA.jingfangPart2 || [])];
+    const herbs = (DATA.tools && DATA.tools.herbs) || [];
+    const pickPt = pts.length ? pts[seed % pts.length] : null;
+    const pickJf = jfs.length ? jfs[(seed * 3 + 5) % jfs.length] : null;
+    const pickHerb = herbs.length ? herbs[(seed * 7 + 11) % herbs.length] : null;
+
+    return `
+      <section class="today-wellness-card">
+        <div class="today-wellness-head">
+          <h2>🌿 今日天时养生实时仪表盘（${yr} 年 ${mo} 月 ${dy} 日 · ${wyRes ? escHtml(wyRes.ganzhi) + '年' : ''}）</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" style="padding:5px 11px;font-size:12.2px;" data-shuffle-daily="1">🎲 换一组每日精进</button>
+            <button class="btn-outline" style="padding:5px 11px;font-size:12.2px;" data-go-classics="wuyun">查看全年排盘 →</button>
+          </div>
+        </div>
+        <div class="today-meta-grid">
+          <div class="today-meta-box">
+            <strong>📅 当令节气：${escHtml(curTerm.name)}（${escHtml(curTerm.season)}季）</strong>
+            <div>${fmtRich(escHtml(curTerm.diet))}</div>
+            <div style="margin-top:3px;color:#1b4332;"><strong>要穴：</strong>${fmtRich(escHtml(curTerm.acupoint))}</div>
+          </div>
+          <div class="today-meta-box">
+            <strong>☯ 当步五运六气：${curStep ? `${escHtml(curStep.name)} · 客${escHtml(curStep.keQi)}` : '顺时调摄'}</strong>
+            <div>${wyRes ? `${escHtml(wyRes.stemObj.yunName)} · ${escHtml(wyRes.branchObj.sitian)}司天 · ${escHtml(wyRes.branchObj.zaiquan)}在泉` : ''}</div>
+            <div style="margin-top:4px;color:#9a3412;">${curStep ? `主${escHtml(curStep.qi)} → <strong>${escHtml(curStep.rel.tag)}</strong>：${escHtml(curStep.rel.desc)}` : ''}</div>
+            ${wyRes ? `<div style="margin-top:4px;color:var(--text-muted);"><strong>岁气调养：</strong>${fmtRich(escHtml(wyRes.stemObj.regimen))}</div>` : ''}
+          </div>
+          <div class="today-meta-box">
+            <strong>🕰️ 此刻子午流注：${curSlot ? `${escHtml(curSlot.branch)} · ${escHtml(curSlot.meridian)}` : '顺应作息'}</strong>
+            <div>${curSlot ? escHtml(curSlot.tip) : ''}</div>
+            <div style="margin-top:3px;color:#4c1d95;"><strong>导引：</strong>${fmtRich(escHtml(curTerm.daoyin))}</div>
+          </div>
+        </div>
+        <div class="daily-trio-grid">
+          ${pickPt ? `
+            <button class="daily-pick-btn" data-jump-meridian="${escHtml(pickPt.meridianId)}">
+              <div style="font-size:11.5px;color:#8c2f1b;font-weight:800;">📍 每日一穴 · ${escHtml(pickPt.code)}</div>
+              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickPt.name)}（${escHtml(pickPt.meridianShort)}）</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickPt.indications || '').slice(0, 32))}…</div>
+            </button>
+          ` : ''}
+          ${pickJf ? `
+            <button class="daily-pick-btn" data-daily-jf="${escHtml(pickJf.name)}">
+              <div style="font-size:11.5px;color:#4c1d95;font-weight:800;">📜 每日一经方 · ${escHtml(pickJf.family)}</div>
+              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickJf.name)}</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickJf.keySymptoms || '').replace(/\*\*/g, '').slice(0, 32))}…</div>
+            </button>
+          ` : ''}
+          ${pickHerb ? `
+            <button class="daily-pick-btn" data-daily-herb="${escHtml(pickHerb.name)}">
+              <div style="font-size:11.5px;color:#15803d;font-weight:800;">🪴 每日一本草 · ${escHtml(pickHerb.category)}</div>
+              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickHerb.name)}</strong>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickHerb.effects || '').slice(0, 32))}…</div>
+            </button>
+          ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  // ===================== 九、经络总馆第 6 子页签：小儿推拿 20 穴 × 远端全息对称止痛与腕踝针 =====================
+  function renderPediatricHologramTab(ctx) {
+    const { DATA, state } = ctx;
+    const ph = DATA.pediatricHologram;
+    const vecs2 = DATA.classicVectors2 || {};
+    if (!ph) return `<div class="info-card">小儿推拿与远端全息止痛数据加载中。</div>`;
+
+    const pedRegions = ['全部', '头面', '掌指', '前臂', '腹背'];
+    const pedList = (ph.pediatricPoints || []).filter((p) => state.pedRegion === '全部' || p.region === state.pedRegion);
+    const holoCats = ['全部', ...Array.from(new Set((ph.hologramPairs || []).map((x) => x.category)))];
+    const holoList = (ph.hologramPairs || []).filter((x) => state.holoCategory === '全部' || x.category === state.holoCategory);
+
+    return `
+      <div class="cw-hero-grid">
+        <div class="cw-hero-img" data-lightbox-img="${escHtml(ph.heroImage)}" data-lightbox-title="${escHtml(ph.title)}" data-lightbox-caption="${escHtml(ph.heroCaption)}">
+          <img src="${escHtml(ph.heroImage)}" alt="小儿推拿与经络理筋工笔图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker">👶 小儿推拿 20 大特定穴方向 × 🦴 远端全息对称止痛 × 腕踝针 12 区</span>
+          <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#1b4332;">${escHtml(ph.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ph.subtitle)}</div>
+          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ph.heroCaption)}</p>
+        </div>
+      </div>
+
+      <div class="cw-vectors-2col">
+        ${vecs2.PEDIATRIC_TUINA_MAP ? `
+          <div class="meridian-svg-wrap" data-lightbox-cvec="PEDIATRIC_TUINA_MAP" data-lightbox-title="小儿推拿核心特定穴方向补泻总图">
+            ${vecs2.PEDIATRIC_TUINA_MAP}
+            <div class="meridian-svg-hint"><span>📐 小儿推拿 20 穴补泻方向总图</span><span>🔍 放大</span></div>
+          </div>
+        ` : ''}
+        ${vecs2.HOLOGRAM_PAIN_MAP ? `
+          <div class="meridian-svg-wrap" data-lightbox-cvec="HOLOGRAM_PAIN_MAP" data-lightbox-title="人体远端全息对称止痛对应总图">
+            ${vecs2.HOLOGRAM_PAIN_MAP}
+            <div class="meridian-svg-hint"><span>📐 上病下治 · 左病右治全息对应总图</span><span>🔍 放大</span></div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 一、小儿推拿 20 大特定穴方向全谱 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 8px;font-size:20px;color:#1b4332;">一、小儿推拿 20 大经典特定穴定位与精准补泻方向</h2>
+        <div class="chip-group" style="margin-bottom:14px;">
+          ${pedRegions.map((rg) => `<button class="chip ${state.pedRegion === rg ? 'active' : ''}" data-ped-region="${escHtml(rg)}">${escHtml(rg)}</button>`).join('')}
+        </div>
+        <div class="acu-361-grid">
+          ${pedList.map((pt, idx) => `
+            <div class="acu-361-card">
+              <div class="acu-card-head">
+                <div class="acu-card-title">
+                  <span class="acu-code-badge" style="background:#15803d;">${idx + 1}</span>
+                  <span class="acu-name-zh">${escHtml(pt.name)}</span>
+                </div>
+                <span class="acu-region-pill">${escHtml(pt.region)} · ${escHtml(pt.count)}</span>
+              </div>
+              <div class="acu-row"><strong>【定位】</strong>${fmtRich(pt.location)}</div>
+              <div class="acu-pair-row"><strong>🧭 方向与补泻：</strong>${fmtRich(pt.direction)}</div>
+              <div class="acu-row"><strong>【主治】</strong>${fmtRich(pt.indications)}</div>
+              <div class="acu-method-box has-danger"><strong>⚠ 注意：</strong>${fmtRich(pt.caution)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 二、五大儿科高频推拿方案 ＋ 8条儿科急诊红线 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 10px;font-size:20px;color:#7c2d12;">二、小儿五大高频证候居家推拿组合与 8 条急诊红线</h2>
+        <div class="cw-safety-alert">
+          <strong>🚨 婴幼儿必须立即去儿科急诊的 8 条绝对红线：</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px;">
+            ${(ph.pediatricRedFlags || []).map((rf) => `<li>${fmtRich(rf)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="cw-moves-grid">
+          ${(ph.pediatricProtocols || []).map((pr) => `
+            <div class="cw-move-card">
+              <h3>👶 ${escHtml(pr.name)}</h3>
+              <div class="acu-pair-row"><strong>基础推拿主方：</strong>${fmtRich(pr.baseFormula)}</div>
+              <ul class="bullet-list" style="margin:4px 0;">
+                ${(pr.variants || []).map((v) => `<li>${fmtRich(v)}</li>`).join('')}
+              </ul>
+              <div class="acu-row"><strong>🏠 居家护理：</strong>${fmtRich(pr.homeCare)}</div>
+              <div class="acu-method-box has-danger"><strong>🚨 急诊红灯：</strong>${fmtRich(pr.redFlag)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 三、16 组远端全息对称止痛速查卡 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 8px;font-size:20px;color:#8c2f1b;">三、远端全息对称止痛速查库（16 组上病下治 / 左病右治动气指压）</h2>
+        <div class="chip-group" style="margin-bottom:14px;">
+          ${holoCats.map((c) => `<button class="chip ${state.holoCategory === c ? 'active' : ''}" data-holo-cat="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
+        </div>
+        <div class="acu-361-grid">
+          ${holoList.map((hp) => `
+            <div class="acu-361-card is-special">
+              <div class="acu-card-head">
+                <span class="acu-name-zh">${escHtml(hp.painSite)}</span>
+                <span class="badge">${escHtml(hp.category)}</span>
+              </div>
+              <div class="acu-pair-row"><strong>🎯 远端对称靶点：</strong>${fmtRich(hp.targetPoints)}</div>
+              <div class="acu-row"><strong>【全息/同名经机理】</strong>${fmtRich(hp.principle)}</div>
+              <div class="acu-method-box"><strong>🖐 健侧按压 + 患侧微动：</strong>${fmtRich(hp.method)}</div>
+              <div class="acu-method-box has-danger"><strong>⚠ 禁按排查红灯：</strong>${fmtRich(hp.redFlag)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 四、第二掌骨侧全息 11 穴 ＋ 张心曙腕踝针六纵区 ＋ 缪刺巨刺 -->
+      ${ph.secondMetacarpal ? `
+        <section class="meridian-article-card">
+          <h2 style="margin:0 0 8px;font-size:19px;color:#1b4332;">四、第二掌骨侧全息 11 穴“折半定位法”全图解</h2>
+          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.secondMetacarpal.intro)}</p>
+          <div class="table-scroll">
+            <table class="med-table">
+              <thead><tr><th>序位（远→近）</th><th>全息穴名</th><th>折半精准定位规律</th><th>对应调理病症</th></tr></thead>
+              <tbody>${(ph.secondMetacarpal.points || []).map((p) => `<tr><td><strong>${escHtml(p.order)}</strong></td><td><strong>${escHtml(p.name)}</strong></td><td>${fmtRich(p.positionRule)}</td><td>${fmtRich(p.indications)}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <div class="pearl-box" style="margin-top:10px;"><strong>探痛点手法与禁忌：</strong>${fmtRich(ph.secondMetacarpal.method)} ｜ ${fmtRich(ph.secondMetacarpal.caution)}</div>
+        </section>
+      ` : ''}
+
+      ${ph.wristAnkle ? `
+        <section class="meridian-article-card">
+          <h2 style="margin:0 0 8px;font-size:19px;color:#4c1d95;">五、张心曙《实用腕踝针疗法》六纵区与 30° 皮下浅刺规范</h2>
+          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.wristAnkle.intro)}</p>
+          ${ph.wristAnkle.zonesTable && ph.wristAnkle.zonesTable.headers ? `
+            <div class="table-scroll">
+              <table class="med-table">
+                <thead><tr>${ph.wristAnkle.zonesTable.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${(ph.wristAnkle.zonesTable.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+          <div class="acu-method-box has-danger" style="margin-top:12px;">
+            <strong>⚠ 腕踝针 30° 皮下浅刺核心铁律（严禁追求酸麻胀重得气感）：</strong>
+            ${Array.isArray(ph.wristAnkle.needleRules)
+              ? `<ul style="margin:6px 0;padding-left:18px;display:grid;gap:4px;">${ph.wristAnkle.needleRules.map((nr) => `<li>${fmtRich(nr)}</li>`).join('')}</ul>`
+              : fmtRich(ph.wristAnkle.needleRules)}
+            <div style="margin-top:6px;"><strong>禁忌提醒：</strong>${fmtRich(ph.wristAnkle.caution)}</div>
+          </div>
+        </section>
+      ` : ''}
+
+      ${ph.miaoCiGuide ? `
+        <section class="meridian-article-card">
+          <h2 style="margin:0 0 8px;font-size:19px;color:#7c2d12;">六、《素问·缪刺论》缪刺 vs 巨刺与居家健侧动气指压转化</h2>
+          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.miaoCiGuide.summary)}</p>
+          ${ph.miaoCiGuide.table && ph.miaoCiGuide.table.headers ? `
+            <div class="table-scroll">
+              <table class="med-table">
+                <thead><tr>${ph.miaoCiGuide.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${(ph.miaoCiGuide.table.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+          ${ph.miaoCiGuide.pearl ? `<div class="pearl-box"><strong>💡 心法精要：</strong>${fmtRich(ph.miaoCiGuide.pearl)}</div>` : ''}
+        </section>
+      ` : ''}
+    `;
+  }
+
+  // ===================== 十、工具页新增⑤：常见化验单交互组合判读器（血常规+CRP / 乙肝两对半 / LDL-C） =====================
+  function renderLabInterpreterTool(ctx) {
+    const { DATA, state } = ctx;
+    const ltg = DATA.labTriageGuide;
+    if (!ltg) return `<div class="info-card">化验单交互判读数据加载中。</div>`;
+
+    // 1. 血常规 + CRP 自动推演
+    const cb = state.cbc || { wbc: 14.2, neutPct: 82, lymphPct: 12, eosPct: 1.5, hb: 135, plt: 230, crp: 48 };
+    const cbcFindings = [];
+    let cbcLvl = 'ok';
+    if (cb.wbc > 10 && cb.neutPct >= 75 && cb.crp >= 20) {
+      cbcLvl = 'warn';
+      cbcFindings.push('白细胞显著升高 ＋ 中性粒细胞比例 ≥75% ＋ CRP 明显升高 → **高度倾向急性细菌感染**（如化脓性扁桃体炎、细菌性肺炎/阑尾炎等），建议由医生结合症状评估是否需规范使用抗菌药物。');
+    } else if (cb.wbc <= 9.5 && cb.lymphPct >= 42 && cb.crp < 15) {
+      cbcFindings.push('白细胞正常或偏低 ＋ 淋巴细胞比例偏高 ＋ CRP 正常或轻升 → **更倾向病毒性感染**（如普通感冒、流感、幼儿急疹等），通常**不需要盲目吃抗生素**，重点对症退热补液。');
+    } else if (cb.crp >= 50) {
+      cbcLvl = 'warn';
+      cbcFindings.push(`CRP 达 **${cb.crp} mg/L**，提示体内存在明显急性炎症或组织损伤，须由医生排查细菌感染、肺炎或风湿免疫活动。`);
+    } else {
+      cbcFindings.push('白细胞与 CRP 处于常规或轻度波动区间，需结合临床体温、咳嗽、咽痛等症状综合判断，切忌孤立盯单项小箭头。');
+    }
+    if (cb.eosPct > 5) {
+      cbcFindings.push(`嗜酸性粒细胞比例 **${cb.eosPct}% (>5%)** → 提示**过敏性疾病**（过敏性鼻炎/哮喘/湿疹/药物过敏）或寄生虫感染可能。`);
+    }
+    if (cb.hb < 110) {
+      cbcLvl = cb.hb < 80 ? 'danger' : 'warn';
+      cbcFindings.push(`血红蛋白 **${cb.hb} g/L** → 存在${cb.hb < 90 ? '中重度' : '轻中度'}贫血！下一步必看化验单 **MCV**（偏小查铁蛋白/地贫，偏大查叶酸/VitB12）。`);
+    }
+    if (cb.plt < 80) {
+      cbcLvl = 'danger';
+      cbcFindings.push(`🚨 血小板 **${cb.plt}×10⁹/L (<80)** → 显著降低有出血风险（<30 有自发颅内/消化道出血危象），**请立即血液科/急诊复查排查！**`);
+    } else if (cb.plt > 450) {
+      cbcFindings.push(`血小板 **${cb.plt}×10⁹/L (>450)** → 明显升高，需排查缺铁/炎症反应性增多或原发性血小板增多症。`);
+    }
+
+    // 2. 乙肝两对半 5 项阴阳组合自动匹配
+    const hbvLabels = ['1. HBsAg\n(表面抗原)', '2. 抗-HBs\n(表面抗体)', '3. HBeAg\n(e抗原)', '4. 抗-HBe\n(e抗体)', '5. 抗-HBc\n(核心抗体)'];
+    const hbvArr = state.hbvFlags || [false, true, false, false, false];
+    const hbvCode = hbvArr.map((v) => (v ? '+' : '-')).join('');
+    const hbvHit = (ltg.hbvPatterns || []).find((p) => p.code === hbvCode);
+
+    // 3. 血脂 LDL-C 分层红线
+    const strata = ltg.ldlStrata || [];
+    const curStrata = strata.find((s) => s.id === state.ldlRisk) || strata[0];
+    const ldlVal = Number(state.ldlVal) || 2.8;
+    const ldlPass = curStrata ? ldlVal < curStrata.targetVal : true;
+
+    return `
+      <div class="cw-hero-grid">
+        <div class="cw-hero-img" data-lightbox-img="${escHtml(ltg.hero?.image)}" data-lightbox-title="${escHtml(ltg.hero?.title)}" data-lightbox-caption="${escHtml(ltg.hero?.caption)}">
+          <img src="${escHtml(ltg.hero?.image)}" alt="临床化验单判读与智能导诊医学插画" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker">🧪 血常规+CRP细菌病毒判读 · 乙肝两对半秒解 · 血脂LDL-C分层 · 6大化验详表</span>
+          <h2 style="margin:0 0 8px;font-size:22px;color:#1e3a8a;">${escHtml(ltg.hero?.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ltg.hero?.subtitle)}</div>
+          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ltg.hero?.caption)}</p>
+        </div>
+      </div>
+
+      <!-- 交互工具 1：血常规 + CRP 细菌/病毒/贫血/血小板实时判读 -->
+      <section class="meridian-article-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">一、血常规 ＋ CRP 七维交互趋势判读器</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${(ltg.cbcPresets || []).map((pr) => `<button class="preset-btn" data-cbc-preset="${escHtml(pr.id)}">模拟：${escHtml(pr.name)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="calc-form-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px;">
+          <label class="calc-field"><span>白细胞 WBC (×10⁹/L)</span><input class="calc-input" type="number" step="0.1" data-cbc-key="wbc" value="${cb.wbc}" /></label>
+          <label class="calc-field"><span>中性粒比例 (%)</span><input class="calc-input" type="number" step="1" data-cbc-key="neutPct" value="${cb.neutPct}" /></label>
+          <label class="calc-field"><span>淋巴细胞比例 (%)</span><input class="calc-input" type="number" step="1" data-cbc-key="lymphPct" value="${cb.lymphPct}" /></label>
+          <label class="calc-field"><span>嗜酸粒比例 (%)</span><input class="calc-input" type="number" step="0.5" data-cbc-key="eosPct" value="${cb.eosPct}" /></label>
+          <label class="calc-field"><span>血红蛋白 Hb (g/L)</span><input class="calc-input" type="number" step="1" data-cbc-key="hb" value="${cb.hb}" /></label>
+          <label class="calc-field"><span>血小板 PLT (×10⁹/L)</span><input class="calc-input" type="number" step="5" data-cbc-key="plt" value="${cb.plt}" /></label>
+          <label class="calc-field"><span>C反应蛋白 CRP (mg/L)</span><input class="calc-input" type="number" step="1" data-cbc-key="crp" value="${cb.crp}" /></label>
+        </div>
+        <div class="safety-alert-card lvl-${cbcLvl}">
+          ${cbcFindings.map((f) => `<div style="margin-bottom:4px;">• ${fmtRich(f)}</div>`).join('')}
+        </div>
+      </section>
+
+      <!-- 交互工具 2：乙肝两对半 5 项阴阳组合勾选秒判读 -->
+      <section class="meridian-article-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">二、乙肝两对半 5 项阴阳组合勾选秒判读（当前模式：${hbvCode}）</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="preset-btn" data-hbv-preset="+-+-+">模拟：大三阳</button>
+            <button class="preset-btn" data-hbv-preset="+--++">模拟：小三阳</button>
+            <button class="preset-btn" data-hbv-preset="-+---">模拟：疫苗抗体</button>
+            <button class="preset-btn" data-hbv-preset="-----">模拟：全阴需接种</button>
+          </div>
+        </div>
+        <div class="hbv-toggle-grid">
+          ${hbvLabels.map((lbl, idx) => `
+            <button class="hbv-cell-btn ${hbvArr[idx] ? 'pos' : 'neg'}" data-hbv-toggle="${idx}">
+              <div style="font-size:12px;font-weight:700;white-space:pre-line;">${escHtml(lbl)}</div>
+              <span class="hbv-sign">${hbvArr[idx] ? '＋ 阳性' : '－ 阴性'}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${hbvHit ? `
+          <div class="safety-alert-card lvl-${hbvHit.level}">
+            <div style="font-weight:800;font-size:15px;margin-bottom:4px;">判读结论：${escHtml(hbvHit.name)}（${escHtml(hbvHit.code)}）</div>
+            <div><strong>临床含义：</strong>${fmtRich(hbvHit.summary)}</div>
+            <div style="margin-top:4px;"><strong>传染性：</strong>${fmtRich(hbvHit.infectivity)}</div>
+            <div style="margin-top:4px;"><strong>下一步规范行动：</strong>${fmtRich(hbvHit.nextStep)}</div>
+          </div>
+        ` : `
+          <div class="safety-alert-card lvl-warn">
+            <strong>非常见少见组合（${hbvCode}）：</strong>可能涉及病毒变异、检验误差或血清学转换过渡期，强烈建议前往感染科/肝病科复查定量乙肝五项并加查高敏 **HBV-DNA** 明确病毒载量！
+          </div>
+        `}
+      </section>
+
+      <!-- 交互工具 3：血脂 LDL-C 分层红线自测 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 8px;font-size:19.5px;color:#1e3a8a;">三、血脂“坏胆固醇（LDL-C）”风险分层达标判定（别只看化验单默认箭头！）</h2>
+        <div class="chip-group" style="margin-bottom:12px;">
+          ${strata.map((st) => `<button class="chip ${curStrata && st.id === curStrata.id ? 'active' : ''}" data-ldl-risk="${escHtml(st.id)}">${escHtml(st.label)}</button>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <label style="font-size:13.5px;font-weight:700;">你的 LDL-C 实测值 (mmol/L)：</label>
+          <input class="wylq-year-input" style="width:108px;" type="number" step="0.1" data-ldl-val="1" value="${ldlVal}" />
+          ${curStrata ? `<span class="m-meta-tag">本类人群严控目标：<strong>${escHtml(curStrata.targetText)}</strong></span>` : ''}
+        </div>
+        ${curStrata ? `
+          <div class="safety-alert-card ${ldlPass ? 'lvl-ok' : 'lvl-danger'}">
+            <div><strong>${ldlPass ? '✅ 当前 LDL-C 已达本层目标红线！' : `🚨 未达标（实测 ${ldlVal} ≥ 目标 ${curStrata.targetVal} mmol/L）！`}</strong></div>
+            <div style="margin-top:4px;"><strong>适用人群：</strong>${fmtRich(curStrata.criteria)}</div>
+            <div style="margin-top:4px;"><strong>控脂管理建议：</strong>${fmtRich(curStrata.advice)}</div>
+          </div>
+        ` : ''}
+      </section>
+
+      <!-- 6 大最常见化验单详表 -->
+      ${(ltg.labSheets || []).map((sh) => `
+        <section class="meridian-article-card">
+          <h2 style="margin:0 0 6px;font-size:19px;color:#1e3a8a;">${escHtml(sh.title)}</h2>
+          <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">${fmtRich(sh.summary)}</p>
+          ${sh.table && sh.table.headers ? `
+            <div class="table-scroll">
+              <table class="med-table">
+                <thead><tr>${sh.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${(sh.table.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          ` : ''}
+          ${sh.pearl ? `<div class="pearl-box"><strong>💡 临床读单心法：</strong>${fmtRich(sh.pearl)}</div>` : ''}
+        </section>
+      `).join('')}
+    `;
+  }
+
+  // ===================== 十一、工具页新增⑥：三甲医院“不挂错号”智能导诊助手 =====================
+  function renderSmartTriageTool(ctx) {
+    const { DATA, state } = ctx;
+    const ltg = DATA.labTriageGuide;
+    if (!ltg) return `<div class="info-card">医院导诊数据加载中。</div>`;
+
+    const regions = ltg.triageRegions || [];
+    const kw = (state.triageKeyword || '').trim().toLowerCase();
+    const activeReg = regions.find((r) => r.id === state.triageRegion) || regions[0];
+    const items = kw
+      ? regions.flatMap((r) => (r.symptoms || []).map((s) => ({ ...s, regName: r.name }))).filter((s) => [s.title, s.primaryDept, s.backupDept, s.prep, ...(s.fiveQuestions || []), s.emergencyRedFlag].join(' ').toLowerCase().includes(kw))
+      : (activeReg ? (activeReg.symptoms || []).map((s) => ({ ...s, regName: activeReg.name })) : []);
+
+    return `
+      <div class="meridian-article-card">
+        <h2 style="margin:0 0 6px;font-size:21px;color:#1e3a8a;">🧭 三甲医院“不挂错号”智能导诊助手（9 大部位 × 42 项高频主症）</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">点选不适部位或直接输入症状关键词，立刻明确首选挂号科室、空腹/憋尿检查准备、进诊室必跟医生说清的 5 句话与直接走急诊的危急信号。</p>
+        <div class="filter-toolbar" style="margin-bottom:14px;">
+          <div style="font-size:13px;color:var(--text-muted);">共命中 <strong>${items.length}</strong> 项就诊指引</div>
+          <input id="triageSearchInput" class="inline-input" style="min-width:260px;" type="text" value="${escHtml(state.triageKeyword || '')}" placeholder="直接搜症状：如 头晕、胸闷、甲状腺结节、便血、痛经..." />
+        </div>
+        ${!kw ? `
+          <div class="triage-region-grid">
+            ${regions.map((r) => `
+              <button class="fa-scene-btn ${activeReg && r.id === activeReg.id ? 'active' : ''}" style="${activeReg && r.id === activeReg.id ? 'background:#eff6ff;border-color:#1e3a8a;' : ''}" data-triage-region="${escHtml(r.id)}">
+                <div style="font-size:14px;font-weight:800;">${escHtml(r.icon || '🏥')} ${escHtml(r.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${(r.symptoms || []).length} 项高频主症</div>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="cw-moves-grid">
+          ${items.length ? items.map((s) => `
+            <div class="cw-move-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h3 style="color:#1e3a8a;">${escHtml(s.title)}</h3>
+                <span class="badge">${escHtml(s.regName)}</span>
+              </div>
+              <div class="acu-pair-row"><strong>🏥 首选科室：</strong>${escHtml(s.primaryDept)} ｜ <strong>备选：</strong>${escHtml(s.backupDept)}</div>
+              <div class="acu-row"><strong>📋 检查前准备：</strong>${fmtRich(s.prep)}</div>
+              <div>
+                <strong style="font-size:13px;color:#44403c;">💬 进诊室必跟医生说清的 5 句话：</strong>
+                <ol class="cw-move-steps">
+                  ${(s.fiveQuestions || []).map((q) => `<li>${fmtRich(q)}</li>`).join('')}
+                </ol>
+              </div>
+              <div class="acu-method-box has-danger"><strong>🚨 何时直接冲急诊 / 拨 120：</strong>${fmtRich(s.emergencyRedFlag)}</div>
+            </div>
+          `).join('') : '<div class="info-card">未找到匹配症状，请换用更简短的关键词。</div>'}
+        </div>
+      </div>
+    `;
+  }
+
   window.CLASSICS_ENGINE = {
     computeWuyun,
     convertHanIngredient,
@@ -1345,6 +1844,10 @@
     renderDrugSafetyTool,
     renderFirstAidTool,
     renderOtcTool,
-    renderTongueLabTool
+    renderTongueLabTool,
+    renderTodayWellnessWidget,
+    renderPediatricHologramTab,
+    renderLabInterpreterTool,
+    renderSmartTriageTool
   };
 })();

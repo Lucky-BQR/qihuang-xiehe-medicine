@@ -735,6 +735,54 @@ window.MED_DATA.imaCatalog = {
           ]
         }
       ]
+    },
+    {
+      id: 'kb-discover-pediatric-hologram',
+      name: '小儿推拿 × 腕踝针 × 第二掌骨侧全息针灸库',
+      creator: '@康盟尹老师 / @全真玄平 / @守望星空（ima 发现广场 & 藏书）',
+      system: 'tcm',
+      status: 'discover',
+      subscribers: '2,200+',
+      totalItems: 1560,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7315351205338957',
+      tags: ['小儿推拿20特定穴', '冯氏捏积', '腕踝针', '第二掌骨侧全息', '缪刺巨刺'],
+      description: '汇集《云儿推-小儿推拿研究》《捏积派小儿推拿》《实用腕踝针疗法》《全息胚针灸学》及《平衡针法》实操精华。',
+      relatedCourses: ['tcm-tuina-yangsheng', 'tcm-acupuncture-deep', 'tcm-nanjing-acuges'],
+      folders: [
+        {
+          name: '小儿推拿与远端全息外治经典',
+          count: 1560,
+          books: [
+            '小儿推拿秘诀 / 小儿推拿广意 / 李德修小儿推拿 / 冯氏捏积体系',
+            '张心曙《实用腕踝针疗法》（上1–6/下1–6纵区皮下30°浅刺规范）',
+            '《全息胚针灸学临证概要》（第二掌骨侧11穴折半定位）与平衡针临床精要'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-lab-triage',
+      name: '体检化验单解析智典 × 健康与就医导诊指南',
+      creator: '@月亮船 / @清风明月 / @检验医学有个圈（ima 发现广场）',
+      system: 'western',
+      status: 'discover',
+      subscribers: '500+',
+      totalItems: 450,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7527909627555784',
+      tags: ['血常规CRP', '乙肝两对半', '血脂血糖甲功', '肿瘤标志物', '医院智能导诊'],
+      description: '涵盖三层递进读懂化验单（血常规、肝肾尿酸、血脂血糖、甲功与肿瘤标志物）、乙肝两对半组合解读及按症状精准分诊挂号指南。',
+      relatedCourses: ['west-diag', 'west-ebm-preventive', 'west-internal'],
+      folders: [
+        {
+          name: '化验指标解析与就医全流程指南',
+          count: 450,
+          books: [
+            '血常规指标怎么认 / 肝肾功能与血尿酸 / 血脂与血糖 / 甲功与肿瘤标志物',
+            '乙肝两对半阴阳组合解读与 HBV-DNA 随访原则',
+            '就医流程、检查准备（空腹/憋尿）与按症状精准挂号分诊指南'
+          ]
+        }
+      ]
     }
   ]
 };

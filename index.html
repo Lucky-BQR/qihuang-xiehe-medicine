@@ -102,6 +102,18 @@
   <!-- 轻提示 Toast 气泡 -->
   <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- 悬浮语音听书控制迷你条 -->
+  <div id="ttsMiniBar" class="tts-mini-bar hidden" role="region" aria-label="语音听书控制">
+    <span id="ttsMiniTitle" class="tts-mini-title">🔊 听书中…</span>
+    <div class="tts-mini-btns">
+      <button class="tts-chip" data-tts-rate="0.85">0.85x</button>
+      <button class="tts-chip active" data-tts-rate="1">1.0x</button>
+      <button class="tts-chip" data-tts-rate="1.25">1.25x</button>
+      <button class="tts-chip" id="ttsPauseBtn">⏸ 暂停</button>
+      <button class="tts-chip tts-stop" id="ttsStopBtn">✕ 停止</button>
+    </div>
+  </div>
+
   <!-- 移动端侧滑抽屉暗色遮罩 -->
   <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
 
@@ -257,6 +269,9 @@
   <script src="./data/external-firstaid.js"></script>
   <script src="./data/otc-patent-meds.js"></script>
   <script src="./data/tongue-pulse-lab.js"></script>
+  <script src="./data/pediatric-hologram.js"></script>
+  <script src="./data/lab-triage-guide.js"></script>
+  <script src="./audio-wellness.js"></script>
   <script src="./classics-engine.js"></script>
   <script src="./app.js"></script>
 </body>

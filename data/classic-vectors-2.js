@@ -453,5 +453,118 @@ window.MED_DATA.classicVectors2 = {
         <text x="696" y="174" text-anchor="middle" fill="#8c2f1b" font-size="11" font-weight="800">目标：融通古今、胸有成竹、敬畏红线</text>
       </g>
     </g>
+  </svg>`,
+
+  // 11. 小儿推拿核心特定穴补泻方向总图（掌面五经 + 前臂三关六腑天河水 + 背部捏脊）
+  PEDIATRIC_TUINA_MAP: `<svg viewBox="0 0 860 306" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+    <rect width="860" height="306" rx="12" fill="#faf7f0"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="18" y="14" width="824" height="36" rx="8" fill="#1b4332"/>
+      <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">小儿推拿核心特定穴“方向补泻”总图（掌面五经 · 前臂清热温补 · 头面腹背捏脊）</text>
+
+      <!-- 左：五指掌面五经 -->
+      <rect x="18" y="62" width="268" height="196" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+      <rect x="18" y="62" width="268" height="28" rx="10" fill="#15803d"/>
+      <text x="152" y="81" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">一、左手掌面五经（循指面直推/旋推）</text>
+      <text x="32" y="110" fill="#92400e" font-size="11.2" font-weight="800">• 拇指（脾经）：宜补！向指根直推或旋推</text>
+      <text x="32" y="134" fill="#15803d" font-size="11.2" font-weight="800">• 食指（肝经）：宜清！指根→指尖离心直推</text>
+      <text x="32" y="158" fill="#b91c1c" font-size="11.2" font-weight="800">• 中指（心经）：宜清！指根→指尖离心直推</text>
+      <text x="32" y="182" fill="#475569" font-size="11.2" font-weight="800">• 无名指（肺经）：多清！指根→指尖清肺热</text>
+      <text x="32" y="206" fill="#1e3a8a" font-size="11.2" font-weight="800">• 小指（肾经）：宜补！指根→指尖或旋推</text>
+      <rect x="28" y="220" width="248" height="28" rx="6" fill="#ecfdf5"/>
+      <text x="152" y="238" text-anchor="middle" fill="#14532d" font-size="10.5" font-weight="700">顺口溜：脾肾宜补忌妄清 · 肝心多清少大补</text>
+
+      <!-- 中：前臂三大名线 -->
+      <rect x="298" y="62" width="264" height="196" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <rect x="298" y="62" width="264" height="28" rx="10" fill="#0284c7"/>
+      <text x="430" y="81" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">二、前臂三大退热与温阳主线</text>
+      <text x="312" y="112" fill="#0369a1" font-size="11.5" font-weight="800">① 清天河水（前臂内侧正中线）</text>
+      <text x="322" y="130" fill="#334155" font-size="10.8">方向：腕横纹 ↑ 推向肘横纹（清轻中热）</text>
+      <text x="312" y="156" fill="#b91c1c" font-size="11.5" font-weight="800">② 退六腑（前臂尺侧小指侧缘）</text>
+      <text x="322" y="174" fill="#334155" font-size="10.8">方向：肘部 ↓ 推向腕部（大凉泄实热高热）</text>
+      <text x="312" y="200" fill="#b45309" font-size="11.5" font-weight="800">③ 推三关（前臂桡侧拇指侧缘）</text>
+      <text x="322" y="218" fill="#334155" font-size="10.8">方向：腕部 ↑ 推向肘部（温阳散风寒培元）</text>
+      <rect x="308" y="228" width="244" height="22" rx="5" fill="#fef2f2"/>
+      <text x="430" y="243" text-anchor="middle" fill="#991b1b" font-size="10.2" font-weight="700">⚠ 寒战恶寒忌退六腑 · 实热高热忌推三关！</text>
+
+      <!-- 右：头面四法与腹背捏脊 -->
+      <rect x="574" y="62" width="268" height="196" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+      <rect x="574" y="62" width="268" height="28" rx="10" fill="#b45309"/>
+      <text x="708" y="81" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">三、头面四大法 · 摩腹 · 脊柱捏脊</text>
+      <text x="588" y="110" fill="#7c2d12" font-size="11.2" font-weight="800">• 外感四法：开天门(上) · 推坎宫(分)</text>
+      <text x="598" y="128" fill="#334155" font-size="10.8">揉太阳 · 揉耳后高骨（安神解表止痛）</text>
+      <text x="588" y="152" fill="#7c2d12" font-size="11.2" font-weight="800">• 摩腹与七节骨：顺时针通便 · 逆时针止泻</text>
+      <text x="598" y="170" fill="#334155" font-size="10.8">推下七节骨(下)通便 · 推上七节骨(上)止泻</text>
+      <text x="588" y="194" fill="#15803d" font-size="11.2" font-weight="800">• 保健捏脊（自尾骶长强 ↑ 提捏至大椎）</text>
+      <text x="598" y="212" fill="#334155" font-size="10.8">每日5–9遍三捏一提，健脾增免（饭后1h做）</text>
+      <rect x="584" y="224" width="248" height="26" rx="6" fill="#fef3c7"/>
+      <text x="708" y="241" text-anchor="middle" fill="#78350f" font-size="10.3" font-weight="700">手法总则：轻快柔和、涂介质、平稳着实</text>
+
+      <rect x="18" y="268" width="824" height="26" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+      <text x="430" y="285" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">🚨 儿科安全红线：3个月内婴儿发热、持续高热抽搐、精神萎靡拒奶、呼吸急促三凹征、脱水无泪请立刻送儿科急诊！</text>
+    </g>
+  </svg>`,
+
+  // 12. 远端全息对称止痛对应总图（上病下治 · 左病右治 · 动气疗法）
+  HOLOGRAM_PAIN_MAP: `<svg viewBox="0 0 860 294" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+    <rect width="860" height="294" rx="12" fill="#faf7f0"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="18" y="14" width="824" height="36" rx="8" fill="#8c2f1b"/>
+      <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">中医经络全息对称止痛对应总图（上病下治 · 左病右治 · 健侧按压配患处微动）</text>
+
+      <!-- 6 组对应阶梯连线卡 -->
+      <g transform="translate(24, 64)">
+        <rect x="0" y="0" width="246" height="32" rx="7" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="123" y="21" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="800">上肢 / 上部疼痛靶区</text>
+        <text x="406" y="21" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">⇄ 对侧上下全息对应 ⇄</text>
+        <rect x="566" y="0" width="246" height="32" rx="7" fill="#ecfdf5" stroke="#15803d"/>
+        <text x="689" y="21" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">下肢 / 远端取穴靶区</text>
+
+        <!-- 行1 -->
+        <rect x="0" y="42" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="123" y="60" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">颈项落枕 / 偏头痛 / 齿痛</text>
+        <line x1="246" y1="56" x2="566" y2="56" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="336" y="44" width="140" height="24" rx="12" fill="#fef3c7"/>
+        <text x="406" y="60" text-anchor="middle" fill="#7c2d12" font-size="10.8" font-weight="800">手足同名经交错</text>
+        <rect x="566" y="42" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="689" y="60" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">对侧后溪/落枕穴 · 悬钟/足临泣/内庭</text>
+
+        <!-- 行2 -->
+        <rect x="0" y="78" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="123" y="96" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">肩周冻结痛（肩关节）</text>
+        <line x1="246" y1="92" x2="566" y2="92" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="336" y="80" width="140" height="24" rx="12" fill="#fef3c7"/>
+        <text x="406" y="96" text-anchor="middle" fill="#7c2d12" font-size="10.8" font-weight="800">肩 ↔ 髋 / 条口透承山</text>
+        <rect x="566" y="78" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="689" y="96" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">对侧环跳/条口(ST38) · 按压时缓抬患肩</text>
+
+        <!-- 行3 -->
+        <rect x="0" y="114" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="123" y="132" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">网球肘 / 肘关节痛</text>
+        <line x1="246" y1="128" x2="566" y2="128" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="336" y="116" width="140" height="24" rx="12" fill="#fef3c7"/>
+        <text x="406" y="132" text-anchor="middle" fill="#7c2d12" font-size="10.8" font-weight="800">肘关节 ↔ 膝关节</text>
+        <rect x="566" y="114" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="689" y="132" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">对侧膝周压痛点（阳陵泉/足三里/膝眼）</text>
+
+        <!-- 行4 -->
+        <rect x="0" y="150" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="123" y="168" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">腕关节扭伤 / 腱鞘炎</text>
+        <line x1="246" y1="164" x2="566" y2="164" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="318" y="152" width="176" height="24" rx="12" fill="#fef3c7"/>
+        <text x="406" y="168" text-anchor="middle" fill="#7c2d12" font-size="10.6" font-weight="800">手腕 ↔ 脚踝（掌跟↔足跟）</text>
+        <rect x="566" y="150" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="689" y="168" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">对侧解溪/丘墟/太溪（足跟痛按对侧大陵）</text>
+
+        <!-- 行5 -->
+        <rect x="0" y="186" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="123" y="204" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">急性腰扭伤 / 坐骨神经痛</text>
+        <line x1="246" y1="200" x2="566" y2="200" stroke="#b45309" stroke-width="1.6" stroke-dasharray="5 3"/>
+        <rect x="336" y="188" width="140" height="24" rx="12" fill="#fef3c7"/>
+        <text x="406" y="204" text-anchor="middle" fill="#7c2d12" font-size="10.8" font-weight="800">腰脊 ↔ 手背 / 人中 / 灵骨</text>
+        <rect x="566" y="186" width="246" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="689" y="204" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">手背腰痛点 · 后溪 · 灵骨大白 · 委中</text>
+      </g>
+    </g>
   </svg>`
 };
