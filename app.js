@@ -188,6 +188,14 @@
     safetyPregnant: false,
     firstAidId: 'cpr',
     firstAidFlags: {},
+    otcCategory: '全部',
+    otcKeyword: '',
+    tongueColor: 'pink',
+    tongueShape: 'teeth',
+    coatColor: 'white_thick',
+    coatTexture: 'greasy',
+    pulseCat: '全部',
+    prefs: loadPrefs(),
     imaFilterSystem: 'all',
     imaKeyword: '',
     activeToolTab: 'crossref',
@@ -227,6 +235,100 @@
       }
     } catch (e) {}
     return { mastered: {}, bookmarks: {}, wrongBook: {}, notes: [] };
+  }
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem('qihuang_xiehe_prefs_v1');
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { darkMode: !!p.darkMode, fontSize: p.fontSize || 'normal' };
+      }
+    } catch (e) {}
+    return { darkMode: false, fontSize: 'normal' };
+  }
+
+  function savePrefs() {
+    try { localStorage.setItem('qihuang_xiehe_prefs_v1', JSON.stringify(state.prefs)); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    const p = state.prefs || { darkMode: false, fontSize: 'normal' };
+    document.body.classList.toggle('dark-mode', !!p.darkMode);
+    document.documentElement.classList.remove('font-lg', 'font-xl');
+    if (p.fontSize === 'lg') document.documentElement.classList.add('font-lg');
+    else if (p.fontSize === 'xl') document.documentElement.classList.add('font-xl');
+    document.querySelectorAll('[data-set-dark]').forEach((b) => {
+      b.classList.toggle('active', (b.dataset.setDark === '1') === !!p.darkMode);
+    });
+    document.querySelectorAll('[data-set-font]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.setFont === p.fontSize);
+    });
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', p.darkMode ? '#0f141d' : '#0f2942');
+  }
+
+  let _toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function buildHashFromState() {
+    if (state.view === 'western') return `#western/${encodeURIComponent(state.activeWestId)}/${state.courseTab}`;
+    if (state.view === 'tcm') return `#tcm/${encodeURIComponent(state.activeTcmId)}/${state.courseTab}`;
+    if (state.view === 'meridians') return `#meridians/${state.meridianTab}${state.meridianTab === 'atlas361' ? '/' + encodeURIComponent(state.activeMeridianId) : ''}`;
+    if (state.view === 'classics') return `#classics/${state.classicsTab}${state.classicsTab === 'wuyun' ? '/' + state.wuyunYear : ''}`;
+    if (state.view === 'tools') return `#tools/${state.activeToolTab}`;
+    if (state.view === 'ima') return '#ima';
+    return '#home';
+  }
+
+  let _suppressHashSync = false;
+  function syncUrlHash() {
+    if (_suppressHashSync) return;
+    const targetHash = buildHashFromState();
+    if (window.location.hash !== targetHash) {
+      try { window.history.pushState(null, '', targetHash); } catch (e) { window.location.hash = targetHash; }
+    }
+  }
+
+  function applyHashRoute(rawHash) {
+    const h = String(rawHash || '').replace(/^#/, '').trim();
+    if (!h) return false;
+    const parts = h.split('/').map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
+    const v = parts[0];
+    if (!['home', 'western', 'tcm', 'meridians', 'classics', 'tools', 'ima'].includes(v)) return false;
+    _suppressHashSync = true;
+    state.view = v;
+    if (v === 'western') {
+      if (parts[1] && WEST_COURSES.some((c) => c.id === parts[1])) state.activeWestId = parts[1];
+      if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
+    } else if (v === 'tcm') {
+      if (parts[1] && TCM_COURSES.some((c) => c.id === parts[1])) state.activeTcmId = parts[1];
+      if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
+    } else if (v === 'meridians') {
+      if (['atlas361', 'chenwu', 'dongshi', 'ziwu', 'all435'].includes(parts[1])) state.meridianTab = parts[1];
+      if (parts[2] && MERIDIAN_GROUPS.some((m) => m.id === parts[2])) state.activeMeridianId = parts[2];
+    } else if (v === 'classics') {
+      if (['wuyun', 'jingfang', 'external', 'study'].includes(parts[1])) state.classicsTab = parts[1];
+      if (parts[1] === 'wuyun' && parts[2]) {
+        const yr = parseInt(parts[2], 10);
+        if (yr >= 1900 && yr <= 2100) state.wuyunYear = yr;
+      }
+    } else if (v === 'tools') {
+      if (parts[1]) state.activeToolTab = parts[1];
+    }
+    state.mobileSidebarOpen = false;
+    setTheme(state.view);
+    updateNavHighlight();
+    render();
+    _suppressHashSync = false;
+    return true;
   }
 
   function saveProgress() {
@@ -271,7 +373,7 @@
         if (dd.diffMatrix) tables++;
       }
     });
-    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {}) + JSON.stringify(DATA.wuyunLiuqi || {}) + JSON.stringify(DATA.jingfangPart1 || []) + JSON.stringify(DATA.jingfangPart2 || []) + JSON.stringify(DATA.jingfangMeta || {}) + JSON.stringify(DATA.drugSafety || {}) + JSON.stringify(DATA.externalFirstAid || {});
+    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {}) + JSON.stringify(DATA.wuyunLiuqi || {}) + JSON.stringify(DATA.jingfangPart1 || []) + JSON.stringify(DATA.jingfangPart2 || []) + JSON.stringify(DATA.jingfangMeta || {}) + JSON.stringify(DATA.drugSafety || {}) + JSON.stringify(DATA.externalFirstAid || {}) + JSON.stringify(DATA.otcPatentMeds || {}) + JSON.stringify(DATA.tonguePulseLab || {});
     const matches = str.match(/[\u4e00-\u9fff]/g);
     const totalHan = matches ? matches.length : 0;
     const std361Count = MERIDIAN_GROUPS.filter((m) => m.id !== 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
@@ -314,6 +416,8 @@
     });
     const fabToc = document.getElementById('fabOpenDrawer');
     if (fabToc) fabToc.classList.toggle('hidden', state.view !== 'western' && state.view !== 'tcm');
+    const mobToc = document.getElementById('mobileSidebarBtn');
+    if (mobToc) mobToc.classList.toggle('hidden-mobile-toc', state.view !== 'western' && state.view !== 'tcm');
     const backdrop = document.getElementById('mobileDrawerBackdrop');
     if (backdrop) backdrop.classList.toggle('open', !!state.mobileSidebarOpen);
   }
@@ -349,6 +453,7 @@
     state.mobileSidebarOpen = false;
     setTheme(view);
     updateNavHighlight();
+    syncUrlHash();
     render();
     if (options.anchorId) {
       scrollToElementById(options.anchorId);
@@ -410,7 +515,9 @@
       { src: 'assets/images/tcm-wuyun-liuqi-cosmos.jpg', title: '五运六气天人圆运动星官长卷', sys: 'classics', tag: '运气 · 排盘', classicsTab: 'wuyun' },
       { src: 'assets/images/tcm-jingfang-herb-scroll.jpg', title: '仲景经方药秤陶罐与九味本草', sys: 'classics', tag: '经方 · 112方', classicsTab: 'jingfang' },
       { src: 'assets/images/tcm-five-tones-moxa.jpg', title: '古琴五音情志与艾灸刮痧拔罐', sys: 'classics', tag: '外治 · 五音', classicsTab: 'external' },
-      { src: 'assets/images/west-firstaid-cpr-home.jpg', title: '家庭急救CPR·药箱·海姆立克图', sys: 'firstaid', tag: '急救 · 分诊' }
+      { src: 'assets/images/west-firstaid-cpr-home.jpg', title: '家庭急救CPR·药箱·海姆立克图', sys: 'firstaid', tag: '急救 · 分诊' },
+      { src: 'assets/images/tcm-otc-medicine-cabinet.jpg', title: '家庭常备80种经典OTC中成药匣', sys: 'otc', tag: '中成药 · 避坑' },
+      { src: 'assets/images/tcm-tongue-pulse-craft.jpg', title: '中医望舌四维自检与三指切脉图', sys: 'tongue', tag: '四诊 · 舌脉' }
     ];
 
     return `
@@ -537,9 +644,9 @@
           <div class="quick-tile-title">🛡️ 十八反 & 中西药冲突仪</div>
           <div class="quick-tile-sub">勾选在服西药与中药毫秒扫雷：十八反十九畏/孕禁/毒药先煎</div>
         </button>
-        <button class="quick-tile" data-go-tool="firstaid">
-          <div class="quick-tile-title">🏥 家庭急症3分钟分诊</div>
-          <div class="quick-tile-sub">12大急症红旗交互判别（CPR/海姆立克/卒中）＋ 六大外治与书房</div>
+        <button class="quick-tile" data-go-tool="otc">
+          <div class="quick-tile-title">💊 80种中成药 & 👅舌脉自检</div>
+          <div class="quick-tile-sub">药店买药防踩坑 ＋ 四维互动舌诊模拟器 ＋ 12大急症3分钟分诊</div>
         </button>
       </section>
 
@@ -554,10 +661,10 @@
         </div>
         <div class="atlas-gallery">
           ${featuredAtlases.map(item => `
-            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (item.sys === 'firstaid' ? `data-go-tool="firstaid"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`))}>
+            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`))}>
               <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
               <div class="atlas-thumb-meta">
-                <span class="tag ${item.sys === 'western' || item.sys === 'firstaid' ? 'tag-west' : (item.sys === 'meridians' || item.sys === 'classics' ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
+                <span class="tag ${item.sys === 'western' || item.sys === 'firstaid' ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
                 <div class="atlas-thumb-title">${escHtml(item.title)}</div>
               </div>
             </div>
@@ -1690,13 +1797,17 @@
       bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderDrugSafetyTool({ DATA, state, SITE_STATS }) : '';
     } else if (tab === 'firstaid') {
       bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderFirstAidTool({ DATA, state, SITE_STATS }) : '';
+    } else if (tab === 'otc') {
+      bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderOtcTool({ DATA, state, SITE_STATS }) : '';
+    } else if (tab === 'tongue') {
+      bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderTongueLabTool({ DATA, state, SITE_STATS }) : '';
     }
 
     return `
       <div class="section-header-row" style="margin-bottom:14px;">
         <div>
-          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、临床避坑安全与家庭急症速查库</h1>
-          <p>内置 十八反十九畏与中西药冲突扫雷仪、家庭急症3分钟分诊树、西医计算器、九体质测评、辨证选方、模拟考场及 ${SITE_STATS.totalDict} 词条大词典</p>
+          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、避坑安全、中成药与交互实验室</h1>
+          <p>内置 十八反与中西药冲突扫雷仪、12大家庭急症分诊、80种OTC中成药避坑、四维舌诊与28脉实验室、西医计算器、九体质测评及 ${SITE_STATS.totalDict} 词条大词典</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-classics" style="padding:8px 14px;font-size:13px;" data-go-classics="wuyun">☯ 五运六气 & 112经方</button>
@@ -1708,6 +1819,8 @@
       <div class="tools-tabs">
         <button class="tool-tab ${tab === 'drugsafety' ? 'active' : ''}" data-tool-tab="drugsafety">🛡️ 中西药冲突避坑</button>
         <button class="tool-tab ${tab === 'firstaid' ? 'active' : ''}" data-tool-tab="firstaid">🏥 家庭急症分诊 (12)</button>
+        <button class="tool-tab ${tab === 'otc' ? 'active' : ''}" data-tool-tab="otc">💊 80种中成药避坑</button>
+        <button class="tool-tab ${tab === 'tongue' ? 'active' : ''}" data-tool-tab="tongue">👅 舌诊自检 & 28脉</button>
         <button class="tool-tab ${tab === 'calc' ? 'active' : ''}" data-tool-tab="calc">🧮 西医计算器 (4)</button>
         <button class="tool-tab ${tab === 'checkup' ? 'active' : ''}" data-tool-tab="checkup">🩺 体检异常速查 (${(v2.checkupItems || []).length})</button>
         <button class="tool-tab ${tab === 'constitution' ? 'active' : ''}" data-tool-tab="constitution">🌿 九种体质测评</button>
@@ -2546,6 +2659,40 @@
         });
       });
     }
+    if (DATA.otcPatentMeds) {
+      (DATA.otcPatentMeds.medicines || []).forEach((m) => {
+        items.push({
+          scope: 'tools',
+          badge: `中成药 · ${m.category}`,
+          title: `${m.name}（${m.source}）`,
+          desc: `${m.targetPattern}｜避坑：${m.wrongBuyPitfall}`.replace(/\*\*/g, '').slice(0, 94),
+          text: ['中成药', 'OTC', '药店', m.name, m.category, m.source, m.composition, m.targetPattern, m.tonguePulse, m.wrongBuyPitfall, m.westDrugAlert, ...(m.tags || [])].join(' ').toLowerCase(),
+          action: () => { state.otcCategory = '全部'; state.otcKeyword = m.name; navigate('tools', { toolTab: 'otc' }); }
+        });
+      });
+    }
+    if (DATA.tonguePulseLab) {
+      (DATA.tonguePulseLab.diagnosisProfiles || []).forEach((pf) => {
+        items.push({
+          scope: 'tools',
+          badge: '舌诊自检',
+          title: `${pf.name}（${pf.badge}）`,
+          desc: (pf.mechanism || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['舌诊', '看舌', '舌苔', pf.name, pf.badge, pf.mechanism, pf.commonSymptoms, pf.suggestedFormulas].join(' ').toLowerCase(),
+          action: () => navigate('tools', { toolTab: 'tongue' })
+        });
+      });
+      (DATA.tonguePulseLab.pulsePairs || []).forEach((p) => {
+        items.push({
+          scope: 'tools',
+          badge: '28脉指感',
+          title: p.pairTitle,
+          desc: `${p.left?.name} vs ${p.right?.name}｜${p.keyDiff}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['脉诊', '切脉', '28脉', p.pairTitle, p.category, p.left?.name, p.left?.fingerFeel, p.right?.name, p.right?.fingerFeel, p.keyDiff].join(' ').toLowerCase(),
+          action: () => { state.pulseCat = p.category || '全部'; navigate('tools', { toolTab: 'tongue' }); }
+        });
+      });
+    }
 
     (DATA.imaCatalog?.knowledgeBases || []).forEach((kb) => {
       const booksText = (kb.folders || []).flatMap((f) => [f.name, ...(f.books || [])]).join(' ');
@@ -2654,7 +2801,8 @@
       ['all435SearchInput', 'all435Keyword'],
       ['sanyinSearchInput', 'sanyinKeyword'],
       ['jfSearchInput', 'jfKeyword'],
-      ['extProtoSearchInput', 'extProtoKeyword']
+      ['extProtoSearchInput', 'extProtoKeyword'],
+      ['otcSearchInput', 'otcKeyword']
     ];
     const wyInput = document.getElementById('wuyunYearInput');
     if (wyInput) {
@@ -2748,6 +2896,7 @@
     const modeBtn = target.closest('[data-course-tab]');
     if (modeBtn) {
       state.courseTab = modeBtn.dataset.courseTab;
+      syncUrlHash();
       render();
       window.scrollTo(0, 0);
       return;
@@ -2780,10 +2929,10 @@
     if (goClassics) { navigate('classics', { classicsTab: goClassics.dataset.goClassics }); return; }
 
     const cTab = target.closest('[data-classics-tab]');
-    if (cTab) { state.classicsTab = cTab.dataset.classicsTab; render(); window.scrollTo(0, 0); return; }
+    if (cTab) { state.classicsTab = cTab.dataset.classicsTab; syncUrlHash(); render(); window.scrollTo(0, 0); return; }
 
     const wyBtn = target.closest('[data-wuyun-year]');
-    if (wyBtn) { state.wuyunYear = Number(wyBtn.dataset.wuyunYear) || 2026; render(); return; }
+    if (wyBtn) { state.wuyunYear = Number(wyBtn.dataset.wuyunYear) || 2026; syncUrlHash(); render(); return; }
 
     const syFilter = target.closest('[data-sanyin-filter]');
     if (syFilter) { state.sanyinFilter = syFilter.dataset.sanyinFilter; render(); return; }
@@ -2888,7 +3037,7 @@
     }
 
     const mTab = target.closest('[data-meridian-tab]');
-    if (mTab) { state.meridianTab = mTab.dataset.meridianTab; render(); window.scrollTo(0, 0); return; }
+    if (mTab) { state.meridianTab = mTab.dataset.meridianTab; syncUrlHash(); render(); window.scrollTo(0, 0); return; }
 
     const mIdBtn = target.closest('[data-meridian-id]');
     if (mIdBtn) {
@@ -2966,7 +3115,76 @@
     if (imaFilter) { state.imaFilterSystem = imaFilter.dataset.imaFilter; render(); return; }
 
     const toolTab = target.closest('[data-tool-tab]');
-    if (toolTab) { state.activeToolTab = toolTab.dataset.toolTab; render(); return; }
+    if (toolTab) { state.activeToolTab = toolTab.dataset.toolTab; syncUrlHash(); render(); return; }
+
+    const otcCat = target.closest('[data-otc-cat]');
+    if (otcCat) { state.otcCategory = otcCat.dataset.otcCat; render(); return; }
+
+    const tCol = target.closest('[data-tongue-color]');
+    if (tCol) { state.tongueColor = tCol.dataset.tongueColor; render(); return; }
+
+    const tShp = target.closest('[data-tongue-shape]');
+    if (tShp) { state.tongueShape = tShp.dataset.tongueShape; render(); return; }
+
+    const cCol = target.closest('[data-coat-color]');
+    if (cCol) { state.coatColor = cCol.dataset.coatColor; render(); return; }
+
+    const cTex = target.closest('[data-coat-tex]');
+    if (cTex) { state.coatTexture = cTex.dataset.coatTex; render(); return; }
+
+    const pCat = target.closest('[data-pulse-cat]');
+    if (pCat) { state.pulseCat = pCat.dataset.pulseCat; render(); return; }
+
+    // 阅读外观设置浮层 / 护眼夜间模式 / 字号 / 一键复制直达链接 / 打印PDF
+    if (target.closest('#openPrefsBtn')) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.toggle('hidden');
+      return;
+    }
+    if (target.closest('#closePrefsBtn')) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.add('hidden');
+      return;
+    }
+    const popEl = document.getElementById('prefsPopover');
+    if (popEl && !popEl.classList.contains('hidden') && !target.closest('#prefsPopover') && !target.closest('#openPrefsBtn')) {
+      popEl.classList.add('hidden');
+    }
+    const setDark = target.closest('[data-set-dark]');
+    if (setDark) {
+      state.prefs.darkMode = setDark.dataset.setDark === '1';
+      savePrefs();
+      applyPrefs();
+      showToast(state.prefs.darkMode ? '🌙 已开启护眼暗黑模式' : '☀️ 已切回宣纸明亮模式');
+      return;
+    }
+    const setFont = target.closest('[data-set-font]');
+    if (setFont) {
+      state.prefs.fontSize = setFont.dataset.setFont;
+      savePrefs();
+      applyPrefs();
+      const mapLbl = { normal: '标准字号', lg: '舒适大字模式', xl: '长辈特大字号模式' };
+      showToast('🔤 已切换：' + (mapLbl[state.prefs.fontSize] || '标准字号'));
+      return;
+    }
+    if (target.closest('#shareCurrentLinkBtn')) {
+      syncUrlHash();
+      const shareUrl = window.location.href;
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.add('hidden');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast('🔗 本页直达链接已复制，可直接发给家人！')).catch(() => showToast('🔗 当前网址：' + shareUrl));
+      } else {
+        showToast('🔗 可直接复制浏览器地址栏分享本页');
+      }
+      return;
+    }
+    if (target.closest('#printCurrentPageBtn')) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.add('hidden');
+      setTimeout(() => window.print(), 120);
+      return;
+    }
 
     const herbCat = target.closest('[data-herb-cat]');
     if (herbCat) { state.herbCategory = herbCat.dataset.herbCat; render(); return; }
@@ -3137,6 +3355,54 @@
     }
   });
 
-  setTheme(state.view);
-  render();
+  // 顶部纤细阅读进度条实时响应滚动
+  window.addEventListener('scroll', () => {
+    const bar = document.getElementById('readProgressBar');
+    if (!bar) return;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = h > 40 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+    bar.style.width = pct.toFixed(1) + '%';
+  }, { passive: true });
+
+  // 浏览器与手机手势前进 / 后退 Hash 路由监听
+  window.addEventListener('hashchange', () => {
+    applyHashRoute(window.location.hash);
+  });
+
+  // PWA Service Worker 静默离线注册 & 安装引导（仅 HTTP/HTTPS 启用，兼容本地双击 file://）
+  let _deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    const btn = document.getElementById('installPwaBtn');
+    if (btn) btn.classList.remove('hidden');
+  });
+  const installBtn = document.getElementById('installPwaBtn');
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!_deferredInstallPrompt) return;
+      _deferredInstallPrompt.prompt();
+      try { await _deferredInstallPrompt.userChoice; } catch (e) {}
+      _deferredInstallPrompt = null;
+      installBtn.classList.add('hidden');
+      showToast('📲 已发起安装离线医学 App！');
+    });
+  }
+  if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  applyPrefs();
+  if (!applyHashRoute(window.location.hash)) {
+    setTheme(state.view);
+    updateNavHighlight();
+    render();
+  }
+  // 首帧渲染完成后优雅淡出启动层
+  requestAnimationFrame(() => {
+    const sp = document.getElementById('bootSplash');
+    if (sp) sp.classList.add('done');
+  });
 })();

@@ -4,11 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f2942" />
-  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 435穴 · 五运六气 · 仲景经方全书</title>
-  <meta name="description" content="现代医学32门与传统医学32门双体系全书，独立设经络腧穴435穴总馆（含陈玉琴/吴清忠循经指压）、五运六气实时排盘与三因司天方、仲景112首经方演化与汉制剂量换算、十八反十九畏及中西药冲突检测、家庭急症3分钟分诊与个人医学书房。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="岐黄协和" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-app.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-app.svg" />
+  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 435穴 · 五运六气 · 112经方 · 80中成药</title>
+  <meta name="description" content="现代医学32门与传统医学32门双体系全书，独立设435穴经络总馆（含陈玉琴/吴清忠循经指压）、五运六气实时排盘与三因司天方、仲景112首经方演化与汉制换算、80种OTC中成药避坑、交互式舌诊四维自检、十八反十九畏与中西药冲突扫描、家庭急症3分钟分诊与个人书房，支持PWA离线安装与护眼暗黑模式。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-home">
+  <!-- 首屏优雅启动过渡层（数据就绪即瞬间淡出） -->
+  <div id="bootSplash" class="boot-splash" aria-hidden="true">
+    <div class="boot-card">
+      <div class="boot-emblem">医</div>
+      <div class="boot-title">岐黄 · 协和 医学全科图文典藏</div>
+      <div class="boot-sub">正在载入 240 万纯汉字全科典籍、435 穴与交互引擎…</div>
+      <div class="boot-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- 顶部纤细阅读进度条 -->
+  <div id="readProgressBar" class="read-progress-bar" aria-hidden="true"></div>
   <!-- 顶部全局导航栏 -->
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
@@ -43,13 +61,46 @@
             <circle cx="11" cy="11" r="7"></circle>
             <path d="M20 20l-3.5-3.5"></path>
           </svg>
-          <span>全文检索</span>
+          <span>检索</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="展开学科目录" title="学科目录">📑 目录</button>
+        <button class="icon-tool-btn" id="openPrefsBtn" title="护眼夜间模式 / 字体大小 / 分享直达链接 / 打印PDF" aria-label="外观与工具设置">⚙️</button>
+        <button class="mobile-menu-btn" id="mobileSidebarBtn" aria-label="展开学科目录" title="学科目录">📑</button>
       </div>
     </div>
   </header>
+
+  <!-- 护眼夜间模式 / 字号调节 / 分享链接 / 打印PDF / PWA安装 精致弹出面板 -->
+  <div id="prefsPopover" class="prefs-popover hidden" role="dialog" aria-label="阅读外观与快捷工具">
+    <div class="prefs-head">
+      <strong>🎨 阅读外观与快捷工具</strong>
+      <button id="closePrefsBtn" class="icon-close-sm" aria-label="关闭设置">✕</button>
+    </div>
+    <div class="prefs-row">
+      <div class="prefs-label">护眼显示模式</div>
+      <div class="prefs-seg">
+        <button class="seg-btn" data-set-dark="0">☀️ 明亮宣纸</button>
+        <button class="seg-btn" data-set-dark="1">🌙 护眼暗黑</button>
+      </div>
+    </div>
+    <div class="prefs-row">
+      <div class="prefs-label">全局阅读字号（适合夜读与长辈）</div>
+      <div class="prefs-seg">
+        <button class="seg-btn" data-set-font="normal">标准</button>
+        <button class="seg-btn" data-set-font="lg">舒适大字</button>
+        <button class="seg-btn" data-set-font="xl">长辈特大</button>
+      </div>
+    </div>
+    <div class="prefs-actions">
+      <button class="prefs-action-btn" id="shareCurrentLinkBtn">🔗 复制本页直达链接发给家人</button>
+      <button class="prefs-action-btn" id="printCurrentPageBtn">🖨️ 干净排版打印 / 另存为 PDF</button>
+      <button class="prefs-action-btn hidden" id="installPwaBtn">📲 安装为手机 / 桌面离线 App</button>
+    </div>
+    <div class="prefs-hint" id="pwaInstallHint">💡 手机浏览器菜单点「添加到主屏幕」即可离线秒开全站 240 万字与全部排盘工具。</div>
+  </div>
+
+  <!-- 轻提示 Toast 气泡 -->
+  <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- 移动端侧滑抽屉暗色遮罩 -->
   <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
@@ -204,6 +255,8 @@
   <script src="./data/jingfang-part2.js"></script>
   <script src="./data/drug-safety-checker.js"></script>
   <script src="./data/external-firstaid.js"></script>
+  <script src="./data/otc-patent-meds.js"></script>
+  <script src="./data/tongue-pulse-lab.js"></script>
   <script src="./classics-engine.js"></script>
   <script src="./app.js"></script>
 </body>

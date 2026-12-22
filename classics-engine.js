@@ -1015,11 +1015,336 @@
     `;
   }
 
+  // ===================== 六、工具页新增③：家庭常备 80 种 OTC 中成药避坑总库 =====================
+  function renderOtcTool(ctx) {
+    const { DATA, state } = ctx;
+    const otc = DATA.otcPatentMeds;
+    if (!otc) return `<div class="info-card">家庭 OTC 中成药数据库加载中。</div>`;
+
+    const meds = otc.medicines || [];
+    const cats = ['全部', ...Array.from(new Set(meds.map((m) => m.category)))];
+    const kw = (state.otcKeyword || '').trim().toLowerCase();
+    const list = meds.filter((m) => {
+      if (state.otcCategory !== '全部' && m.category !== state.otcCategory) return false;
+      if (!kw) return true;
+      return [m.name, m.category, m.source, m.composition, m.targetPattern, m.tonguePulse, m.wrongBuyPitfall, m.westDrugAlert, ...(m.tags || [])].join(' ').toLowerCase().includes(kw);
+    });
+
+    return `
+      <div class="cw-hero-grid">
+        <div class="cw-hero-img" data-lightbox-img="${escHtml(otc.heroImage)}" data-lightbox-title="${escHtml(otc.title)}" data-lightbox-caption="${escHtml(otc.heroCaption)}">
+          <img src="${escHtml(otc.heroImage)}" alt="家庭常备中成药匣工笔图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker">💊 药店买药前先查 1 分钟 · 80 种国民中成药经方溯源 × 防买错踩坑</span>
+          <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#7c2d12;">${escHtml(otc.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(otc.subtitle)}</div>
+          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(otc.heroCaption)}</p>
+        </div>
+      </div>
+
+      <!-- 6 组极易混淆买错的姐妹中成药速辨矩阵 -->
+      ${(otc.compareGuides || []).length ? `
+        <details class="kb-folder" open style="margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
+          <summary style="color:#991b1b;font-size:15px;">🔥 药店最容易买混的 6 组“姐妹中成药”一表速辨（点击折叠/展开）</summary>
+          <div style="margin-top:12px;display:grid;gap:14px;">
+            ${otc.compareGuides.map((cg) => `
+              <div style="border:1px solid var(--border);border-radius:12px;padding:13px 15px;background:var(--surface-soft);">
+                <div style="font-weight:800;font-size:15px;color:#7c2d12;margin-bottom:4px;">${escHtml(cg.title)}</div>
+                <div style="font-size:12.8px;color:var(--text-muted);margin-bottom:8px;">${fmtRich(cg.summary)}</div>
+                ${cg.table && cg.table.headers ? `
+                  <div class="table-scroll">
+                    <table class="med-table">
+                      <thead><tr>${cg.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                      <tbody>${(cg.table.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                    </table>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </details>
+      ` : ''}
+
+      <div class="filter-toolbar" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div class="chip-group">
+            ${cats.map((c) => {
+              const cnt = c === '全部' ? meds.length : meds.filter((x) => x.category === c).length;
+              return `<button class="chip ${state.otcCategory === c ? 'active' : ''}" data-otc-cat="${escHtml(c)}">${escHtml(c)} (${cnt})</button>`;
+            }).join('')}
+          </div>
+          <input id="otcSearchInput" class="inline-input" style="min-width:260px;" type="text" value="${escHtml(state.otcKeyword || '')}" placeholder="搜药名/症状/舌象：如 逍遥丸、六味、藿香、胃寒、失眠..." />
+        </div>
+      </div>
+
+      <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:12px;">
+        共命中 <strong>${list.length}</strong> / ${meds.length} 种家庭常见 OTC 中成药
+      </div>
+
+      <div class="acu-361-grid">
+        ${list.length ? list.map((m) => `
+          <div class="acu-361-card is-special">
+            <div class="acu-card-head">
+              <div class="acu-card-title">
+                <span class="acu-code-badge" style="background:#1b4332;">${escHtml(m.category)}</span>
+                <span class="acu-name-zh">${escHtml(m.name)}</span>
+              </div>
+              <span class="acu-region-pill">${escHtml(m.source)}</span>
+            </div>
+            <div class="acu-row"><strong>【核心组成】</strong>${fmtRich(m.composition)}</div>
+            <div class="acu-row"><strong>【精准对证】</strong>${fmtRich(m.targetPattern)}</div>
+            <div class="acu-row"><strong>【对应舌脉】</strong>${fmtRich(m.tonguePulse)}</div>
+            <div class="acu-method-box has-danger"><strong>🔥 最易买错踩坑：</strong>${fmtRich(m.wrongBuyPitfall)}</div>
+            <div class="acu-method-box"><strong>⚠ 成分/西药联用警示：</strong>${fmtRich(m.westDrugAlert)}</div>
+            <div class="acu-pair-row"><strong>🍵 服法药引提示：</strong>${fmtRich(m.dosageTip)}</div>
+          </div>
+        `).join('') : '<div class="info-card">未找到匹配的中成药，请换一个关键词或切换分类。</div>'}
+      </div>
+    `;
+  }
+
+  // ===================== 七、工具页新增④：交互式中医舌诊四维自检实验室 × 28脉手感精辨 =====================
+  function buildLiveTongueSvg(colorObj, shapeId, coatColorObj, coatTexId) {
+    const bodyFill = (colorObj && colorObj.hex) || '#e87d8f';
+    const isThin = shapeId === 'thin';
+    const isFat = shapeId === 'teeth';
+    const isRedTip = colorObj && colorObj.id === 'red_tip';
+    const coatHex = (coatColorObj && coatColorObj.hex) || '#f8f7f2';
+    const coatOpacity = coatTexId === 'peeled' ? 0.18 : (coatTexId === 'greasy' || coatTexId === 'curdy' ? 0.82 : (coatTexId === 'dry' ? 0.65 : 0.44));
+
+    const pathD = isThin
+      ? 'M 102 36 C 68 38 66 118 76 172 C 84 218 112 248 140 248 C 168 248 196 218 204 172 C 214 118 212 38 178 36 Z'
+      : (isFat
+        ? 'M 72 34 C 42 46 38 128 54 184 C 70 232 104 252 140 252 C 176 252 210 232 226 184 C 242 128 238 46 208 34 Z'
+        : 'M 86 34 C 52 44 50 124 64 178 C 78 228 108 250 140 250 C 172 250 202 228 216 178 C 230 124 228 44 194 34 Z');
+
+    return `<svg viewBox="0 0 280 278" width="230" height="228" xmlns="http://www.w3.org/2000/svg" aria-label="实时互动舌象示意图">
+      <defs>
+        <radialGradient id="tGrad" cx="50%" cy="45%" r="60%">
+          <stop offset="0%" stop-color="${bodyFill}"/>
+          <stop offset="100%" stop-color="${bodyFill}" stop-opacity="0.88"/>
+        </radialGradient>
+      </defs>
+      <!-- 口腔底衬 -->
+      <ellipse cx="140" cy="140" rx="126" ry="126" fill="#3a1920" opacity="0.1"/>
+      <!-- 舌体主轮廓 -->
+      <path d="${pathD}" fill="url(#tGrad)" stroke="#7f1d1d" stroke-opacity="0.35" stroke-width="2.5"/>
+      <!-- 边尖偏红高亮 -->
+      ${isRedTip ? `<path d="M 80 184 C 98 236 182 236 200 184" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round" opacity="0.52"/>` : ''}
+      <!-- 中线浅沟 -->
+      <path d="M 140 50 L 140 226" stroke="#7f1d1d" stroke-opacity="0.18" stroke-width="2"/>
+      <!-- 齿痕波浪 -->
+      ${isFat ? `
+        <path d="M 48 118 Q 58 126 50 136 Q 60 146 53 158 Q 64 168 58 180" fill="none" stroke="#7f1d1d" stroke-opacity="0.48" stroke-width="2.6"/>
+        <path d="M 232 118 Q 222 126 230 136 Q 220 146 227 158 Q 216 168 222 180" fill="none" stroke="#7f1d1d" stroke-opacity="0.48" stroke-width="2.6"/>
+      ` : ''}
+      <!-- 舌苔层 -->
+      ${coatTexId === 'peeled' ? `
+        <ellipse cx="122" cy="112" rx="28" ry="32" fill="${coatHex}" opacity="0.58"/>
+        <ellipse cx="164" cy="164" rx="22" ry="26" fill="${coatHex}" opacity="0.5"/>
+      ` : `
+        <ellipse cx="140" cy="136" rx="${isThin ? 40 : 54}" ry="74" fill="${coatHex}" opacity="${coatOpacity}"/>
+      `}
+      <!-- 裂纹 -->
+      ${shapeId === 'cracked' ? `
+        <path d="M 140 72 L 136 122 L 145 162 L 138 205 M 112 108 L 136 122 M 168 134 L 145 162" fill="none" stroke="#6b1020" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+      ` : ''}
+      <!-- 红点芒刺 -->
+      ${shapeId === 'prickly' ? `
+        <g fill="#b91c1c" opacity="0.88">
+          <circle cx="124" cy="212" r="3"/><circle cx="140" cy="222" r="3.2"/><circle cx="156" cy="212" r="3"/>
+          <circle cx="114" cy="196" r="2.6"/><circle cx="166" cy="196" r="2.6"/><circle cx="132" cy="204" r="2.5"/><circle cx="149" cy="203" r="2.5"/>
+        </g>
+      ` : ''}
+      <!-- 瘀斑瘀点 -->
+      ${shapeId === 'ecchymosis' ? `
+        <g fill="#4c1d4b" opacity="0.72">
+          <ellipse cx="96" cy="166" rx="8" ry="5"/><ellipse cx="182" cy="154" rx="7" ry="4.5"/><circle cx="106" cy="198" r="4"/>
+        </g>
+      ` : ''}
+      <!-- 舌下青筋提示 -->
+      ${shapeId === 'sublingual' ? `
+        <path d="M 124 224 Q 116 174 126 126 M 156 224 Q 164 174 154 126" fill="none" stroke="#312e81" stroke-width="4.5" stroke-dasharray="6 3" opacity="0.68"/>
+      ` : ''}
+      <!-- 水滑反光点 -->
+      ${coatTexId === 'slippery' ? `
+        <ellipse cx="116" cy="120" rx="6" ry="18" fill="#ffffff" opacity="0.5"/>
+        <ellipse cx="164" cy="148" rx="5" ry="14" fill="#ffffff" opacity="0.45"/>
+      ` : ''}
+      <text x="140" y="270" text-anchor="middle" fill="#57534e" font-size="11.5" font-weight="700" font-family="system-ui, sans-serif">
+        ${escHtml((colorObj && colorObj.name) || '')} · ${escHtml((coatColorObj && coatColorObj.name) || '')}
+      </text>
+    </svg>`;
+  }
+
+  function renderTongueLabTool(ctx) {
+    const { DATA, state } = ctx;
+    const lab = DATA.tonguePulseLab;
+    if (!lab) return `<div class="info-card">舌脉交互实验室数据加载中。</div>`;
+
+    const cObj = (lab.tongueColors || []).find((x) => x.id === state.tongueColor) || (lab.tongueColors || [])[1];
+    const sObj = (lab.tongueShapes || []).find((x) => x.id === state.tongueShape) || (lab.tongueShapes || [])[0];
+    const ccObj = (lab.coatColors || []).find((x) => x.id === state.coatColor) || (lab.coatColors || [])[0];
+    const ctObj = (lab.coatTextures || []).find((x) => x.id === state.coatTexture) || (lab.coatTextures || [])[0];
+
+    // 四维加权匹配最佳复合舌象证候（前 2 名）
+    const scored = (lab.diagnosisProfiles || []).map((pf) => {
+      let sc = 0;
+      if ((pf.matchColors || []).includes(cObj && cObj.id)) sc += 3;
+      if ((pf.matchShapes || []).includes(sObj && sObj.id)) sc += 3;
+      if ((pf.matchCoatColors || []).includes(ccObj && ccObj.id)) sc += 2.5;
+      if ((pf.matchCoatTextures || []).includes(ctObj && ctObj.id)) sc += 2.5;
+      return { ...pf, score: sc };
+    }).sort((a, b) => b.score - a.score);
+    const topMatches = scored.slice(0, 2);
+
+    const pulseCats = ['全部', ...Array.from(new Set((lab.pulsePairs || []).map((p) => p.category)))];
+    const filteredPulses = (lab.pulsePairs || []).filter((p) => state.pulseCat === '全部' || p.category === state.pulseCat);
+
+    return `
+      <div class="cw-hero-grid">
+        <div class="cw-hero-img" data-lightbox-img="${escHtml(lab.heroImage)}" data-lightbox-title="${escHtml(lab.title)}" data-lightbox-caption="${escHtml(lab.heroCaption)}">
+          <img src="${escHtml(lab.heroImage)}" alt="中医望舌与三指切脉工笔图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker">👅 四维互动望舌模拟器 × 14 组 28 脉成对指感精辨</span>
+          <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#1b4332;">${escHtml(lab.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(lab.subtitle)}</div>
+          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(lab.heroCaption)}</p>
+        </div>
+      </div>
+
+      <!-- 实时交互：可视化四维舌诊模拟器 -->
+      <section class="tongue-lab-stage">
+        <div class="tongue-canvas-box">
+          ${buildLiveTongueSvg(cObj, sObj && sObj.id, ccObj, ctObj && ctObj.id)}
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;line-height:1.6;">
+            <div><strong>当前组合：</strong>${escHtml(cObj?.name)} ＋ ${escHtml(sObj?.name)} ＋ ${escHtml(ccObj?.name)} ＋ ${escHtml(ctObj?.name)}</div>
+            <div style="margin-top:4px;font-size:11.8px;">💡 建议在自然日光下、进食饮咖啡前对着镜子观察，本工具仅供中医望诊学习参考，不作临床诊断。</div>
+          </div>
+        </div>
+        <div>
+          <div class="tongue-picker-group">
+            <div class="tongue-picker-title">1. 点选舌质颜色（看气血寒热）</div>
+            <div class="chip-group">
+              ${(lab.tongueColors || []).map((x) => `
+                <button class="chip ${cObj && x.id === cObj.id ? 'active' : ''}" data-tongue-color="${escHtml(x.id)}">
+                  <span class="swatch-dot" style="background:${escHtml(x.hex)};"></span>${escHtml(x.name)}
+                </button>
+              `).join('')}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${fmtRich(escHtml(cObj?.desc))} — <strong>${fmtRich(escHtml(cObj?.meaning))}</strong></div>
+          </div>
+
+          <div class="tongue-picker-group">
+            <div class="tongue-picker-title">2. 点选舌形特征（看虚实水湿瘀血）</div>
+            <div class="chip-group">
+              ${(lab.tongueShapes || []).map((x) => `
+                <button class="chip ${sObj && x.id === sObj.id ? 'active' : ''}" data-tongue-shape="${escHtml(x.id)}">${escHtml(x.name)}</button>
+              `).join('')}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${fmtRich(escHtml(sObj?.desc))} — <strong>${fmtRich(escHtml(sObj?.meaning))}</strong></div>
+          </div>
+
+          <div class="tongue-picker-group">
+            <div class="tongue-picker-title">3. 点选舌苔颜色（看邪气性质与化热程度）</div>
+            <div class="chip-group">
+              ${(lab.coatColors || []).map((x) => `
+                <button class="chip ${ccObj && x.id === ccObj.id ? 'active' : ''}" data-coat-color="${escHtml(x.id)}">
+                  <span class="swatch-dot" style="background:${escHtml(x.hex)};"></span>${escHtml(x.name)}
+                </button>
+              `).join('')}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${fmtRich(escHtml(ccObj?.desc))} — <strong>${fmtRich(escHtml(ccObj?.meaning))}</strong></div>
+          </div>
+
+          <div class="tongue-picker-group" style="margin-bottom:0;">
+            <div class="tongue-picker-title">4. 点选舌苔质地（看津液盛衰与胃气湿浊）</div>
+            <div class="chip-group">
+              ${(lab.coatTextures || []).map((x) => `
+                <button class="chip ${ctObj && x.id === ctObj.id ? 'active' : ''}" data-coat-tex="${escHtml(x.id)}">${escHtml(x.name)}</button>
+              `).join('')}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">${fmtRich(escHtml(ctObj?.desc))} — <strong>${fmtRich(escHtml(ctObj?.meaning))}</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 实时智能辨析推演结果 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 12px;font-size:20px;color:#1b4332;">🔍 实时四维舌象智能辨析结果（最匹配前 2 种复合倾向）</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          ${topMatches.map((pf, idx) => `
+            <div class="acu-361-card ${idx === 0 ? 'is-special' : ''}">
+              <div class="acu-card-head">
+                <div class="acu-card-title">
+                  <span class="acu-code-badge" style="background:${idx === 0 ? '#1b4332' : '#64748b'};">${idx === 0 ? '主推匹配' : '次选参考'}</span>
+                  <span class="acu-name-zh">${escHtml(pf.name)}</span>
+                </div>
+                <span class="acu-region-pill">${escHtml(pf.badge)}</span>
+              </div>
+              <div class="acu-row"><strong>【病机剖析】</strong>${fmtRich(pf.mechanism)}</div>
+              <div class="acu-row"><strong>【常见伴随】</strong>${fmtRich(pf.commonSymptoms)}</div>
+              <div class="acu-pair-row"><strong>🍵 饮食起居调养：</strong>${fmtRich(pf.dietAdvice)}</div>
+              <div class="acu-row"><strong>📜 关联经方/中成药方向：</strong>${fmtRich(pf.suggestedFormulas)}</div>
+              <div class="acu-row"><strong>🧭 关联保健指压穴位：</strong>${fmtRich(pf.suggestedPoints)}</div>
+              <div class="acu-method-box has-danger"><strong>⚠ 现代医学排查红灯：</strong>${fmtRich(pf.redFlag)}</div>
+              ${pf.courseId ? `<button class="btn-outline" style="margin-top:6px;font-size:12.5px;" data-jump-system="tcm" data-jump-course="${escHtml(pf.courseId)}">前往对应中医精讲深入学习 →</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 14 组 28 脉成对指感精辨卡片 -->
+      <section class="meridian-article-card">
+        <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">🩺 28 脉成对指感精辨实验室（共 ${(lab.pulsePairs || []).length} 组易混脉象对照）</h2>
+        <div class="chip-group" style="margin-bottom:14px;">
+          ${pulseCats.map((pc) => `<button class="chip ${state.pulseCat === pc ? 'active' : ''}" data-pulse-cat="${escHtml(pc)}">${escHtml(pc)}</button>`).join('')}
+        </div>
+        <div class="pulse-pair-grid">
+          ${filteredPulses.map((p) => `
+            <div class="pulse-pair-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:15px;color:#7c2d12;">${escHtml(p.pairTitle)}</strong>
+                <span class="badge">${escHtml(p.category)}</span>
+              </div>
+              <div class="pulse-vs-cols">
+                <div class="pulse-side">
+                  <strong style="color:#1b4332;font-size:13.5px;">${escHtml(p.left?.name)}</strong>
+                  <div style="margin-top:4px;"><strong>指感：</strong>${fmtRich(p.left?.fingerFeel)}</div>
+                  <div style="margin-top:3px;color:var(--text-muted);"><strong>主病：</strong>${fmtRich(p.left?.mainDisease)}</div>
+                </div>
+                <div class="pulse-side">
+                  <strong style="color:#1e3a8a;font-size:13.5px;">${escHtml(p.right?.name)}</strong>
+                  <div style="margin-top:4px;"><strong>指感：</strong>${fmtRich(p.right?.fingerFeel)}</div>
+                  <div style="margin-top:3px;color:var(--text-muted);"><strong>主病：</strong>${fmtRich(p.right?.mainDisease)}</div>
+                </div>
+              </div>
+              ${p.third ? `
+                <div class="pulse-side" style="margin-bottom:8px;">
+                  <strong style="color:#9a3412;font-size:13.5px;">${escHtml(p.third.name)}</strong> — <strong>指感：</strong>${fmtRich(p.third.fingerFeel)} ｜ <strong>主病：</strong>${fmtRich(p.third.mainDisease)}
+                </div>
+              ` : ''}
+              <div class="acu-pair-row" style="margin-bottom:6px;"><strong>👆 一秒区分手法：</strong>${fmtRich(p.keyDiff)}</div>
+              <div style="font-size:12.2px;color:#991b1b;"><strong>💓 现代循环参考：</strong>${fmtRich(p.modernLink)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 3 大深度精讲章 -->
+      ${(lab.deepSections || []).map((sec) => renderRichSectionCard(sec)).join('')}
+    `;
+  }
+
   window.CLASSICS_ENGINE = {
     computeWuyun,
     convertHanIngredient,
     renderClassicsView,
     renderDrugSafetyTool,
-    renderFirstAidTool
+    renderFirstAidTool,
+    renderOtcTool,
+    renderTongueLabTool
   };
 })();

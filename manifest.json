@@ -1,0 +1,20 @@
+{
+  "name": "岐黄 · 协和 医学全科图文典藏",
+  "short_name": "岐黄协和",
+  "description": "现代医学32门 × 传统医学32门 × 435穴经络总馆 × 五运六气实时排盘 × 112首仲景经方 × 80种OTC中成药避坑 × 中西药冲突扫雷 × 家庭急症分诊，全站离线可查。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf7f0",
+  "theme_color": "#0f2942",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

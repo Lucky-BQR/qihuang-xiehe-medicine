@@ -127,11 +127,11 @@ body.theme-classics .topbar {
 .topbar-inner {
   max-width: 1460px;
   margin: 0 auto;
-  padding: 10px 18px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand {
@@ -182,9 +182,9 @@ body.theme-classics .topbar {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13.2px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 7px 11px;
+  padding: 7px 10px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -2236,20 +2236,51 @@ table.med-table tr:hover td {
     gap: 8px;
   }
 
+  .brand {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+
   .brand-emblem {
     width: 32px;
     height: 32px;
     font-size: 16px;
     border-radius: 9px;
+    flex-shrink: 0;
   }
 
   .brand-title {
-    font-size: 14.5px;
+    font-size: 14px;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand-sub {
     display: none;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-menu-btn.hidden-mobile-toc {
+    display: none !important;
   }
 
   /* 移动端主导航切换至底部原生 Tab Bar */
@@ -3893,5 +3924,542 @@ table.med-table tr:hover td {
   .wylq-year-input,
   .study-textarea {
     font-size: 16px !important;
+  }
+}
+
+/* ==========================================================================
+   顶级体验美学层：启动加载层 · 顶部阅读进度条 · 外观设置浮层 · 护眼暗黑 · 三档字号 · 舌诊模拟器 · A4打印PDF
+   ========================================================================== */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: radial-gradient(circle at 30% 20%, #fffdf8 0%, #f3ead8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.boot-splash.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-card {
+  text-align: center;
+  padding: 28px 34px;
+  border-radius: 22px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1.5px solid #e2d4bc;
+  box-shadow: 0 20px 50px rgba(30, 58, 138, 0.12);
+  max-width: 90vw;
+}
+
+.boot-emblem {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1b4332 60%, #7c2d12 100%);
+}
+
+.boot-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1c1917;
+}
+
+.boot-sub {
+  font-size: 12.8px;
+  color: #57534e;
+  margin: 6px 0 14px;
+}
+
+.boot-bar {
+  width: 220px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: #e7dfd0;
+  overflow: hidden;
+}
+
+.boot-bar span {
+  display: block;
+  width: 48%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e3a8a, #1b4332, #b45309);
+  animation: bootSlide 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes bootSlide {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(120%); }
+}
+
+.read-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 1005;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), #d97706);
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+
+.icon-tool-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.icon-tool-btn:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.prefs-popover {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  width: 318px;
+  max-width: calc(100vw - 24px);
+  z-index: 1300;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.22);
+}
+
+.prefs-popover.hidden {
+  display: none;
+}
+
+.prefs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.icon-close-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.prefs-row {
+  margin-bottom: 12px;
+}
+
+.prefs-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.prefs-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.seg-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 7px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.prefs-actions {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.prefs-action-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.prefs-action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.prefs-action-btn.hidden {
+  display: none;
+}
+
+.prefs-hint {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  max-width: 90vw;
+  text-align: center;
+}
+
+.app-toast.hidden {
+  display: none;
+}
+
+/* 三档全局阅读字号调节 */
+html.font-lg {
+  font-size: 17.5px;
+}
+html.font-lg .textbook-prose p,
+html.font-lg .acu-row,
+html.font-lg .info-card,
+html.font-lg .med-table {
+  font-size: 15.5px !important;
+  line-height: 1.8 !important;
+}
+
+html.font-xl {
+  font-size: 19.5px;
+}
+html.font-xl .textbook-prose p,
+html.font-xl .acu-row,
+html.font-xl .info-card,
+html.font-xl .med-table,
+html.font-xl .cw-qa-ans {
+  font-size: 17.5px !important;
+  line-height: 1.88 !important;
+}
+
+/* 交互式舌诊四维自检实验室专属样式 */
+.tongue-lab-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+  gap: 18px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tongue-canvas-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.tongue-picker-group {
+  margin-bottom: 12px;
+}
+
+.tongue-picker-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.pulse-pair-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+}
+
+.pulse-pair-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 17px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pulse-vs-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.pulse-side {
+  background: var(--surface-soft);
+  border-radius: 10px;
+  padding: 10px 11px;
+  font-size: 12.6px;
+}
+
+/* ========================= 护眼深色夜间模式（精调温润墨玉配色） ========================= */
+body.dark-mode {
+  --bg: #0f141d;
+  --surface: #171e2b;
+  --surface-soft: #1f293a;
+  --text: #e6e8ec;
+  --text-muted: #9ca3af;
+  --border: #2c374b;
+  --accent: #60a5fa;
+  --accent-2: #34d399;
+  --accent-soft: #1e293b;
+}
+
+body.dark-mode.theme-tcm,
+body.dark-mode.theme-meridians,
+body.dark-mode.theme-classics {
+  --bg: #141210;
+  --surface: #1d1a17;
+  --surface-soft: #28231e;
+  --text: #ede6dc;
+  --text-muted: #aba093;
+  --border: #3a322a;
+  --accent: #f59e0b;
+  --accent-2: #34d399;
+  --accent-soft: #2a2219;
+}
+
+body.dark-mode .topbar,
+body.dark-mode .mobile-bottom-nav {
+  background: rgba(18, 22, 31, 0.94) !important;
+}
+
+body.dark-mode .home-meridian-feature,
+body.dark-mode .wylq-calc-box,
+body.dark-mode .acu-361-card.is-special,
+body.dark-mode .portal-card,
+body.dark-mode .mini-stage,
+body.dark-mode .quick-tile,
+body.dark-mode .meridian-flow-box,
+body.dark-mode .acu-method-box,
+body.dark-mode .acu-pair-row,
+body.dark-mode .cw-detail-box,
+body.dark-mode .wylq-result-header,
+body.dark-mode .wylq-step-card,
+body.dark-mode .jf-herb-chip,
+body.dark-mode .home-meridian-imgcard,
+body.dark-mode .home-meridian-pill,
+body.dark-mode .pulse-pair-card,
+body.dark-mode .pulse-side,
+body.dark-mode .fa-scene-btn,
+body.dark-mode .fa-flag-item,
+body.dark-mode .jf-school-btn,
+body.dark-mode .safety-panel,
+body.dark-mode .cw-hero-grid,
+body.dark-mode .tongue-lab-stage,
+body.dark-mode .tongue-canvas-box,
+body.dark-mode .kb-card,
+body.dark-mode .kb-folder,
+body.dark-mode .pearl-box,
+body.dark-mode .case-card {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+body.dark-mode .mini-stage,
+body.dark-mode .pulse-side,
+body.dark-mode .cw-detail-box,
+body.dark-mode .kb-folder {
+  background: var(--surface-soft) !important;
+}
+
+body.dark-mode .mini-stage strong,
+body.dark-mode .portal-card h2,
+body.dark-mode .portal-west h2,
+body.dark-mode .portal-tcm h2,
+body.dark-mode .cw-hero-grid h2,
+body.dark-mode .meridian-article-card h2,
+body.dark-mode .meridian-article-card h3,
+body.dark-mode .info-card h4,
+body.dark-mode .quick-tile-title,
+body.dark-mode .pulse-pair-card strong,
+body.dark-mode .pulse-side strong,
+body.dark-mode .fa-scene-btn div:first-child,
+body.dark-mode .jf-school-btn strong,
+body.dark-mode .acu-name-zh,
+body.dark-mode .home-meridian-feature h2,
+body.dark-mode .home-meridian-feature p,
+body.dark-mode .meridian-overview-head h2,
+body.dark-mode .cw-move-card h3,
+body.dark-mode .cw-qa-item summary,
+body.dark-mode .acu-row strong,
+body.dark-mode .wylq-calc-box h2,
+body.dark-mode .wylq-step-card strong {
+  color: #f3eadb !important;
+}
+
+body.dark-mode .mini-stage span,
+body.dark-mode .portal-desc,
+body.dark-mode .home-meridian-imgcard span {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .home-meridian-kicker {
+  background: #3b2615 !important;
+  color: #fde68a !important;
+  border-color: #78350f !important;
+}
+
+body.dark-mode .acu-method-box.has-danger,
+body.dark-mode .cw-safety-alert,
+body.dark-mode .safety-alert-card.lvl-danger {
+  background: #2f1517 !important;
+  border-color: #7f1d1d !important;
+  color: #fecaca !important;
+}
+
+body.dark-mode .safety-alert-card.lvl-warn {
+  background: #2b2110 !important;
+  border-color: #92400e !important;
+  color: #fde68a !important;
+}
+
+body.dark-mode .safety-alert-card.lvl-ok {
+  background: #11261a !important;
+  border-color: #166534 !important;
+  color: #bbf7d0 !important;
+}
+
+body.dark-mode .med-svg,
+body.dark-mode .diagram-card svg {
+  filter: brightness(0.88) contrast(1.06);
+}
+
+body.dark-mode .med-table th {
+  background: #232b3a !important;
+  color: #f3f4f6 !important;
+}
+
+body.dark-mode .med-table tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* ========================= 专业 A4 打印 / 导出 PDF 干净样式 ========================= */
+@media print {
+  .topbar,
+  .mobile-bottom-nav,
+  .mobile-fab-stack,
+  .sidebar,
+  .prefs-popover,
+  .boot-splash,
+  .read-progress-bar,
+  .app-toast,
+  .modal-backdrop,
+  .filter-toolbar,
+  .course-pager,
+  .meridian-subtabs,
+  .tools-tabs,
+  button.btn-outline,
+  button.btn-primary,
+  button.btn-meridian,
+  button.btn-classics,
+  .site-footer {
+    display: none !important;
+  }
+
+  body, .app-root, .course-article, .meridian-article-card, .info-card, .acu-361-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .curriculum-shell {
+    display: block !important;
+  }
+
+  .table-scroll {
+    overflow: visible !important;
+  }
+
+  .med-table, .acu-361-card, .case-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 960px) {
+  .tongue-lab-stage,
+  .pulse-pair-grid,
+  .pulse-vs-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .prefs-popover {
+    top: 58px;
+    right: 10px;
   }
 }
