@@ -56,6 +56,18 @@ body.theme-tcm {
   --accent-soft: #edf5ef;
 }
 
+body.theme-meridians {
+  --bg: #faf6ed;
+  --surface: #fffdf9;
+  --surface-soft: #f5ede0;
+  --text: #27211d;
+  --text-muted: #5c5147;
+  --border: #e5d8c3;
+  --accent: #8c2f1b;
+  --accent-2: #1b4332;
+  --accent-soft: #fdf2ec;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -94,18 +106,19 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
-body.theme-tcm .topbar {
+body.theme-tcm .topbar,
+body.theme-meridians .topbar {
   background: rgba(250, 247, 240, 0.94);
 }
 
 .topbar-inner {
   max-width: 1460px;
   margin: 0 auto;
-  padding: 10px 22px;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .brand {
@@ -145,7 +158,7 @@ body.theme-tcm .topbar {
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: var(--surface-soft);
   padding: 4px;
   border-radius: 999px;
@@ -156,13 +169,13 @@ body.theme-tcm .topbar {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-size: 13.2px;
   font-weight: 600;
-  padding: 7px 14px;
+  padding: 7px 11px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
@@ -188,6 +201,11 @@ body.theme-tcm .topbar {
   color: #fff;
 }
 
+.nav-pill.nav-meridian.active {
+  background: linear-gradient(135deg, #8c2f1b 0%, #b45309 100%);
+  color: #fff;
+}
+
 .dot {
   width: 8px;
   height: 8px;
@@ -197,6 +215,7 @@ body.theme-tcm .topbar {
 
 .dot-west { background: #38bdf8; }
 .dot-tcm { background: #34d399; }
+.dot-meridian { background: #f59e0b; }
 
 .topbar-actions {
   display: flex;
@@ -2265,7 +2284,8 @@ table.med-table tr:hover td {
     box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
   }
 
-  body.theme-tcm .mobile-bottom-nav {
+  body.theme-tcm .mobile-bottom-nav,
+  body.theme-meridians .mobile-bottom-nav {
     background: rgba(250, 247, 240, 0.96);
   }
 
@@ -2646,5 +2666,813 @@ table.med-table tr:hover td {
 
   .search-trigger span {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   独立【经络腧穴交互总馆（435穴全谱） × 陈玉琴/吴清忠循经指压】专属样式
+   ========================================================================== */
+.home-meridian-feature {
+  margin: 22px 0 32px;
+  background: linear-gradient(135deg, #fffcf6 0%, #f9f1e2 55%, #f4ead7 100%);
+  border: 1.5px solid #ddc8a4;
+  border-radius: 20px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.home-meridian-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #9a3412;
+  background: #ffedd5;
+  border: 1px solid #fed7aa;
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.home-meridian-feature h2 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-family: var(--font-serif);
+  color: #431407;
+}
+
+.home-meridian-feature p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #57493d;
+  line-height: 1.7;
+}
+
+.home-meridian-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.home-meridian-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e5d5ba;
+  color: #7c2d12;
+}
+
+.home-meridian-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-meridian {
+  background: linear-gradient(135deg, #8c2f1b 0%, #b45309 100%);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(140, 47, 27, 0.22);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.btn-meridian:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(140, 47, 27, 0.3);
+}
+
+.home-meridian-visuals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.home-meridian-imgcard {
+  background: #fff;
+  border: 1px solid #e2d2b5;
+  border-radius: 13px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s;
+}
+
+.home-meridian-imgcard:hover {
+  transform: translateY(-2px);
+}
+
+.home-meridian-imgcard img {
+  width: 100%;
+  height: 132px;
+  object-fit: cover;
+  display: block;
+}
+
+.home-meridian-imgcard span {
+  display: block;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #44403c;
+  text-align: center;
+}
+
+.meridian-hero {
+  background: linear-gradient(135deg, #3b190d 0%, #7c2d12 45%, #1b4332 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.meridian-hero-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(254, 243, 199, 0.18);
+  border: 1px solid rgba(254, 243, 199, 0.35);
+  color: #fef3c7;
+  margin-bottom: 10px;
+}
+
+.meridian-hero h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-family: var(--font-serif);
+  letter-spacing: 0.4px;
+}
+
+.meridian-hero p {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  color: rgba(255, 250, 240, 0.9);
+  max-width: 960px;
+  line-height: 1.7;
+}
+
+.meridian-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.meridian-stat {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.meridian-stat strong {
+  display: block;
+  font-size: 19px;
+  color: #fef3c7;
+}
+
+.meridian-stat span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.meridian-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  padding: 8px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.meridian-subtab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-size: 13.8px;
+  font-weight: 700;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.meridian-subtab:hover {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.meridian-subtab.active {
+  background: linear-gradient(135deg, #8c2f1b 0%, #b45309 100%);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(140, 47, 27, 0.22);
+}
+
+.meridian-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.meridian-pill-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 11px;
+  text-align: left;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.meridian-pill-btn:hover {
+  border-color: #b45309;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.meridian-pill-btn.active {
+  background: #fdf2ec;
+  border-color: #8c2f1b;
+  box-shadow: 0 4px 12px rgba(140, 47, 27, 0.14);
+}
+
+.meridian-pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.meridian-pill-code {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  background: #1b4332;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.meridian-pill-btn.active .meridian-pill-code {
+  background: #8c2f1b;
+}
+
+.meridian-pill-cnt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.meridian-pill-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meridian-pill-meta {
+  font-size: 11.2px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meridian-overview-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.meridian-overview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.meridian-overview-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-family: var(--font-serif);
+  color: #7c2d12;
+}
+
+.meridian-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.m-meta-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: #44403c;
+}
+
+.meridian-flow-box {
+  background: #fbf8f1;
+  border-left: 4px solid #b45309;
+  padding: 10px 14px;
+  border-radius: 0 10px 10px 0;
+  font-size: 13.5px;
+  color: #292524;
+  margin-bottom: 14px;
+}
+
+.meridian-svg-wrap {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf7f0;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.meridian-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.meridian-svg-hint {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: #f5efe2;
+  border-top: 1px solid #e6dcc8;
+}
+
+.acu-361-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+}
+
+.acu-361-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 17px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.acu-361-card.is-special {
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fffdf7 0%, #fffaf0 100%);
+}
+
+.acu-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acu-card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.acu-code-badge {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  background: #8c2f1b;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.acu-name-zh {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1c1917;
+}
+
+.acu-pinyin {
+  font-size: 12px;
+  color: #78716c;
+}
+
+.acu-region-pill {
+  font-size: 11.2px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #edf5ef;
+  color: #1b4332;
+  border: 1px solid #c6e0ce;
+}
+
+.acu-special-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.acu-special-tag {
+  font-size: 11.2px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.acu-row {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.acu-row strong {
+  color: #44403c;
+}
+
+.acu-method-box {
+  font-size: 12.5px;
+  line-height: 1.58;
+  background: #f5f2eb;
+  border-left: 3px solid #1b4332;
+  padding: 7px 10px;
+  border-radius: 0 8px 8px 0;
+  color: #292524;
+}
+
+.acu-method-box.has-danger {
+  background: #fef2f2;
+  border-left-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.acu-pair-row {
+  font-size: 12.4px;
+  color: #1b4332;
+  background: #ecfdf5;
+  padding: 6px 9px;
+  border-radius: 7px;
+  margin-top: auto;
+}
+
+/* 陈玉琴 × 吴清忠专题样式 */
+.cw-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  align-items: center;
+}
+
+.cw-hero-img {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+.cw-hero-img img {
+  width: 100%;
+  display: block;
+}
+
+.cw-safety-alert {
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  color: #7f1d1d;
+  line-height: 1.65;
+}
+
+.cw-vectors-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.cw-level-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.cw-level-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 11px 10px;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.cw-level-btn strong {
+  display: block;
+  font-size: 14px;
+}
+
+.cw-level-btn span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.cw-level-btn.active {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.cw-level-btn.active span {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.cw-level-detail {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 15px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cw-level-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.cw-detail-box {
+  background: var(--surface-soft);
+  border-radius: 11px;
+  padding: 12px 14px;
+  font-size: 13.2px;
+}
+
+.cw-detail-box h4 {
+  margin: 0 0 7px;
+  font-size: 13.8px;
+  color: var(--accent);
+}
+
+.cw-moves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cw-move-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cw-move-card h3 {
+  margin: 0;
+  font-size: 17.5px;
+  color: #7c2d12;
+}
+
+.cw-move-steps {
+  margin: 0;
+  padding-left: 19px;
+  font-size: 13.3px;
+  display: grid;
+  gap: 5px;
+  color: var(--text);
+}
+
+.cw-qa-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cw-qa-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+
+.cw-qa-item summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: #7c2d12;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cw-qa-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.cw-qa-item summary::after {
+  content: '＋';
+  font-size: 16px;
+  color: #b45309;
+  flex-shrink: 0;
+}
+
+.cw-qa-item[open] summary::after {
+  content: '－';
+}
+
+.cw-qa-ans {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 13.6px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.meridian-article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 960px) {
+  .home-meridian-feature {
+    grid-template-columns: 1fr;
+    padding: 18px 15px;
+    gap: 16px;
+  }
+
+  .home-meridian-feature h2 {
+    font-size: 19px;
+  }
+
+  .meridian-hero {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .meridian-hero h1 {
+    font-size: 21px;
+  }
+
+  .meridian-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .meridian-stat {
+    padding: 10px 11px;
+  }
+
+  .meridian-stat strong {
+    font-size: 15.5px;
+    white-space: nowrap;
+  }
+
+  .meridian-subtabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px;
+  }
+
+  .meridian-subtabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .meridian-subtab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 12.8px;
+  }
+
+  .meridian-selector-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .meridian-pill-btn {
+    padding: 8px 8px;
+  }
+
+  .meridian-pill-name {
+    font-size: 12.5px;
+  }
+
+  .meridian-overview-card {
+    padding: 15px 14px;
+  }
+
+  .acu-361-grid,
+  .cw-moves-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .cw-hero-grid,
+  .cw-vectors-2col,
+  .cw-level-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cw-level-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+
+  .cw-level-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cw-level-btn {
+    flex: 0 0 132px;
+  }
+
+  .meridian-article-card {
+    padding: 16px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-meridian-visuals {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .home-meridian-imgcard img {
+    height: 92px;
+  }
+
+  .meridian-selector-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

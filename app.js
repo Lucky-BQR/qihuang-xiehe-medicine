@@ -106,12 +106,73 @@
   DATA.westernCourses = WEST_COURSES;
   DATA.tcmCourses = TCM_COURSES;
 
+  // 合并独立【经络腧穴交互总馆】完整数据集：十四正经361穴 + 24国标经外奇穴 + 50大董氏奇穴 = 435穴
+  const MERIDIAN_GROUPS = [
+    ...(DATA.meridians361Part1 || []),
+    ...(DATA.meridians361Part2 || []),
+    ...(DATA.meridians361Part3 || []),
+    ...(DATA.meridians361Part4 || [])
+  ];
+  const MERIDIAN_VECTORS = DATA.meridianVectors || {};
+  const CHEN_WU = DATA.meridianChenWu || null;
+
+  const ALL_385_POINTS = [];
+  MERIDIAN_GROUPS.forEach((m) => {
+    (m.points || []).forEach((pt) => {
+      ALL_385_POINTS.push({
+        ...pt,
+        meridianId: m.id,
+        meridianName: m.name,
+        meridianShort: m.short || m.name,
+        element: m.element || '',
+        time: m.time || '',
+        groupType: m.id === 'EX' ? 'ex24' : 'std361'
+      });
+    });
+  });
+
+  const DONGSHI_50 = ((DATA.tools && DATA.tools.acupoints) || [])
+    .filter((a) => a.meridian === '董氏奇穴')
+    .map((a, idx) => ({
+      code: `DS${String(idx + 1).padStart(2, '0')}`,
+      name: a.name,
+      pinyin: '董氏奇穴',
+      region: /头|眉|耳|鼻|口|眼|面|项|颈/.test(a.location) ? '头面' : (/背|腰|脊|肩胛/.test(a.location) ? '腰背' : (/胸|腹|脐/.test(a.location) ? '胸腹' : (/足|膝|腿|踝|胫|股|腓|跟|趾/.test(a.location) ? '下肢' : '上肢'))),
+      special: [a.special || '董氏特效奇穴'],
+      location: a.location || '',
+      indications: a.indications || '',
+      method: a.note || '按董氏奇穴倒马针法或牵引针法施术，初学者宜改为拇指点按指压。',
+      pair: '可配合倒马配穴与健侧取穴动气针法增效',
+      meridianId: 'DS',
+      meridianName: '董氏奇穴专库',
+      meridianShort: '董氏奇穴',
+      element: '奇效',
+      time: '随症动气取穴',
+      groupType: 'dongshi50'
+    }));
+
+  const ALL_435_POINTS = [...ALL_385_POINTS, ...DONGSHI_50];
+
   // 应用状态
   const state = {
-    view: 'home', // 'home' | 'western' | 'tcm' | 'tools' | 'ima'
+    view: 'home', // 'home' | 'western' | 'tcm' | 'meridians' | 'tools' | 'ima'
     activeWestId: WEST_COURSES[0]?.id || 'west-anatomy',
     activeTcmId: TCM_COURSES[0]?.id || 'tcm-basic',
     courseTab: 'textbook', // 'textbook' | 'deepdive'
+    meridianTab: 'atlas361', // 'atlas361' | 'chenwu' | 'dongshi' | 'ziwu' | 'all435'
+    activeMeridianId: 'LU',
+    meridianRegion: '全部',
+    meridianSpecialOnly: false,
+    meridianKeyword: '',
+    cwBloodLevel: 3,
+    cwSymCategory: '全部',
+    cwSymKeyword: '',
+    dongshiKeyword: '',
+    specialFilter: '原穴',
+    all435Type: 'all', // 'all' | 'std361' | 'ex24' | 'dongshi50'
+    all435Region: '全部',
+    all435Keyword: '',
+    all435ShowAll: false,
     imaFilterSystem: 'all',
     imaKeyword: '',
     activeToolTab: 'crossref',
@@ -195,9 +256,11 @@
         if (dd.diffMatrix) tables++;
       }
     });
-    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {});
+    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {});
     const matches = str.match(/[\u4e00-\u9fff]/g);
     const totalHan = matches ? matches.length : 0;
+    const std361Count = MERIDIAN_GROUPS.filter((m) => m.id !== 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
+    const ex24Count = MERIDIAN_GROUPS.filter((m) => m.id === 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
     return {
       westCount: WEST_COURSES.length,
       tcmCount: TCM_COURSES.length,
@@ -209,17 +272,22 @@
       deepTopics,
       quizzes,
       wanChars: (totalHan / 10000).toFixed(1),
-      totalSvg: Object.keys(DATA.svgDiagrams || {}).length,
-      totalDict: (DATA.tools.herbs.length + DATA.tools.formulas.length + DATA.tools.acupoints.length + DATA.tools.crossReference.length + DATA.tools.labValues.length + DATA.tools.orthoTests.length)
+      totalSvg: Object.keys(DATA.svgDiagrams || {}).length + Object.keys(MERIDIAN_VECTORS).length,
+      std361Count,
+      ex24Count,
+      dongshiCount: DONGSHI_50.length,
+      totalAcupoints: ALL_435_POINTS.length,
+      totalDict: (DATA.tools.herbs.length + DATA.tools.formulas.length + ALL_435_POINTS.length + DATA.tools.crossReference.length + DATA.tools.labValues.length + DATA.tools.orthoTests.length)
     };
   }
 
   const SITE_STATS = calcStats();
 
   function setTheme(view) {
-    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm');
+    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians');
     if (view === 'western') document.body.classList.add('theme-western');
     else if (view === 'tcm') document.body.classList.add('theme-tcm');
+    else if (view === 'meridians') document.body.classList.add('theme-meridians');
     else document.body.classList.add('theme-home');
   }
 
@@ -255,6 +323,10 @@
     if (options.courseTab) state.courseTab = options.courseTab;
     else if (options.courseId) state.courseTab = 'textbook';
     if (view === 'tools' && options.toolTab) state.activeToolTab = options.toolTab;
+    if (view === 'meridians') {
+      if (options.meridianTab) state.meridianTab = options.meridianTab;
+      if (options.meridianId) state.activeMeridianId = options.meridianId;
+    }
     if (view === 'ima' && options.filter) state.imaFilterSystem = options.filter;
     state.mobileSidebarOpen = false;
     setTheme(view);
@@ -314,7 +386,9 @@
       { src: 'assets/images/tcm-nanjing-pulse.jpg', title: '难经81难与针灸歌赋绝学长卷', sys: 'tcm', tag: '中医 · 难经', courseId: 'tcm-nanjing-acuges' },
       { src: 'assets/images/tcm-solar-terms-wheel.jpg', title: '二十四节气九体质食养导引图', sys: 'tcm', tag: '中医 · 节气', courseId: 'tcm-constitution-solar' },
       { src: 'assets/images/tcm-bonesetting-spine.jpg', title: '中医正骨理筋与脊柱对齐图谱', sys: 'tcm', tag: '中医 · 正骨', courseId: 'tcm-bonesetting-fascia' },
-      { src: 'assets/images/tcm-baidamingyi-scroll.jpg', title: '古今百大名医诊室药案传承卷', sys: 'tcm', tag: '中医 · 百案', courseId: 'tcm-hundred-cases' }
+      { src: 'assets/images/tcm-baidamingyi-scroll.jpg', title: '古今百大名医诊室药案传承卷', sys: 'tcm', tag: '中医 · 百案', courseId: 'tcm-hundred-cases' },
+      { src: 'assets/images/tcm-meridian-361-atlas.jpg', title: '十四正经361穴三视图铜人长卷', sys: 'meridians', tag: '经络 · 361穴', meridianTab: 'atlas361' },
+      { src: 'assets/images/tcm-chen-wu-acupuressure.jpg', title: '敲胆经与压心包经循经指压图', sys: 'meridians', tag: '指压 · 一式三招', meridianTab: 'chenwu' }
     ];
 
     return `
@@ -335,12 +409,12 @@
               <div class="stat-label">高清医学/本草彩图 + 精准中文矢量原理图</div>
             </div>
             <div class="stat-box">
-              <div class="stat-num">${S.deepTopics} 专题 · ${S.quizzes} 题</div>
-              <div class="stat-label">${S.totalCourses}科逐科深挖难点攻坚 + 交互判分自测题库</div>
+              <div class="stat-num">${S.totalAcupoints} 穴 · 14正经</div>
+              <div class="stat-label">独立经络总馆：361正经 + 24奇穴 + 50董氏 + 循经指压</div>
             </div>
             <div class="stat-box">
               <div class="stat-num">${S.wanChars} 万字</div>
-              <div class="stat-label">纯汉字教材正文、${S.tables}详表、${S.classics}经典与${S.cases}医案</div>
+              <div class="stat-label">纯汉字正文、${S.tables}详表、${S.classics}经典与${S.quizzes}题</div>
             </div>
           </div>
         </div>
@@ -393,6 +467,40 @@
         </div>
       </section>
 
+      <!-- 独立顶级【经络腧穴交互总馆 × 陈玉琴/吴清忠循经指压】专馆横幅 -->
+      <section class="home-meridian-feature">
+        <div>
+          <div class="home-meridian-kicker">🧭 独立顶级大模块 · 国家标准 GB/T 12346 全谱 ＋ 民间循经指压体系</div>
+          <h2>中医经络腧穴总馆（${S.totalAcupoints} 穴）× 陈玉琴 / 吴清忠循经指压</h2>
+          <p>
+            独立建馆、一网打尽：完整收录<strong>十四正经全部 ${S.std361Count} 个国家标准经穴</strong>（配 14 幅逐经循行中文矢量图与解剖安全红线）、<strong>${S.ex24Count} 个国标高频经外奇穴</strong>、<strong>${S.dongshiCount} 大董氏奇穴</strong>、实时子午流注与十大特定穴聚合，并深度融入<strong>陈玉琴循经指压与吴清忠《人体使用手册》</strong>（血气能量 5 级模型、一式三招敲胆经/早睡/压心包经全拆解与 24 症随症寻经矩阵）！
+          </p>
+          <div class="home-meridian-pills">
+            <span class="home-meridian-pill">📍 十四正经 ${S.std361Count} 穴全定位</span>
+            <span class="home-meridian-pill">👐 陈玉琴×吴清忠一式三招</span>
+            <span class="home-meridian-pill">⚡ ${S.dongshiCount} 大董氏奇穴</span>
+            <span class="home-meridian-pill">🕰️ 子午流注 & 十大特定穴</span>
+            <span class="home-meridian-pill">🔍 ${S.totalAcupoints} 穴跨经秒搜</span>
+          </div>
+          <div class="home-meridian-actions">
+            <button class="btn-meridian" data-go-meridian="atlas361">进入十四正经 361 穴全景 →</button>
+            <button class="btn-outline" data-go-meridian="chenwu">👐 陈玉琴×吴清忠循经指压</button>
+            <button class="btn-outline" data-go-meridian="all435">🔍 435 穴跨经总搜</button>
+            <button class="btn-outline" data-go-view="ima">📚 延伸参考书目</button>
+          </div>
+        </div>
+        <div class="home-meridian-visuals">
+          <div class="home-meridian-imgcard" data-go-meridian="atlas361">
+            <img src="assets/images/tcm-meridian-361-atlas.jpg" alt="十四正经361穴铜人三视图" loading="lazy" />
+            <span>十四正经 361 穴三视图长卷</span>
+          </div>
+          <div class="home-meridian-imgcard" data-go-meridian="chenwu">
+            <img src="assets/images/tcm-chen-wu-acupuressure.jpg" alt="敲胆经与压心包经循经指压图" loading="lazy" />
+            <span>敲胆经 × 压心包经实操图</span>
+          </div>
+        </div>
+      </section>
+
       <!-- 全站高清医学教学图谱长廊 -->
       <section class="section-block">
         <div class="section-header-row">
@@ -404,10 +512,10 @@
         </div>
         <div class="atlas-gallery">
           ${featuredAtlases.map(item => `
-            <div class="atlas-thumb" data-jump-system="${item.sys}" data-jump-course="${item.courseId}">
+            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`}>
               <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
               <div class="atlas-thumb-meta">
-                <span class="tag ${item.sys === 'western' ? 'tag-west' : 'tag-tcm'}">${item.tag}</span>
+                <span class="tag ${item.sys === 'western' ? 'tag-west' : (item.sys === 'meridians' ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
                 <div class="atlas-thumb-title">${escHtml(item.title)}</div>
               </div>
             </div>
@@ -1439,6 +1547,12 @@
         return (a.name + a.meridian + a.special + a.location + a.indications + a.note).toLowerCase().includes(kw);
       });
       bodyHtml = `
+        <div style="margin-bottom:14px;padding:13px 16px;border-radius:12px;background:#fdf2ec;border:1.5px solid #e5b89b;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div style="font-size:13.5px;color:#7c2d12;">
+            <strong>🧭 经络腧穴已升级为独立顶级大模块！</strong>完整收录 <strong>十四正经 361 穴 ＋ 24 国标奇穴 ＋ 50 董氏奇穴（共 ${SITE_STATS.totalAcupoints} 穴）</strong>及 <strong>陈玉琴×吴清忠循经指压全体系</strong>。
+          </div>
+          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-meridian="atlas361">立即进入独立经络总馆 →</button>
+        </div>
         <div class="ziwu-banner">
           <div>
             <div style="font-size:12px;opacity:0.85;">实时子午流注经络时钟（当前系统时间 ${String(nowHour).padStart(2, '0')}:00 时段）</div>
@@ -1533,10 +1647,14 @@
     }
 
     return `
-      <div class="section-header-row" style="margin-bottom:18px;">
+      <div class="section-header-row" style="margin-bottom:14px;">
         <div>
           <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、临床计算器与中医辨证速查库</h1>
-          <p>覆盖 ${t.crossReference.length} 大中西医互参、${t.herbs.length} 味中药、${t.formulas.length} 首经方名方、${t.acupoints.length} 大要穴与董氏奇穴、${t.labValues.length} 项危急值、${t.orthoTests.length} 项肌骨试验及中西医交互实战工具</p>
+          <p>覆盖 ${t.crossReference.length} 大中西医互参、${t.herbs.length} 味中药、${t.formulas.length} 首经方名方、${SITE_STATS.totalAcupoints} 大经络腧穴、${t.labValues.length} 项危急值、${t.orthoTests.length} 项肌骨试验及五大实时交互引擎</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-meridian="atlas361">🧭 独立经络总馆 (${SITE_STATS.totalAcupoints}穴)</button>
+          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📚 延伸参考书目</button>
         </div>
       </div>
 
@@ -1552,6 +1670,499 @@
         <button class="tool-tab ${tab === 'acupoints' ? 'active' : ''}" data-tool-tab="acupoints">📍 腧穴流注 (${t.acupoints.length})</button>
         <button class="tool-tab ${tab === 'labs' ? 'active' : ''}" data-tool-tab="labs">🧪 检验危急值 (${t.labValues.length})</button>
         <button class="tool-tab ${tab === 'ortho' ? 'active' : ''}" data-tool-tab="ortho">🦴 肌骨试验 (${t.orthoTests.length})</button>
+      </div>
+
+      ${bodyHtml}
+    `;
+  }
+
+  // ===================== 3.5 独立顶级【经络腧穴交互总馆（435穴）× 陈玉琴/吴清忠循经指压】 =====================
+  function renderAcupointCard(pt, showMeridianBadge) {
+    const specials = Array.isArray(pt.special) ? pt.special : (pt.special ? [pt.special] : []);
+    const isDanger = /严禁|禁针|禁刺|高危|气胸|延髓|动脉|孕妇|禁深刺|脊髓/.test(pt.method || '');
+    return `
+      <div class="acu-361-card ${specials.length ? 'is-special' : ''}">
+        <div class="acu-card-head">
+          <div class="acu-card-title">
+            <span class="acu-code-badge">${escHtml(pt.code)}</span>
+            <span class="acu-name-zh">${escHtml(pt.name)}</span>
+            ${pt.pinyin ? `<span class="acu-pinyin">${escHtml(pt.pinyin)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            ${showMeridianBadge && pt.meridianShort ? `<span class="badge">${escHtml(pt.meridianShort)}</span>` : ''}
+            ${pt.region ? `<span class="acu-region-pill">${escHtml(pt.region)}</span>` : ''}
+          </div>
+        </div>
+        ${specials.length ? `
+          <div class="acu-special-row">
+            ${specials.map((sp) => `<span class="acu-special-tag">★ ${escHtml(sp)}</span>`).join('')}
+          </div>
+        ` : ''}
+        <div class="acu-row"><strong>【精准定位】</strong>${fmtRich(pt.location)}</div>
+        <div class="acu-row"><strong>【核心主治】</strong>${fmtRich(pt.indications)}</div>
+        <div class="acu-method-box ${isDanger ? 'has-danger' : ''}">
+          <strong>${isDanger ? '⚠ 【操作与安全红线】' : '🖐 【操作与指压】'}</strong>${fmtRich(pt.method)}
+        </div>
+        ${pt.pair ? `<div class="acu-pair-row"><strong>🔗 经典配穴：</strong>${fmtRich(pt.pair)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderMeridians() {
+    const S = SITE_STATS;
+    const tab = state.meridianTab || 'atlas361';
+    const cw = CHEN_WU;
+    const regions = ['全部', '头面', '颈项', '胸腹', '腰背', '上肢', '下肢'];
+    let bodyHtml = '';
+
+    if (tab === 'atlas361') {
+      const activeGroup = MERIDIAN_GROUPS.find((m) => m.id === state.activeMeridianId) || MERIDIAN_GROUPS[0];
+      const kw = (state.meridianKeyword || '').trim().toLowerCase();
+      const filteredPoints = (activeGroup ? activeGroup.points || [] : []).filter((pt) => {
+        if (state.meridianRegion !== '全部' && pt.region !== state.meridianRegion) return false;
+        if (state.meridianSpecialOnly && (!Array.isArray(pt.special) || !pt.special.length)) return false;
+        if (!kw) return true;
+        const txt = [pt.code, pt.name, pt.pinyin, pt.region, ...(pt.special || []), pt.location, pt.indications, pt.method, pt.pair].join(' ').toLowerCase();
+        return txt.includes(kw);
+      });
+      const vecSvg = activeGroup && MERIDIAN_VECTORS[activeGroup.id];
+
+      bodyHtml = `
+        <details class="kb-folder" style="margin-bottom:16px;background:var(--surface);border:1px solid var(--border);padding:12px 16px;border-radius:14px;">
+          <summary style="color:#7c2d12;font-size:14.5px;">🖼️ 展开查看：十四正经 361 穴铜人正面 / 侧面 / 背面三视图工笔长卷（支持点击放大灯箱）</summary>
+          <div style="margin-top:12px;">
+            <img src="assets/images/tcm-meridian-361-atlas.jpg" alt="十四正经361穴铜人三视图全景" style="width:100%;border-radius:12px;cursor:zoom-in;border:1px solid var(--border);" data-lightbox-img="assets/images/tcm-meridian-361-atlas.jpg" data-lightbox-title="十四正经 361 穴正面·侧面·背面工笔铜人长卷" data-lightbox-caption="对标国家标准 GB/T 12346 十四正经循行路线，完整展示人体前、侧、背三面经络脉线与要穴分布。" />
+          </div>
+        </details>
+
+        <div class="meridian-selector-grid">
+          ${MERIDIAN_GROUPS.map((m) => `
+            <button class="meridian-pill-btn ${m.id === activeGroup.id ? 'active' : ''}" data-meridian-id="${escHtml(m.id)}">
+              <div class="meridian-pill-top">
+                <span class="meridian-pill-code">${escHtml(m.code)}</span>
+                <span class="meridian-pill-cnt">${(m.points || []).length} 穴</span>
+              </div>
+              <div class="meridian-pill-name">${escHtml(m.short || m.name)}</div>
+              <div class="meridian-pill-meta">${escHtml(m.element)} · ${escHtml((m.time || '').split('（')[0])}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        ${activeGroup ? `
+          <div class="meridian-overview-card">
+            <div class="meridian-overview-head">
+              <div>
+                <h2>${escHtml(activeGroup.name)}（${escHtml(activeGroup.code)} · 共 ${(activeGroup.points || []).length} 穴）</h2>
+                <div style="font-size:13.5px;color:var(--text-muted);margin-top:5px;">${fmtRich(activeGroup.summary)}</div>
+              </div>
+              <div class="meridian-tags-row">
+                <span class="m-meta-tag">五行：${escHtml(activeGroup.element)}</span>
+                <span class="m-meta-tag">脏腑：${escHtml(activeGroup.organ)}</span>
+                <span class="m-meta-tag">流注：${escHtml(activeGroup.time)}</span>
+              </div>
+            </div>
+            <div class="meridian-flow-box">
+              <strong>🧭 经脉循行主线：</strong>${escHtml(activeGroup.flow)}
+            </div>
+            ${vecSvg ? `
+              <div class="meridian-svg-wrap" data-lightbox-mvec="${escHtml(activeGroup.id)}" data-lightbox-title="${escHtml(activeGroup.name)}循行与要穴矢量路径图">
+                ${vecSvg}
+                <div class="meridian-svg-hint">
+                  <span>📐 逐经专属中文矢量循行图 · 红色节点为高频核心特定穴</span>
+                  <span>🔍 点击全屏放大查看</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <div class="filter-toolbar">
+          <div class="chip-group">
+            ${regions.map((rg) => `<button class="chip ${state.meridianRegion === rg ? 'active' : ''}" data-m-region="${escHtml(rg)}">${escHtml(rg)}</button>`).join('')}
+            <button class="chip ${state.meridianSpecialOnly ? 'active' : ''}" data-m-special-toggle="1">★ 仅看特定穴</button>
+          </div>
+          <input id="meridianPointSearchInput" class="inline-input" type="text" value="${escHtml(state.meridianKeyword)}" placeholder="在本经中筛选：穴名、代号、特定穴或主治..." />
+        </div>
+
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+          当前展示 <strong>${escHtml(activeGroup.name)}</strong> 中符合条件的 <strong>${filteredPoints.length}</strong> / ${(activeGroup.points || []).length} 个国标穴位
+        </div>
+
+        <div class="acu-361-grid">
+          ${filteredPoints.length ? filteredPoints.map((pt) => renderAcupointCard(pt, false)).join('') : '<div class="info-card">本经中未找到符合筛选条件的穴位，可清空筛选或前往「435穴全库总搜」跨经检索。</div>'}
+        </div>
+      `;
+    } else if (tab === 'chenwu') {
+      if (!cw) {
+        bodyHtml = `<div class="info-card"><h3>👐 陈玉琴 × 吴清忠经络养生实战体系数据加载中</h3><p>请确认 data/meridian-chen-wu.js 已成功加载后刷新页面。</p></div>`;
+      } else {
+        const levels = cw.bloodLevels || [];
+        const activeLvl = levels.find((x) => Number(x.level) === Number(state.cwBloodLevel)) || levels[0];
+        const moves = cw.threeMoves || [];
+        const matrix = cw.symptomMatrix || [];
+        const symCats = ['全部', ...Array.from(new Set(matrix.map((x) => x.category).filter(Boolean)))];
+        const skw = (state.cwSymKeyword || '').trim().toLowerCase();
+        const filteredMatrix = matrix.filter((row) => {
+          if (state.cwSymCategory !== '全部' && row.category !== state.cwSymCategory) return false;
+          if (!skw) return true;
+          return [row.symptom, row.category, row.meridians, row.keyPoints, row.technique, row.safetyNote].join(' ').toLowerCase().includes(skw);
+        });
+
+        bodyHtml = `
+          <div class="cw-safety-alert">
+            <strong>🛡️ 理性养生与现代医学安全边界总声明：</strong>本专馆系统归纳了陈玉琴“循经指压”与吴清忠《人体使用手册》中广受关注的居家作息、气血调养与指压实践思路，用于<strong>日常亚健康生活调理与中医经络科普研习</strong>。若出现<strong>持续压榨性胸痛胸闷、突发偏瘫言语不清、剧烈头痛、高热不退、咯血黑便、血压骤升、不明原因消瘦</strong>或妊娠期/重大器质性疾病症状，<strong>请立即前往医院急诊规范检查治疗，切勿以“排病反应”拖延病情，绝不可擅自停用降压、降糖、抗凝等处方药！</strong>
+          </div>
+
+          <div class="cw-hero-grid">
+            <div class="cw-hero-img" data-lightbox-img="${escHtml(cw.heroImage || 'assets/images/tcm-chen-wu-acupuressure.jpg')}" data-lightbox-title="${escHtml(cw.title)}" data-lightbox-caption="${escHtml(cw.heroCaption || '')}">
+              <img src="${escHtml(cw.heroImage || 'assets/images/tcm-chen-wu-acupuressure.jpg')}" alt="敲胆经与压心包经循经指压图" />
+            </div>
+            <div>
+              <span class="home-meridian-kicker">📚 源自 ima《循经指压》《人体使用手册》精华原创归纳</span>
+              <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#431407;">${escHtml(cw.title)}</h2>
+              <div style="font-size:13.5px;color:#78716c;margin-bottom:10px;">${escHtml(cw.subtitle)}</div>
+              <p style="margin:0;font-size:13.8px;line-height:1.72;color:var(--text);">${fmtRich(cw.heroCaption || '')}</p>
+            </div>
+          </div>
+
+          <div class="cw-vectors-2col">
+            ${MERIDIAN_VECTORS.CHEN_WU_THREE ? `
+              <div class="meridian-svg-wrap" data-lightbox-mvec="CHEN_WU_THREE" data-lightbox-title="陈玉琴×吴清忠“一式三招”全链路协同图">
+                ${MERIDIAN_VECTORS.CHEN_WU_THREE}
+                <div class="meridian-svg-hint"><span>📐 一式三招协同图</span><span>🔍 点击放大</span></div>
+              </div>
+            ` : ''}
+            ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS ? `
+              <div class="meridian-svg-wrap" data-lightbox-mvec="WU_BLOOD_LEVELS" data-lightbox-title="吴清忠《人体使用手册》人体血气能量五级演化阶梯图">
+                ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS}
+                <div class="meridian-svg-hint"><span>📐 血气能量五级阶梯图</span><span>🔍 点击放大</span></div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 交互式：吴清忠血气能量 5 级切换面板 -->
+          ${levels.length ? `
+            <section class="meridian-article-card">
+              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">一、吴清忠「人体血气能量五级模型」交互自查（点击各级查看对应策略）</h2>
+              <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">理解为何“阳虚常感冒反而是有抵抗力”而“阴虚越晚越精神却是透支库存”，避免盲目乱敲乱补。</p>
+              <div class="cw-level-tabs">
+                ${levels.map((lv) => {
+                  const isAct = activeLvl && Number(lv.level) === Number(activeLvl.level);
+                  const col = lv.color || '#8c2f1b';
+                  return `
+                    <button class="cw-level-btn ${isAct ? 'active' : ''}" data-cw-level="${lv.level}" style="${isAct ? `background:${col};border-color:${col};` : `border-top:4px solid ${col};`}">
+                      <strong>${lv.level} 级 · ${escHtml(lv.name)}</strong>
+                      <span>${escHtml((lv.status || '').slice(0, 14))}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${activeLvl ? `
+                <div class="cw-level-detail" style="border-color:${escHtml(activeLvl.color || '#8c2f1b')};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <h3 style="margin:0;font-size:18px;color:${escHtml(activeLvl.color || '#7c2d12')};">第 ${activeLvl.level} 级：${escHtml(activeLvl.name)}</h3>
+                    <span class="m-meta-tag" style="background:${escHtml(activeLvl.color || '#7c2d12')}18;color:${escHtml(activeLvl.color || '#7c2d12')};border-color:${escHtml(activeLvl.color || '#7c2d12')}55;">${escHtml(activeLvl.status)}</span>
+                  </div>
+                  <div class="cw-level-detail-grid">
+                    <div class="cw-detail-box">
+                      <h4>🔍 日常典型体征信号</h4>
+                      <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
+                        ${(activeLvl.signals || []).map((sg) => `<li>${fmtRich(sg)}</li>`).join('')}
+                      </ul>
+                    </div>
+                    <div class="cw-detail-box" style="background:#fff7ed;">
+                      <h4 style="color:#9a3412;">⚠ 最常见认知误区</h4>
+                      <div>${fmtRich(activeLvl.illusion)}</div>
+                    </div>
+                    <div class="cw-detail-box" style="background:#ecfdf5;">
+                      <h4 style="color:#15803d;">🧭 本级调养策略与忌讳</h4>
+                      <div>${fmtRich(activeLvl.strategy)}</div>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </section>
+          ` : ''}
+
+          <!-- 核心“一式三招＋二不”五大实操拆解卡片 -->
+          ${moves.length ? `
+            <section style="margin-bottom:24px;">
+              <h2 style="margin:0 0 12px;font-size:21px;color:#7c2d12;">二、陈玉琴 × 吴清忠核心「一式三招 ＋ 二不」实操全拆解（共 ${moves.length} 大支柱）</h2>
+              <div class="cw-moves-grid">
+                ${moves.map((mv, idx) => `
+                  <div class="cw-move-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <h3>${idx + 1}. ${escHtml(mv.title)}</h3>
+                      <span class="acu-special-tag">${escHtml(mv.tagline)}</span>
+                    </div>
+                    <div class="acu-row"><strong>【核心机理】</strong>${fmtRich(mv.goal)}</div>
+                    <div>
+                      <strong style="font-size:13px;color:#44403c;">【分步实操动作】</strong>
+                      <ol class="cw-move-steps">
+                        ${(mv.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
+                      </ol>
+                    </div>
+                    <div class="acu-pair-row" style="margin-top:2px;"><strong>⏱ 黄金时段与频次：</strong>${fmtRich(mv.timing)}</div>
+                    <div class="acu-method-box"><strong>✨ 有效体感判据：</strong>${fmtRich(mv.feedback)}</div>
+                    <div class="acu-method-box has-danger"><strong>🚨 禁忌与现代医疗边界：</strong>${fmtRich(mv.contraindications)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- 24 项“随症寻经”指压配穴实战矩阵 -->
+          ${matrix.length ? `
+            <section class="meridian-article-card">
+              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">三、「随症寻经」高频日常症状指压配穴矩阵（共 ${matrix.length} 项）</h2>
+              <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">结合“重经不重穴、顺经找痛点”心法与国标穴位代码，每项均附现代西医器质性病变排查红灯。</p>
+              <div class="filter-toolbar">
+                <div class="chip-group">
+                  ${symCats.map((cat) => `<button class="chip ${state.cwSymCategory === cat ? 'active' : ''}" data-cw-symcat="${escHtml(cat)}">${escHtml(cat)}</button>`).join('')}
+                </div>
+                <input id="cwSymSearchInput" class="inline-input" type="text" value="${escHtml(state.cwSymKeyword)}" placeholder="搜症状/穴位/经脉：如 失眠、胸闷、胆经、大腿..." />
+              </div>
+              <div class="table-scroll">
+                <table class="med-table">
+                  <thead>
+                    <tr>
+                      <th style="width:15%">症状表现</th>
+                      <th style="width:14%">主调经脉</th>
+                      <th style="width:21%">核心指压穴位组合</th>
+                      <th style="width:27%">顺经按压顺序与手法</th>
+                      <th style="width:23%">⚠ 西医排查红灯</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredMatrix.map((row) => `
+                      <tr>
+                        <td><strong>${escHtml(row.symptom)}</strong><br/><span class="badge" style="margin-top:4px;display:inline-block;">${escHtml(row.category)}</span></td>
+                        <td>${escHtml(row.meridians)}</td>
+                        <td><strong style="color:#8c2f1b;">${escHtml(row.keyPoints)}</strong></td>
+                        <td>${fmtRich(row.technique)}</td>
+                        <td style="color:#991b1b;">${fmtRich(row.safetyNote)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- 6 大深度精讲长文 + 表格 + 理性调养案例 -->
+          ${(cw.sections || []).map((sec, sIdx) => `
+            <section class="meridian-article-card">
+              <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
+              ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
+              <div class="textbook-prose">
+                ${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}
+              </div>
+              ${sec.table && sec.table.headers ? `
+                ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
+                <div class="table-scroll">
+                  <table class="med-table">
+                    <thead><tr>${sec.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                    <tbody>
+                      ${(sec.table.rows || []).map((row) => `<tr>${row.map((cell, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+              ${(sec.extraTables || []).map((et) => `
+                ${et.title ? `<div class="extra-table-title">▸ ${escHtml(et.title)}</div>` : ''}
+                <div class="table-scroll">
+                  <table class="med-table">
+                    <thead><tr>${(et.headers || []).map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                    <tbody>
+                      ${(et.rows || []).map((row) => `<tr>${row.map((cell, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `).join('')}
+              ${(sec.caseStudies || []).map((cs) => `
+                <div class="case-card" style="margin-top:14px;">
+                  <div class="case-card-title">🩺 理性调养与风险辨识实录：${escHtml(cs.title || '')}</div>
+                  <div class="case-grid">
+                    ${cs.patient ? `<div class="case-row"><strong>【对象背景】</strong>${fmtRich(cs.patient)}</div>` : ''}
+                    ${cs.background ? `<div class="case-row"><strong>【对象背景】</strong>${fmtRich(cs.background)}</div>` : ''}
+                    ${cs.scenario ? `<div class="case-row"><strong>【表现情境】</strong>${fmtRich(cs.scenario)}</div>` : ''}
+                    ${cs.presentation ? `<div class="case-row"><strong>【主要表现】</strong>${fmtRich(cs.presentation)}</div>` : ''}
+                    ${cs.exam ? `<div class="case-row"><strong>【评估观察】</strong>${fmtRich(cs.exam)}</div>` : ''}
+                    ${cs.diagnosis ? `<div class="case-row"><strong>【辨析判断】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
+                    ${cs.analysis ? `<div class="case-row"><strong>【机理剖析】</strong>${fmtRich(cs.analysis)}</div>` : ''}
+                    ${cs.plan ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.plan)}</div>` : ''}
+                    ${cs.treatment ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
+                    ${cs.management ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.management)}</div>` : ''}
+                    ${cs.outcome ? `<div class="case-row"><strong>【跟踪转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
+                    ${cs.takeaway ? `<div class="case-row"><strong>【核心启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+              ${sec.pearl ? `<div class="pearl-box"><strong>💡 核心心法与理性边界：</strong>${fmtRich(sec.pearl)}</div>` : ''}
+            </section>
+          `).join('')}
+
+          <!-- 12 条高频实战 Q&A 折叠手风琴 -->
+          ${(cw.qaList || []).length ? `
+            <section class="meridian-article-card">
+              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">四、循经指压最高频实战答疑（${cw.qaList.length} 问实解）</h2>
+              <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">点击任意问题展开完整解析，覆盖敲胆经淤青/失眠/切胆、压心包水声、经期孕期禁忌等核心疑惑。</p>
+              <div class="cw-qa-list">
+                ${cw.qaList.map((qa, qIdx) => `
+                  <details class="cw-qa-item" ${qIdx < 2 ? 'open' : ''}>
+                    <summary>Q${qIdx + 1}：${escHtml(String(qa.q || '').replace(/^\d+[\.、．]\s*/, ''))}</summary>
+                    <div class="cw-qa-ans">${fmtRich(qa.a)}</div>
+                  </details>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+        `;
+      }
+    } else if (tab === 'dongshi') {
+      const dkw = (state.dongshiKeyword || '').trim().toLowerCase();
+      const dlist = DONGSHI_50.filter((pt) => !dkw || [pt.code, pt.name, pt.region, pt.location, pt.indications, pt.method].join(' ').toLowerCase().includes(dkw));
+      bodyHtml = `
+        <div class="meridian-overview-card">
+          <div class="meridian-overview-head">
+            <div>
+              <h2>⚡ 董氏奇穴临床特效专库（全收 ${DONGSHI_50.length} 大奇穴）</h2>
+              <div style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">源自董景昌先生嫡传奇穴体系，讲究<strong>全息对应、倒马针法（二至三穴并列加强）、牵引针法与健侧动气取穴</strong>，在急慢性痛症、中风后遗、妇科与内脏杂病中常具立竿见影之效。</div>
+            </div>
+            <button class="btn-outline" data-jump-system="tcm" data-jump-course="tcm-acupuncture-deep">精读《针灸大成与董氏奇穴》长文 →</button>
+          </div>
+        </div>
+        <div class="filter-toolbar">
+          <div style="font-size:13.5px;color:var(--text-muted);">命中 <strong>${dlist.length}</strong> / ${DONGSHI_50.length} 个董氏奇穴</div>
+          <input id="dongshiSearchInput" class="inline-input" type="text" value="${escHtml(state.dongshiKeyword)}" placeholder="搜董氏奇穴名或病症：如 灵骨、大白、三重、驷马、腰痛、妇科..." />
+        </div>
+        <div class="acu-361-grid">
+          ${dlist.map((pt) => renderAcupointCard(pt, false)).join('')}
+        </div>
+      `;
+    } else if (tab === 'ziwu') {
+      const nowHour = new Date().getHours();
+      const ziwuClock = (DATA.tools && DATA.tools.ziwuClock) || [];
+      const currentSlot = ziwuClock.find((z) => z.hours.includes(nowHour)) || ziwuClock[0];
+      const slotMap = { '肺经': 'LU', '大肠经': 'LI', '胃经': 'ST', '脾经': 'SP', '心经': 'HT', '小肠经': 'SI', '膀胱经': 'BL', '肾经': 'KI', '心包经': 'PC', '三焦经': 'TE', '胆经': 'GB', '肝经': 'LR' };
+      const specialDefs = [
+        { key: '原穴', label: '十二原穴', rx: /原穴/ },
+        { key: '络穴', label: '十五络穴', rx: /络穴|大络/ },
+        { key: '郄穴', label: '十六郄穴', rx: /郄穴/ },
+        { key: '背俞', label: '十二背俞穴', rx: /背俞|俞穴/ },
+        { key: '募穴', label: '十二腹募穴', rx: /募穴/ },
+        { key: '五输', label: '五输穴(井荥输经合)', rx: /井穴|荥穴|输穴|经穴|合穴/ },
+        { key: '八会', label: '八会穴', rx: /八会/ },
+        { key: '八脉交会', label: '八脉交会八穴', rx: /八脉交会/ },
+        { key: '下合', label: '六腑下合穴', rx: /下合/ },
+        { key: '四总穴', label: '四总穴与回阳要穴', rx: /四总穴|强壮|回阳|鬼穴/ }
+      ];
+      const activeSpDef = specialDefs.find((d) => d.key === state.specialFilter) || specialDefs[0];
+      const matchedSp = ALL_385_POINTS.filter((pt) => (pt.special || []).some((sp) => activeSpDef.rx.test(sp)));
+
+      bodyHtml = `
+        ${currentSlot ? `
+          <div class="ziwu-banner">
+            <div>
+              <div style="font-size:12px;opacity:0.88;">实时子午流注经络时钟（当前系统时间 ${String(nowHour).padStart(2, '0')}:00 时段 · 点击下方任意时辰卡片直达该经全穴！）</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">此刻当令：${escHtml(currentSlot.branch)}（${escHtml(currentSlot.timeStr)}）· ${escHtml(currentSlot.meridian)}</div>
+            </div>
+            <div style="max-width:460px;font-size:13.5px;background:rgba(255,255,255,0.16);padding:10px 14px;border-radius:10px;">
+              当令调养建议：${escHtml(currentSlot.tip)}
+            </div>
+          </div>
+          <div class="ziwu-grid">
+            ${ziwuClock.map((z) => {
+              const targetId = Object.keys(slotMap).find((k) => z.meridian.includes(k));
+              const mid = targetId ? slotMap[targetId] : 'LU';
+              return `
+                <div class="ziwu-cell ${z.branch === currentSlot.branch ? 'now' : ''}" style="cursor:pointer;" data-jump-meridian="${mid}" title="点击查看${escHtml(z.meridian)}全部国标穴位">
+                  <strong>${escHtml(z.branch)} · ${escHtml(z.timeStr)}</strong>
+                  <div style="color:#1b4332;font-weight:800;margin:3px 0;">${escHtml(z.meridian)} ↗</div>
+                  <div style="color:var(--text-muted);font-size:11.5px;">${escHtml(z.tip)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <div class="meridian-overview-card">
+          <h2 style="margin:0 0 8px;font-size:19px;color:#7c2d12;">★ 十大经典特定穴一键聚合总览（从 361 正经穴中自动提取）</h2>
+          <div class="chip-group" style="margin-bottom:10px;">
+            ${specialDefs.map((d) => `<button class="chip ${state.specialFilter === d.key ? 'active' : ''}" data-special-filter="${escHtml(d.key)}">${escHtml(d.label)}</button>`).join('')}
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);">已从十四正经中精准聚合 <strong>${escHtml(activeSpDef.label)}</strong> 共 <strong>${matchedSp.length}</strong> 个国标特定穴：</div>
+        </div>
+
+        <div class="acu-361-grid">
+          ${matchedSp.map((pt) => renderAcupointCard(pt, true)).join('')}
+        </div>
+      `;
+    } else if (tab === 'all435') {
+      const akw = (state.all435Keyword || '').trim().toLowerCase();
+      const matched = ALL_435_POINTS.filter((pt) => {
+        if (state.all435Type !== 'all' && pt.groupType !== state.all435Type) return false;
+        if (state.all435Region !== '全部' && pt.region !== state.all435Region) return false;
+        if (!akw) return true;
+        const txt = [pt.code, pt.name, pt.pinyin, pt.meridianName, pt.meridianShort, pt.region, ...(pt.special || []), pt.location, pt.indications, pt.method, pt.pair].join(' ').toLowerCase();
+        return akw.split(/\s+/).every((part) => txt.includes(part));
+      });
+      const limit = state.all435ShowAll || akw ? matched.length : 60;
+      const shown = matched.slice(0, limit);
+
+      bodyHtml = `
+        <div class="filter-toolbar" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div class="chip-group">
+              <button class="chip ${state.all435Type === 'all' ? 'active' : ''}" data-all435-type="all">全部 (${S.totalAcupoints}穴)</button>
+              <button class="chip ${state.all435Type === 'std361' ? 'active' : ''}" data-all435-type="std361">十四正经 (${S.std361Count}穴)</button>
+              <button class="chip ${state.all435Type === 'ex24' ? 'active' : ''}" data-all435-type="ex24">国标经外奇穴 (${S.ex24Count}穴)</button>
+              <button class="chip ${state.all435Type === 'dongshi50' ? 'active' : ''}" data-all435-type="dongshi50">董氏奇穴 (${S.dongshiCount}穴)</button>
+            </div>
+            <input id="all435SearchInput" class="inline-input" style="min-width:280px;" type="text" value="${escHtml(state.all435Keyword)}" placeholder="跨435穴秒搜：穴名/拼音/GB代号/症状(如 GB30、失眠、头痛、原穴)..." />
+          </div>
+          <div class="chip-group">
+            ${regions.map((rg) => `<button class="chip ${state.all435Region === rg ? 'active' : ''}" data-all435-region="${escHtml(rg)}">部位：${escHtml(rg)}</button>`).join('')}
+          </div>
+        </div>
+
+        <div style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">
+          共检索到 <strong>${matched.length}</strong> 个匹配腧穴（当前显示前 <strong>${shown.length}</strong> 穴）
+        </div>
+
+        <div class="acu-361-grid">
+          ${shown.length ? shown.map((pt) => renderAcupointCard(pt, true)).join('') : '<div class="info-card">未找到匹配的腧穴，请尝试换用更简短的关键词（如“失眠”、“腰痛”、“ST36”、“胆经”）。</div>'}
+        </div>
+
+        ${matched.length > shown.length ? `
+          <div style="text-align:center;margin-top:20px;">
+            <button class="btn-meridian" data-all435-expand="1">展开显示全部 ${matched.length} 个匹配腧穴（剩余 ${matched.length - shown.length} 穴）</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    return `
+      <section class="meridian-hero">
+        <div class="meridian-hero-badge">🧭 独立顶级模块 · 国家标准 GB/T 12346 全谱 ＋ 民间循经指压实战馆</div>
+        <h1>中医经络腧穴交互总馆（${S.totalAcupoints} 穴）× 陈玉琴 / 吴清忠体系</h1>
+        <p>
+          十四正经全部 <strong>${S.std361Count} 穴</strong> ＋ <strong>${S.ex24Count} 个国标高频经外奇穴</strong> ＋ <strong>${S.dongshiCount} 大董氏奇穴</strong> 一馆打通；逐经配置高清中文循行矢量图、解剖高危安全红线与经典配穴，并深度专设<strong>陈玉琴循经指压 × 吴清忠《人体使用手册》</strong>完整实战馆！
+        </p>
+        <div class="meridian-hero-stats">
+          <div class="meridian-stat"><strong>${S.std361Count} + ${S.ex24Count} 穴</strong><span>国标十四正经全穴 + 经外奇穴</span></div>
+          <div class="meridian-stat"><strong>${S.dongshiCount} 大奇穴</strong><span>董氏奇穴倒马牵引特效专库</span></div>
+          <div class="meridian-stat"><strong>${Object.keys(MERIDIAN_VECTORS).length} 幅专图</strong><span>14经逐经路径图 + 一式三招/五级图</span></div>
+          <div class="meridian-stat"><strong>5级 · 3招 · 24症</strong><span>陈玉琴 × 吴清忠循经指压全体系</span></div>
+        </div>
+      </section>
+
+      <div class="meridian-subtabs" role="tablist">
+        <button class="meridian-subtab ${tab === 'atlas361' ? 'active' : ''}" data-meridian-tab="atlas361">📍 十四正经 361 穴全景</button>
+        <button class="meridian-subtab ${tab === 'chenwu' ? 'active' : ''}" data-meridian-tab="chenwu">👐 陈玉琴 × 吴清忠循经指压</button>
+        <button class="meridian-subtab ${tab === 'dongshi' ? 'active' : ''}" data-meridian-tab="dongshi">⚡ 50 大董氏奇穴</button>
+        <button class="meridian-subtab ${tab === 'ziwu' ? 'active' : ''}" data-meridian-tab="ziwu">🕰️ 子午流注 & 十大特定穴</button>
+        <button class="meridian-subtab ${tab === 'all435' ? 'active' : ''}" data-meridian-tab="all435">🔍 435 穴跨经全库总搜</button>
       </div>
 
       ${bodyHtml}
@@ -1767,6 +2378,58 @@
       });
     });
 
+    // 索引独立经络总馆全部 385 个国标经穴/奇穴
+    ALL_385_POINTS.forEach((pt) => {
+      items.push({
+        scope: 'meridians',
+        badge: `经络 · ${pt.code}`,
+        title: `${pt.name}（${pt.code} · ${pt.meridianShort}）`,
+        desc: `${pt.location}｜主治：${pt.indications}`.slice(0, 96),
+        text: [pt.code, pt.name, pt.pinyin, pt.meridianName, pt.meridianShort, pt.region, ...(pt.special || []), pt.location, pt.indications, pt.method, pt.pair].join(' ').toLowerCase(),
+        action: () => {
+          state.activeMeridianId = pt.meridianId;
+          state.meridianRegion = '全部';
+          state.meridianSpecialOnly = false;
+          state.meridianKeyword = pt.name;
+          navigate('meridians', { meridianTab: 'atlas361', meridianId: pt.meridianId });
+        }
+      });
+    });
+
+    // 索引陈玉琴 × 吴清忠循经指压实战体系
+    if (CHEN_WU) {
+      (CHEN_WU.threeMoves || []).forEach((mv) => {
+        items.push({
+          scope: 'meridians',
+          badge: '陈玉琴×吴清忠',
+          title: `${mv.title}（${mv.tagline}）`,
+          desc: (mv.goal || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['陈玉琴', '吴清忠', '人体使用手册', '循经指压', '一式三招', mv.title, mv.tagline, mv.goal, ...(mv.steps || []), mv.timing, mv.feedback, mv.contraindications].join(' ').toLowerCase(),
+          action: () => navigate('meridians', { meridianTab: 'chenwu' })
+        });
+      });
+      (CHEN_WU.symptomMatrix || []).forEach((row) => {
+        items.push({
+          scope: 'meridians',
+          badge: '随症寻经指压',
+          title: `${row.symptom} — ${row.keyPoints}`,
+          desc: `${row.meridians}｜${row.technique}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['陈玉琴', '吴清忠', '循经指压', '随症寻经', row.symptom, row.category, row.meridians, row.keyPoints, row.technique, row.safetyNote].join(' ').toLowerCase(),
+          action: () => { state.cwSymCategory = '全部'; state.cwSymKeyword = row.symptom.split('、')[0].split('/')[0]; navigate('meridians', { meridianTab: 'chenwu' }); }
+        });
+      });
+      (CHEN_WU.sections || []).forEach((sec) => {
+        items.push({
+          scope: 'meridians',
+          badge: '循经指压精讲',
+          title: sec.heading,
+          desc: (sec.lead || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['陈玉琴', '吴清忠', '人体使用手册', '循经指压', sec.heading, sec.lead || '', ...(sec.paragraphs || []), sec.pearl || ''].join(' ').toLowerCase(),
+          action: () => navigate('meridians', { meridianTab: 'chenwu' })
+        });
+      });
+    }
+
     (DATA.imaCatalog?.knowledgeBases || []).forEach((kb) => {
       const booksText = (kb.folders || []).flatMap((f) => [f.name, ...(f.books || [])]).join(' ');
       items.push({
@@ -1851,6 +2514,7 @@
     if (state.view === 'home') root.innerHTML = renderHome();
     else if (state.view === 'western') root.innerHTML = renderCurriculum('western');
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
+    else if (state.view === 'meridians') root.innerHTML = renderMeridians();
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'ima') root.innerHTML = renderImaCatalog();
     syncMobileDrawer();
@@ -1865,7 +2529,11 @@
       ['acupointSearchInput', 'acupointKeyword'],
       ['labSearchInput', 'labKeyword'],
       ['orthoSearchInput', 'orthoKeyword'],
-      ['checkupSearchInput', 'checkupKeyword']
+      ['checkupSearchInput', 'checkupKeyword'],
+      ['meridianPointSearchInput', 'meridianKeyword'],
+      ['cwSymSearchInput', 'cwSymKeyword'],
+      ['dongshiSearchInput', 'dongshiKeyword'],
+      ['all435SearchInput', 'all435Keyword']
     ];
     map.forEach(([id, key]) => {
       const el = document.getElementById(id);
@@ -1951,6 +2619,54 @@
 
     const goTool = target.closest('[data-go-tool]');
     if (goTool) { navigate('tools', { toolTab: goTool.dataset.goTool }); return; }
+
+    const goMeridian = target.closest('[data-go-meridian]');
+    if (goMeridian) { navigate('meridians', { meridianTab: goMeridian.dataset.goMeridian }); return; }
+
+    const mTab = target.closest('[data-meridian-tab]');
+    if (mTab) { state.meridianTab = mTab.dataset.meridianTab; render(); window.scrollTo(0, 0); return; }
+
+    const mIdBtn = target.closest('[data-meridian-id]');
+    if (mIdBtn) {
+      state.activeMeridianId = mIdBtn.dataset.meridianId;
+      state.meridianRegion = '全部';
+      state.meridianSpecialOnly = false;
+      state.meridianKeyword = '';
+      render();
+      return;
+    }
+
+    const jumpM = target.closest('[data-jump-meridian]');
+    if (jumpM) {
+      state.activeMeridianId = jumpM.dataset.jumpMeridian;
+      state.meridianRegion = '全部';
+      state.meridianSpecialOnly = false;
+      state.meridianKeyword = '';
+      navigate('meridians', { meridianTab: 'atlas361', meridianId: jumpM.dataset.jumpMeridian });
+      return;
+    }
+
+    const mReg = target.closest('[data-m-region]');
+    if (mReg) { state.meridianRegion = mReg.dataset.mRegion; render(); return; }
+
+    if (target.closest('[data-m-special-toggle]')) { state.meridianSpecialOnly = !state.meridianSpecialOnly; render(); return; }
+
+    const cwLvl = target.closest('[data-cw-level]');
+    if (cwLvl) { state.cwBloodLevel = Number(cwLvl.dataset.cwLevel); render(); return; }
+
+    const cwCat = target.closest('[data-cw-symcat]');
+    if (cwCat) { state.cwSymCategory = cwCat.dataset.cwSymcat; render(); return; }
+
+    const spFilter = target.closest('[data-special-filter]');
+    if (spFilter) { state.specialFilter = spFilter.dataset.specialFilter; render(); return; }
+
+    const a435Type = target.closest('[data-all435-type]');
+    if (a435Type) { state.all435Type = a435Type.dataset.all435Type; state.all435ShowAll = false; render(); return; }
+
+    const a435Reg = target.closest('[data-all435-region]');
+    if (a435Reg) { state.all435Region = a435Reg.dataset.all435Region; state.all435ShowAll = false; render(); return; }
+
+    if (target.closest('[data-all435-expand]')) { state.all435ShowAll = true; render(); return; }
 
     const jumpCourse = target.closest('[data-jump-course]');
     if (jumpCourse && !target.closest('[data-lightbox-img]')) {
@@ -2107,6 +2823,13 @@
     if (lbSvg) {
       const diag = DATA.svgDiagrams[lbSvg.dataset.lightboxSvg];
       if (diag) openLightbox({ svgHtml: diag.svg, title: diag.title, caption: diag.caption });
+      return;
+    }
+
+    const lbMvec = target.closest('[data-lightbox-mvec]');
+    if (lbMvec) {
+      const svg = MERIDIAN_VECTORS[lbMvec.dataset.lightboxMvec];
+      if (svg) openLightbox({ svgHtml: svg, title: lbMvec.dataset.lightboxTitle || '经络循行中文矢量图', caption: '独立经络腧穴交互总馆高清矢量图谱' });
       return;
     }
 

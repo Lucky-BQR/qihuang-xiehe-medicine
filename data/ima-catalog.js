@@ -560,6 +560,78 @@ window.MED_DATA.imaCatalog = {
           books: ['心血管/呼吸/消化/神经/肾脏/内分泌/血液/肿瘤/儿科权威共识（4,208项）']
         }
       ]
+    },
+    {
+      id: 'kb-discover-xunjing-zhiya',
+      name: '循经指压（陈玉琴×吴清忠经络实战库）',
+      creator: '@顺（ima 发现广场）',
+      system: 'tcm',
+      status: 'discover',
+      subscribers: '2,785',
+      totalItems: 3106,
+      url: 'https://ima.qq.com/wikis?subSceneId=6002',
+      tags: ['陈玉琴循经指压', '吴清忠', '一式三招', '敲胆经压心包经', '经络养生答疑'],
+      description: '汇集循经指压、敲胆经、压心包经、造血时间管理及日常气血调理问答记录，聚焦“重经不重穴、先养血后通经”的家庭指压实操经验。',
+      relatedCourses: ['tcm-acu', 'tcm-acu-deep', 'tcm-nanjing-acu', 'tcm-tuina'],
+      folders: [
+        {
+          name: '循经指压核心实操与答疑归档',
+          count: 3106,
+          books: [
+            '循经指压原理：一式三招（早睡、敲胆经、压心包经）操作步骤与常见误区',
+            '敲胆经四段定位与压心包经通阻判据（先松昆仑/膻中再循臂按压）',
+            '随症寻经日常调理答疑与气血回升期修复反应辨析（3,106项）'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-wuqingzhong',
+      name: '人体使用手册 × 吴清忠经络思维库',
+      creator: '@雷风相薄 / @🔥浩然正气🔥（ima 发现广场）',
+      system: 'tcm',
+      status: 'discover',
+      subscribers: '1,650+',
+      totalItems: 322,
+      url: 'https://ima.qq.com/wikis?subSceneId=6002',
+      tags: ['人体使用手册', '血气能量五级', '五大功能系统', '慢病自愈思维'],
+      description: '以系统工程视角阐释人体血气能量五级演变规律、睡眠造血机制、情绪压力与经络积液的关系，为家庭慢病长期生活管理提供思路。',
+      relatedCourses: ['tcm-acu', 'tcm-constitution-solar', 'tcm-neijing-deep', 'tcm-basic'],
+      folders: [
+        {
+          name: '血气能量模型与日常作息管理',
+          count: 322,
+          books: [
+            '人体五大功能系统与血气能量五级阶梯（健康→阳虚→阴虚透支→阴阳两虚→临界）',
+            '子时深睡与造血节律、情绪压力致心包积液与日常减负策略',
+            '家庭日常养生与现代临床诊疗边界说明（322项专题笔记）'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'kb-discover-meridian-361',
+      name: '经络腧穴大百科 & 针灸艾灸推拿精粹库',
+      creator: '@AI指南针 / @中药执业药师知识号（ima 发现广场）',
+      system: 'tcm',
+      status: 'discover',
+      subscribers: '1,900+',
+      totalItems: 893,
+      url: 'https://ima.qq.com/wikis?subSceneId=6002',
+      tags: ['GB/T 12346国标361穴', '一穴一篇', '经外奇穴', '艾灸推拿'],
+      description: '系统收录国标十四正经361穴定位、解剖层次、特定穴属性与针灸推拿临床应用，含428篇一穴一篇精讲卡。',
+      relatedCourses: ['tcm-acu', 'tcm-acu-deep', 'tcm-nanjing-acu', 'tcm-tuina'],
+      folders: [
+        {
+          name: '十四正经全穴精讲与外治法汇编',
+          count: 893,
+          books: [
+            '国家标准《腧穴名称与定位》十四正经361穴逐穴图解（428篇一穴一篇）',
+            '特定穴（五输/原络/郄会/背俞/腹募/下合）临床配穴规律汇编',
+            '艾灸温补、拔罐刮痧、安全针刺深度与高危解剖禁区手册（893项）'
+          ]
+        }
+      ]
     }
   ]
 };
