@@ -4702,15 +4702,15 @@
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
     window.addEventListener('load', () => {
       const hadController = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.register('./sw.js?v=341').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=350').then((reg) => {
         if (reg && reg.update) reg.update().catch(() => {});
       }).catch(() => {});
       // 检测到新版 Service Worker 接管（彻底淘汰旧缓存版本）时自动刷新一次页面，保证用户秒见最新 Netter 写实图谱
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController) return;
         try {
-          if (sessionStorage.getItem('qh_sw_reloaded_v341')) return;
-          sessionStorage.setItem('qh_sw_reloaded_v341', '1');
+          if (sessionStorage.getItem('qh_sw_reloaded_v350')) return;
+          sessionStorage.setItem('qh_sw_reloaded_v350', '1');
         } catch (err) {}
         window.location.reload();
       });

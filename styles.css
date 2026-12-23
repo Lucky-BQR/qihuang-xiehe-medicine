@@ -8969,6 +8969,48 @@ body.dark-mode .netter-ex-svg {
   display: block;
 }
 
+/* ---------- 🎬 v3.50 纯 Netter 写实解剖分层关节动态舞台（100% 废除机器人） ---------- */
+.live-netter-frame {
+  border-radius: 15px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  transition: box-shadow 0.18s ease;
+}
+
+.live-netter-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.sim-svg-stage.is-dragging .live-netter-svg {
+  cursor: grabbing;
+}
+
+.netter-sim-pin {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.netter-sim-pin:hover {
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.24));
+}
+
+body.dark-mode .live-netter-frame {
+  border-color: #334155;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+
+body.dark-mode .live-netter-svg {
+  filter: brightness(0.92) contrast(1.04);
+}
+
 /* 60fps 肌纤维收缩与牵伸动态流动光纹 */
 @keyframes muscleFlowContract {
   from { stroke-dashoffset: 26; }
