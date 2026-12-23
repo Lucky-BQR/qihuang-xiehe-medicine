@@ -175,6 +175,16 @@
     activeWestId: WEST_COURSES[0]?.id || 'west-anatomy',
     activeTcmId: TCM_COURSES[0]?.id || 'tcm-basic',
     courseTab: 'textbook', // 'textbook' | 'deepdive'
+    activeSectionIdx: 0, // 0..N-1 为单章翻书模式；'visuals' 为图谱画廊；'all' 为全章展开打印模式
+    courseReadMode: 'full', // 'full' (呼吸卡片完整精读) | 'skim' (导图速览·折叠长文)
+    mindmapCollapsed: false,
+    homeAtlasCat: 'real', // 'real' | 'western' | 'tcm' | 'tools'
+    homeAtlasShowAll: false,
+    cwSubTab: 'moves', // 'moves' | 'matrix' | 'articles' | 'qa'
+    wuyunSubTab: 'calc', // 'calc' | 'sanyin' | 'articles'
+    extSubTab: 'therapies', // 'therapies' | 'baduanjin' | 'protocols'
+    pages: { ancient: 1, otc: 1, jingfang: 1, imaging: 1 },
+    showAll: { ancient: false, otc: false, jingfang: false, imaging: false },
     meridianTab: 'atlas361', // 'atlas361' | 'chenwu' | 'dongshi' | 'ziwu' | 'all435'
     activeMeridianId: 'LU',
     meridianRegion: '全部',
@@ -538,8 +548,17 @@
   function navigate(view, options = {}) {
     if (window.AUDIO_WELLNESS) window.AUDIO_WELLNESS.stopAllAudio();
     state.view = view;
-    if (view === 'western' && options.courseId) state.activeWestId = options.courseId;
-    if (view === 'tcm' && options.courseId) state.activeTcmId = options.courseId;
+    if (view === 'western' && options.courseId) {
+      if (state.activeWestId !== options.courseId) state.activeSectionIdx = 0;
+      state.activeWestId = options.courseId;
+    }
+    if (view === 'tcm' && options.courseId) {
+      if (state.activeTcmId !== options.courseId) state.activeSectionIdx = 0;
+      state.activeTcmId = options.courseId;
+    }
+    if (options.anchorId && /^sec-.+-(\d+)$/.test(options.anchorId)) {
+      state.activeSectionIdx = Number(options.anchorId.match(/-(\d+)$/)[1]);
+    }
     if (options.courseTab) state.courseTab = options.courseTab;
     else if (options.courseId) state.courseTab = 'textbook';
     if (view === 'tools' && options.toolTab) state.activeToolTab = options.toolTab;
@@ -791,27 +810,53 @@
         </button>
       </section>
 
-      <!-- 全站高清医学教学图谱长廊 -->
-      <section class="section-block">
-        <div class="section-header-row">
-          <div>
-            <h3>全站 ${S.totalImages || 72} 幅高清医学、真人经络与实拍教学图谱精选长廊（点击直达精讲）</h3>
-            <p>内含 15 经逐经写实真人循行图 ＋ 小儿推拿/腹诊/活血真人实景 ＋ ${S.totalSvg} 幅精准中文矢量图，全屏灯箱可放大细看</p>
-          </div>
-          <button class="btn-outline" data-go-view="tools">进入全科中药/方剂/穴位/检验大词典（${S.totalDict}词条） →</button>
-        </div>
-        <div class="atlas-gallery">
-          ${featuredAtlases.map(item => `
-            <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage', 'imaging', 'dualtrack', 'diet'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`)))}>
-              <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
-              <div class="atlas-thumb-meta">
-                <span class="tag ${['western', 'firstaid', 'labcalc', 'imaging'].includes(item.sys) ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue', 'dualtrack', 'diet'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
-                <div class="atlas-thumb-title">${escHtml(item.title)}</div>
+      <!-- 全站高清医学教学图谱精选画廊（分馆标签切换 · 首页清爽不拖长） -->
+      ${(() => {
+        const atlasGroups = [
+          { id: 'real', label: '🧍 真人经络 & 动作实拍', filter: (it) => /真人|实拍/.test(it.tag) || it.src.includes('meridian-real') || it.src.includes('real-baduanjin') || it.src.includes('real-firstaid') || it.src.includes('real-chenwu') || it.src.includes('real-pediatric') || it.src.includes('real-abdomen') || it.src.includes('real-zhuyu') },
+          { id: 'western', label: '🩺 西医高清解剖与影像', filter: (it) => it.sys === 'western' },
+          { id: 'tcm', label: '🌿 中医经典工笔与本草', filter: (it) => it.sys === 'tcm' },
+          { id: 'tools', label: '🧰 实用专题与报告膳食', filter: (it) => !['western', 'tcm'].includes(it.sys) && !it.src.includes('meridian-real') && !it.src.includes('real-baduanjin') && !it.src.includes('real-firstaid') && !it.src.includes('real-chenwu') }
+        ];
+        const curCat = atlasGroups.find((g) => g.id === state.homeAtlasCat) || atlasGroups[0];
+        const matchedAtlases = featuredAtlases.filter(curCat.filter);
+        const shownAtlases = state.homeAtlasShowAll ? matchedAtlases : matchedAtlases.slice(0, 8);
+        return `
+          <section class="section-block">
+            <div class="section-header-row">
+              <div>
+                <h3>全站 ${S.totalImages || 82} 幅高清医学、真人经络与动作实拍图谱（分类精览 · 点击直达）</h3>
+                <p>内含 15 经真人循行、八段锦/急救/指压/外治真人动作实拍 ＋ ${S.totalSvg} 幅中文矢量图，按分类清爽切换不拖长</p>
               </div>
+              <button class="btn-outline" data-go-view="tools">进入全科词典与交互工具 →</button>
             </div>
-          `).join('')}
-        </div>
-      </section>
+            <div class="chip-group" style="margin-bottom:14px;">
+              ${atlasGroups.map((g) => {
+                const cnt = featuredAtlases.filter(g.filter).length;
+                return `<button class="chip ${curCat.id === g.id ? 'active' : ''}" data-home-atlas-cat="${g.id}">${g.label} (${cnt})</button>`;
+              }).join('')}
+            </div>
+            <div class="atlas-gallery">
+              ${shownAtlases.map(item => `
+                <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage', 'imaging', 'dualtrack', 'diet'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`)))}>
+                  <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
+                  <div class="atlas-thumb-meta">
+                    <span class="tag ${['western', 'firstaid', 'labcalc', 'imaging'].includes(item.sys) ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue', 'dualtrack', 'diet'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
+                    <div class="atlas-thumb-title">${escHtml(item.title)}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${matchedAtlases.length > 8 ? `
+              <div style="text-align:center;margin-top:14px;">
+                <button class="btn-outline" data-home-atlas-more="1">
+                  ${state.homeAtlasShowAll ? '收起至清爽 8 图预览 ▴' : `展开本分类其余 ${matchedAtlases.length - 8} 幅高清图谱 ▾`}
+                </button>
+              </div>
+            ` : ''}
+          </section>
+        `;
+      })()}
 
       <!-- 六大高频速查大词典入口 -->
       <section class="section-block">
@@ -1008,7 +1053,7 @@
               <span class="badge">${escHtml(stages.find((s) => s.id === course.stage)?.name || '')}</span>
               <span class="badge">${escHtml(course.hours)}</span>
               <span class="badge">共 ${sections.length} 章精讲</span>
-              ${hasDeepDive ? `<span class="badge" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">🔬 含深挖专题 + 自测题库</span>` : ''}
+              ${hasDeepDive ? `<span class="badge badge-deepdive">🔬 含深挖专题 + 自测题库</span>` : ''}
             </div>
             <div class="article-title-row">
               <div>
@@ -1040,23 +1085,46 @@
               </div>
             ` : ''}
 
-            ${state.courseTab === 'textbook' && sections.length > 1 ? `
-              <div class="toc-bar">
-                <div class="toc-bar-title">
-                  <span>📑 本学科章节导航（点击直达精读章节）</span>
+            ${state.courseTab === 'textbook' && sections.length > 0 ? `
+              <!-- 🗺️ 本科全景交互式思维导图（点击分支直接翻章！） -->
+              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderCourseMindmap(course, state.activeSectionIdx, isWest, state.mindmapCollapsed) : ''}
+
+              <!-- 📑 一章一页翻书切换栏 × 零删字阅读模式切换 -->
+              <div class="chapter-control-bar">
+                <div class="chapter-tabs-scroll">
+                  ${sections.map((sec, idx) => {
+                    const shortT = window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.shortHeading(sec.heading) : sec.heading;
+                    return `
+                      <button class="chapter-tab-pill ${state.activeSectionIdx === idx ? 'active' : ''}" data-select-section="${idx}" title="${escHtml(sec.heading)}">
+                        <span class="ct-num">${idx + 1}</span>
+                        <span>${escHtml(shortT.slice(0, 12))}${shortT.length > 12 ? '…' : ''}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                  ${(course.visuals || []).length ? `
+                    <button class="chapter-tab-pill ${state.activeSectionIdx === 'visuals' ? 'active' : ''}" data-select-section="visuals">
+                      🖼️ 本科图谱 (${(course.visuals || []).length})
+                    </button>
+                  ` : ''}
+                  <button class="chapter-tab-pill ${state.activeSectionIdx === 'all' ? 'active' : ''}" data-select-section="all" title="一次性展开全部章节（适合打印PDF或通篇对照）">
+                    📑 全章展开
+                  </button>
                 </div>
-                <div class="toc-links">
-                  ${sections.map((sec, idx) => `
-                    <button class="toc-link" data-scroll-anchor="sec-${course.id}-${idx}">${escHtml(sec.heading)}</button>
-                  `).join('')}
+                <div class="read-mode-switch" role="group" aria-label="正文阅读密度切换">
+                  <button class="rm-btn ${state.courseReadMode === 'full' ? 'active' : ''}" data-read-mode="full" title="保留全部原文，以呼吸感要点卡片展开精读">📖 完整精读</button>
+                  <button class="rm-btn ${state.courseReadMode === 'skim' ? 'active' : ''}" data-read-mode="skim" title="不删一字，将长段正文轻巧折叠，先看导图总结与表格，点任意段秒展开">⚡ 导图速览</button>
                 </div>
               </div>
             ` : ''}
           </div>
 
-          ${state.courseTab === 'deepdive' && hasDeepDive ? renderDeepDivePanel(course) : `
-            <!-- 高清教学图谱 & 精准中文矢量图解 -->
-            ${(course.visuals || []).map((v) => {
+          ${state.courseTab === 'deepdive' && hasDeepDive ? renderDeepDivePanel(course) : (() => {
+            const visualsList = course.visuals || [];
+            const secMode = state.activeSectionIdx;
+            const isValidNum = typeof secMode === 'number' && secMode >= 0 && secMode < sections.length;
+            const activeIdx = secMode === 'visuals' || secMode === 'all' ? secMode : (isValidNum ? secMode : 0);
+
+            const renderVisualItem = (v) => {
               if (v.type === 'image') {
                 return `
                   <figure class="visual-card">
@@ -1094,112 +1162,161 @@
                 `;
               }
               return '';
-            }).join('')}
+            };
 
-            <!-- 深度教材级多章节正文 -->
-            ${sections.map((sec, sIdx) => `
-              <section class="content-section section-anchor" id="sec-${course.id}-${sIdx}">
-                <h2>${escHtml(sec.heading)}</h2>
-                ${sec.lead ? `<p class="section-lead">${fmtRich(sec.lead)}</p>` : ''}
-
-                ${sec.paragraphs && sec.paragraphs.length ? `
-                  <div class="textbook-prose">
-                    ${sec.paragraphs.map((p) => `<p>${fmtRich(p)}</p>`).join('')}
+            const renderOneSection = (sec, sIdx) => {
+              const cases = [
+                ...(sec.caseStudy ? [sec.caseStudy] : []),
+                ...(Array.isArray(sec.caseStudies) ? sec.caseStudies : [])
+              ];
+              return `
+                <section class="content-section section-anchor" id="sec-${course.id}-${sIdx}">
+                  <div class="sec-title-banner">
+                    <span class="sec-num-badge">第 ${sIdx + 1} / ${sections.length} 章</span>
+                    <h2>${escHtml(sec.heading)}</h2>
                   </div>
-                ` : ''}
+                  ${sec.lead ? `<p class="section-lead">${fmtRich(sec.lead)}</p>` : ''}
 
-                ${sec.classics && sec.classics.length ? `
-                  <div class="classics-stack">
-                    ${sec.classics.map((cl) => `
-                      <div class="classic-card">
-                        <div class="classic-source">📜 ${escHtml(cl.source || '经典条文')}</div>
-                        <div class="classic-original">${fmtRich(cl.original || cl.quote || '')}</div>
-                        ${cl.translation ? `<div class="classic-trans"><strong>【白话精译】</strong>${fmtRich(cl.translation)}</div>` : ''}
-                        ${cl.note ? `<div class="classic-trans"><strong>【经义精解】</strong>${fmtRich(cl.note)}</div>` : ''}
-                        ${cl.clinical ? `<div class="classic-clinical"><strong>【临证心法】</strong>${fmtRich(cl.clinical)}</div>` : ''}
-                      </div>
-                    `).join('')}
-                  </div>
-                ` : ''}
+                  <!-- ⚡ 章首 10 秒看懂逻辑流程图 ＋ 骨架总结整理卡 -->
+                  ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, isWest) : ''}
 
-                ${sec.steps && sec.steps.length ? `
-                  <ol class="steps-list">
-                    ${sec.steps.map((st, i) => `
-                      <li><span class="step-num">${i + 1}</span><span>${fmtRich(st)}</span></li>
-                    `).join('')}
-                  </ol>
-                ` : ''}
+                  ${sec.paragraphs && sec.paragraphs.length ? (
+                    window.MINDMAP_ENGINE
+                      ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs, state.courseReadMode, `${course.id}-${sIdx}`)
+                      : `<div class="textbook-prose">${sec.paragraphs.map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`
+                  ) : ''}
 
-                ${sec.table ? `
-                  ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
-                  <div class="table-scroll">
-                    <table class="med-table">
-                      <thead>
-                        <tr>${sec.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr>
-                      </thead>
-                      <tbody>
-                        ${sec.table.rows.map((row) => `
-                          <tr>${row.map((cell, idx) => `<td>${idx === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>
-                        `).join('')}
-                      </tbody>
-                    </table>
-                  </div>
-                ` : ''}
-
-                ${sec.extraTables && sec.extraTables.length ? sec.extraTables.map((et) => `
-                  ${et.title ? `<div class="extra-table-title">▸ ${escHtml(et.title)}</div>` : ''}
-                  <div class="table-scroll">
-                    <table class="med-table">
-                      <thead>
-                        <tr>${et.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr>
-                      </thead>
-                      <tbody>
-                        ${et.rows.map((row) => `
-                          <tr>${row.map((cell, idx) => `<td>${idx === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>
-                        `).join('')}
-                      </tbody>
-                    </table>
-                  </div>
-                `).join('') : ''}
-
-                ${sec.bullets && sec.bullets.length ? `
-                  <ul class="bullet-list">
-                    ${sec.bullets.map((b) => `<li>${fmtRich(b)}</li>`).join('')}
-                  </ul>
-                ` : ''}
-
-                ${(() => {
-                  const cases = [
-                    ...(sec.caseStudy ? [sec.caseStudy] : []),
-                    ...(Array.isArray(sec.caseStudies) ? sec.caseStudies : [])
-                  ];
-                  return cases.map((cs) => `
-                    <div class="case-card">
-                      <div class="case-card-title">🩺 典型临床病例 / 经方医案剖析：${escHtml(cs.title || '')}</div>
-                      <div class="case-grid">
-                        ${cs.patient ? `<div class="case-row"><strong>【患者主诉与病史】</strong>${fmtRich(cs.patient)}</div>` : ''}
-                        ${cs.scenario ? `<div class="case-row"><strong>【临床情境与检查】</strong>${fmtRich(cs.scenario)}</div>` : ''}
-                        ${cs.presentation ? `<div class="case-row"><strong>【病史与四诊/检查】</strong>${fmtRich(cs.presentation)}</div>` : ''}
-                        ${cs.exam ? `<div class="case-row"><strong>【体格检查 / 四诊舌脉】</strong>${fmtRich(cs.exam)}</div>` : ''}
-                        ${cs.diagnosis ? `<div class="case-row"><strong>【临床诊断与辨证】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
-                        ${cs.analysis ? `<div class="case-row"><strong>【鉴别与病机推理】</strong>${fmtRich(cs.analysis)}</div>` : ''}
-                        ${cs.treatment ? `<div class="case-row"><strong>【治法与处方方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
-                        ${cs.management ? `<div class="case-row"><strong>【规范处置与转归】</strong>${fmtRich(cs.management)}</div>` : ''}
-                        ${cs.plan ? `<div class="case-row"><strong>【诊疗方案与转归】</strong>${fmtRich(cs.plan)}</div>` : ''}
-                        ${cs.outcome ? `<div class="case-row"><strong>【复诊效验与转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
-                        ${cs.takeaway ? `<div class="case-row"><strong>【核心临床启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
-                      </div>
+                  ${sec.classics && sec.classics.length ? `
+                    <div class="sec-subblock-title">📜 经典原典精译与临证心法（${sec.classics.length} 条）</div>
+                    <div class="classics-stack">
+                      ${sec.classics.map((cl) => `
+                        <div class="classic-card">
+                          <div class="classic-source">📜 ${escHtml(cl.source || '经典条文')}</div>
+                          <div class="classic-original">${fmtRich(cl.original || cl.quote || '')}</div>
+                          ${cl.translation ? `<div class="classic-trans"><strong>【白话精译】</strong>${fmtRich(cl.translation)}</div>` : ''}
+                          ${cl.note ? `<div class="classic-trans"><strong>【经义精解】</strong>${fmtRich(cl.note)}</div>` : ''}
+                          ${cl.clinical ? `<div class="classic-clinical"><strong>【临证心法】</strong>${fmtRich(cl.clinical)}</div>` : ''}
+                        </div>
+                      `).join('')}
                     </div>
-                  `).join('');
-                })()}
+                  ` : ''}
 
-                ${sec.pearl ? `
-                  <div class="pearl-box"><strong>💡 临床与学习心法提示：</strong>${fmtRich(sec.pearl)}</div>
-                ` : ''}
-              </section>
-            `).join('')}
+                  ${sec.steps && sec.steps.length ? `
+                    <div class="sec-subblock-title">🧭 标准化临床操作 / 思维步骤</div>
+                    <ol class="steps-list">
+                      ${sec.steps.map((st, i) => `
+                        <li><span class="step-num">${i + 1}</span><span>${fmtRich(st)}</span></li>
+                      `).join('')}
+                    </ol>
+                  ` : ''}
 
-            ${hasDeepDive ? `
+                  ${sec.table ? `
+                    ${sec.table.title ? `<div class="extra-table-title">📊 ${escHtml(sec.table.title)}</div>` : ''}
+                    <div class="table-scroll">
+                      <table class="med-table">
+                        <thead>
+                          <tr>${sec.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody>
+                          ${sec.table.rows.map((row) => `
+                            <tr>${row.map((cell, idx) => `<td>${idx === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : ''}
+
+                  ${sec.extraTables && sec.extraTables.length ? sec.extraTables.map((et) => `
+                    ${et.title ? `<div class="extra-table-title">📊 ${escHtml(et.title)}</div>` : ''}
+                    <div class="table-scroll">
+                      <table class="med-table">
+                        <thead>
+                          <tr>${et.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr>
+                        </thead>
+                        <tbody>
+                          ${et.rows.map((row) => `
+                            <tr>${row.map((cell, idx) => `<td>${idx === 0 ? `<strong>${fmtRich(cell)}</strong>` : fmtRich(cell)}</td>`).join('')}</tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  `).join('') : ''}
+
+                  ${sec.bullets && sec.bullets.length ? `
+                    <ul class="bullet-list">
+                      ${sec.bullets.map((b) => `<li>${fmtRich(b)}</li>`).join('')}
+                    </ul>
+                  ` : ''}
+
+                  ${cases.length ? `
+                    <div class="sec-subblock-title">🩺 典型临床病例 / 经方医案剖析（${cases.length} 宗）</div>
+                    ${cases.map((cs) => `
+                      <div class="case-card">
+                        <div class="case-card-title">🩺 ${escHtml(cs.title || '临床案例')}</div>
+                        <div class="case-grid">
+                          ${cs.patient ? `<div class="case-row"><strong>【患者主诉与病史】</strong>${fmtRich(cs.patient)}</div>` : ''}
+                          ${cs.scenario ? `<div class="case-row"><strong>【临床情境与检查】</strong>${fmtRich(cs.scenario)}</div>` : ''}
+                          ${cs.presentation ? `<div class="case-row"><strong>【病史与四诊/检查】</strong>${fmtRich(cs.presentation)}</div>` : ''}
+                          ${cs.exam ? `<div class="case-row"><strong>【体格检查 / 四诊舌脉】</strong>${fmtRich(cs.exam)}</div>` : ''}
+                          ${cs.diagnosis ? `<div class="case-row"><strong>【临床诊断与辨证】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
+                          ${cs.analysis ? `<div class="case-row"><strong>【鉴别与病机推理】</strong>${fmtRich(cs.analysis)}</div>` : ''}
+                          ${cs.treatment ? `<div class="case-row"><strong>【治法与处方方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
+                          ${cs.management ? `<div class="case-row"><strong>【规范处置与转归】</strong>${fmtRich(cs.management)}</div>` : ''}
+                          ${cs.plan ? `<div class="case-row"><strong>【诊疗方案与转归】</strong>${fmtRich(cs.plan)}</div>` : ''}
+                          ${cs.outcome ? `<div class="case-row"><strong>【复诊效验与转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
+                          ${cs.takeaway ? `<div class="case-row"><strong>【核心临床启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  ` : ''}
+
+                  ${sec.pearl ? `
+                    <div class="pearl-box"><strong>💡 本章核心心法复盘：</strong>${fmtRich(sec.pearl)}</div>
+                  ` : ''}
+                </section>
+              `;
+            };
+
+            let mainContentHtml = '';
+            if (activeIdx === 'visuals') {
+              mainContentHtml = visualsList.length ? visualsList.map(renderVisualItem).join('') : '<div class="info-card">本学科暂无独立图谱，请切回章节精读。</div>';
+            } else if (activeIdx === 'all') {
+              mainContentHtml = visualsList.map(renderVisualItem).join('') + sections.map((sec, idx) => renderOneSection(sec, idx)).join('');
+            } else {
+              // 默认单章清爽翻书模式：首章配一张精巧首图预览条（支持放大或切至全部图谱），避免满屏拖长
+              const firstVisual = (activeIdx === 0 && visualsList.length) ? visualsList[0] : null;
+              const compactVisualBanner = firstVisual && firstVisual.type === 'image' ? `
+                <div class="compact-visual-strip">
+                  <img src="${firstVisual.src}" alt="${escHtml(firstVisual.title)}" data-lightbox-img="${firstVisual.src}" data-lightbox-title="${escHtml(firstVisual.title)}" data-lightbox-caption="${escHtml(firstVisual.caption)}" />
+                  <div class="compact-visual-info">
+                    <span class="badge">🖼️ 本科专属高清教学图谱${visualsList.length > 1 ? `（共 ${visualsList.length} 幅）` : ''}</span>
+                    <h3>${escHtml(firstVisual.title)}</h3>
+                    <p>${fmtRich(String(firstVisual.caption || '').slice(0, 120))}${String(firstVisual.caption || '').length > 120 ? '…' : ''}</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                      <button class="btn-outline" style="padding:5px 12px;font-size:12.5px;" data-lightbox-img="${firstVisual.src}" data-lightbox-title="${escHtml(firstVisual.title)}" data-lightbox-caption="${escHtml(firstVisual.caption)}">🔍 全屏灯箱细看</button>
+                      ${visualsList.length > 1 ? `<button class="btn-outline" style="padding:5px 12px;font-size:12.5px;" data-select-section="visuals">🖼️ 查看全部 ${visualsList.length} 幅图谱与矢量图 →</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              ` : '';
+              const secObj = sections[activeIdx];
+              const chapterPager = sections.length > 1 ? `
+                <div class="chapter-flip-bar">
+                  <div>
+                    ${activeIdx > 0 ? `<button class="btn-outline" data-select-section="${activeIdx - 1}">← 上一章：第 ${activeIdx} 章</button>` : `<span style="font-size:12.5px;color:var(--text-muted);">已是本章首篇</span>`}
+                  </div>
+                  <div class="chapter-flip-indicator">第 <strong>${activeIdx + 1}</strong> / ${sections.length} 章 · 翻书精读模式</div>
+                  <div>
+                    ${activeIdx < sections.length - 1
+                      ? `<button class="btn-primary ${isWest ? 'btn-west' : 'btn-tcm'}" style="padding:8px 18px;font-size:13.5px;" data-select-section="${activeIdx + 1}">下一章：第 ${activeIdx + 2} 章 →</button>`
+                      : (hasDeepDive ? `<button class="btn-primary ${isWest ? 'btn-west' : 'btn-tcm'}" style="padding:8px 18px;font-size:13.5px;" data-course-tab="deepdive">进入本科深挖攻坚 & 自测 →</button>` : '')}
+                  </div>
+                </div>
+              ` : '';
+              mainContentHtml = compactVisualBanner + (secObj ? renderOneSection(secObj, activeIdx) : '') + chapterPager;
+            }
+
+            return mainContentHtml + (hasDeepDive && activeIdx === 'all' ? `
               <div style="margin:26px 0 12px;padding:18px 20px;border-radius:14px;background:var(--accent-soft);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
                 <div>
                   <strong style="color:var(--accent);font-size:15.5px;">学完教材正文，立刻进入「🔬 本科深挖攻坚 & 临床自测」？</strong>
@@ -1207,8 +1324,8 @@
                 </div>
                 <button class="btn-primary ${isWest ? 'btn-west' : 'btn-tcm'}" data-course-tab="deepdive" style="padding:10px 18px;font-size:13.5px;">进入本科深挖攻坚 →</button>
               </div>
-            ` : ''}
-          `}
+            ` : '');
+          })()}
 
           <!-- 中西医双向互参入口 -->
           ${course.crossRefs && course.crossRefs.length ? `
@@ -1777,6 +1894,11 @@
         if (!kw) return true;
         return (h.name + h.category + h.nature + h.meridian + h.effects + h.indications + h.caution).toLowerCase().includes(kw);
       });
+      const hPageSize = 18;
+      const hShowAll = !!(state.showAll && state.showAll.herbs);
+      const hTotalPages = Math.max(1, Math.ceil(list.length / hPageSize));
+      const hPage = Math.min(hTotalPages, Math.max(1, (state.pages && state.pages.herbs) || 1));
+      const shownHerbs = hShowAll ? list : list.slice((hPage - 1) * hPageSize, hPage * hPageSize);
       bodyHtml = `
         <div class="filter-toolbar">
           <div class="chip-group">
@@ -1785,7 +1907,7 @@
           <input id="herbSearchInput" class="inline-input" type="text" value="${escHtml(state.herbKeyword)}" placeholder="搜药名/归经/功效：如 麻黄、补气、活血、痛经..." />
         </div>
         <div class="cards-grid-3">
-          ${list.map((h) => `
+          ${shownHerbs.map((h) => `
             <div class="info-card">
               <h4>${escHtml(h.name)} <span class="badge">${escHtml(h.category)}</span></h4>
               <div style="font-size:12.5px;color:#92400e;font-weight:700;margin-bottom:6px;">性味：${escHtml(h.nature)} ｜ 归经：${escHtml(h.meridian)}</div>
@@ -1795,6 +1917,7 @@
             </div>
           `).join('')}
         </div>
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, hPage, hPageSize, 'herbs', hShowAll) : ''}
       `;
     } else if (tab === 'formulas') {
       const kw = state.formulaKeyword.trim().toLowerCase();
@@ -1803,13 +1926,18 @@
         const text = f.name + f.source + f.category + f.song + f.indications + f.note + f.roles.map((r) => r.herbs + r.desc).join('');
         return text.toLowerCase().includes(kw);
       });
+      const fPageSize = 18;
+      const fShowAll = !!(state.showAll && state.showAll.formulas);
+      const fTotalPages = Math.max(1, Math.ceil(list.length / fPageSize));
+      const fPage = Math.min(fTotalPages, Math.max(1, (state.pages && state.pages.formulas) || 1));
+      const shownFormulas = fShowAll ? list : list.slice((fPage - 1) * fPageSize, fPage * fPageSize);
       bodyHtml = `
         <div class="filter-toolbar">
-          <div style="font-size:13.5px;color:var(--text-muted);">共收录 <strong>${t.formulas.length}</strong> 首《伤寒论》《金匮要略》《温病条辨》及经典名方完整君臣佐使拆解</div>
+          <div style="font-size:13.5px;color:var(--text-muted);">共收录 <strong>${t.formulas.length}</strong> 首《伤寒论》《金匮要略》《温病条辨》及经典名方完整君臣佐使拆解（本页展示 <strong>${shownFormulas.length}</strong> 首）</div>
           <input id="formulaSearchInput" class="inline-input" type="text" value="${escHtml(state.formulaKeyword)}" placeholder="搜方名/主治/药味：如 柴胡、失眠、黄芪、水肿..." />
         </div>
         <div class="cards-grid-3">
-          ${list.map((f) => `
+          ${shownFormulas.map((f) => `
             <div class="info-card">
               <h4>${escHtml(f.name)} <span class="badge">${escHtml(f.category)}</span></h4>
               <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">出处：${escHtml(f.source)}</div>
@@ -1827,6 +1955,7 @@
             </div>
           `).join('')}
         </div>
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, fPage, fPageSize, 'formulas', fShowAll) : ''}
       `;
     } else if (tab === 'acupoints') {
       const currentSlot = t.ziwuClock.find((z) => z.hours.includes(nowHour)) || t.ziwuClock[0];
@@ -2173,6 +2302,7 @@
           return [row.symptom, row.category, row.meridians, row.keyPoints, row.technique, row.safetyNote].join(' ').toLowerCase().includes(skw);
         });
 
+        const cwSub = state.cwSubTab || 'moves';
         bodyHtml = `
           <div class="cw-safety-alert">
             <strong>🛡️ 理性养生与现代医学安全边界总声明：</strong>本专馆系统归纳了陈玉琴“循经指压”与吴清忠《人体使用手册》中广受关注的居家作息、气血调养与指压实践思路，用于<strong>日常亚健康生活调理与中医经络科普研习</strong>。若出现<strong>持续压榨性胸痛胸闷、突发偏瘫言语不清、剧烈头痛、高热不退、咯血黑便、血压骤升、不明原因消瘦</strong>或妊娠期/重大器质性疾病症状，<strong>请立即前往医院急诊规范检查治疗，切勿以“排病反应”拖延病情，绝不可擅自停用降压、降糖、抗凝等处方药！</strong>
@@ -2190,106 +2320,113 @@
             </div>
           </div>
 
-          <div class="cw-vectors-2col">
-            ${MERIDIAN_VECTORS.CHEN_WU_THREE ? `
-              <div class="meridian-svg-wrap" data-lightbox-mvec="CHEN_WU_THREE" data-lightbox-title="陈玉琴×吴清忠“一式三招”全链路协同图">
-                ${MERIDIAN_VECTORS.CHEN_WU_THREE}
-                <div class="meridian-svg-hint"><span>📐 一式三招协同图</span><span>🔍 点击放大</span></div>
-              </div>
-            ` : ''}
-            ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS ? `
-              <div class="meridian-svg-wrap" data-lightbox-mvec="WU_BLOOD_LEVELS" data-lightbox-title="吴清忠《人体使用手册》人体血气能量五级演化阶梯图">
-                ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS}
-                <div class="meridian-svg-hint"><span>📐 血气能量五级阶梯图</span><span>🔍 点击放大</span></div>
-              </div>
-            ` : ''}
+          <!-- 清爽四大分块切换（告别十几屏超长页面） -->
+          <div class="subblock-nav-bar">
+            <button class="chip ${cwSub === 'moves' ? 'active' : ''}" data-cw-sub="moves">⚡ 血气5级 & 一式三招真人示范</button>
+            <button class="chip ${cwSub === 'matrix' ? 'active' : ''}" data-cw-sub="matrix">📋 24症随症寻经矩阵</button>
+            <button class="chip ${cwSub === 'articles' ? 'active' : ''}" data-cw-sub="articles">📖 六大深度精讲与案例 (${(cw.sections || []).length}章)</button>
+            <button class="chip ${cwSub === 'qa' ? 'active' : ''}" data-cw-sub="qa">❓ 12高频实战答疑</button>
           </div>
 
-          <!-- 交互式：吴清忠血气能量 5 级切换面板 -->
-          ${levels.length ? `
-            <section class="meridian-article-card">
-              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">一、吴清忠「人体血气能量五级模型」交互自查（点击各级查看对应策略）</h2>
-              <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">理解为何“阳虚常感冒反而是有抵抗力”而“阴虚越晚越精神却是透支库存”，避免盲目乱敲乱补。</p>
-              <div class="cw-level-tabs">
-                ${levels.map((lv) => {
-                  const isAct = activeLvl && Number(lv.level) === Number(activeLvl.level);
-                  const col = lv.color || '#8c2f1b';
-                  return `
-                    <button class="cw-level-btn ${isAct ? 'active' : ''}" data-cw-level="${lv.level}" style="${isAct ? `background:${col};border-color:${col};` : `border-top:4px solid ${col};`}">
-                      <strong>${lv.level} 级 · ${escHtml(lv.name)}</strong>
-                      <span>${escHtml((lv.status || '').slice(0, 14))}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-              ${activeLvl ? `
-                <div class="cw-level-detail" style="border-color:${escHtml(activeLvl.color || '#8c2f1b')};">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                    <h3 style="margin:0;font-size:18px;color:${escHtml(activeLvl.color || '#7c2d12')};">第 ${activeLvl.level} 级：${escHtml(activeLvl.name)}</h3>
-                    <span class="m-meta-tag" style="background:${escHtml(activeLvl.color || '#7c2d12')}18;color:${escHtml(activeLvl.color || '#7c2d12')};border-color:${escHtml(activeLvl.color || '#7c2d12')}55;">${escHtml(activeLvl.status)}</span>
-                  </div>
-                  <div class="cw-level-detail-grid">
-                    <div class="cw-detail-box">
-                      <h4>🔍 日常典型体征信号</h4>
-                      <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
-                        ${(activeLvl.signals || []).map((sg) => `<li>${fmtRich(sg)}</li>`).join('')}
-                      </ul>
-                    </div>
-                    <div class="cw-detail-box" style="background:#fff7ed;">
-                      <h4 style="color:#9a3412;">⚠ 最常见认知误区</h4>
-                      <div>${fmtRich(activeLvl.illusion)}</div>
-                    </div>
-                    <div class="cw-detail-box" style="background:#ecfdf5;">
-                      <h4 style="color:#15803d;">🧭 本级调养策略与忌讳</h4>
-                      <div>${fmtRich(activeLvl.strategy)}</div>
-                    </div>
-                  </div>
+          ${cwSub === 'moves' ? `
+            <div class="cw-vectors-2col">
+              ${MERIDIAN_VECTORS.CHEN_WU_THREE ? `
+                <div class="meridian-svg-wrap" data-lightbox-mvec="CHEN_WU_THREE" data-lightbox-title="陈玉琴×吴清忠“一式三招”全链路协同图">
+                  ${MERIDIAN_VECTORS.CHEN_WU_THREE}
+                  <div class="meridian-svg-hint"><span>📐 一式三招协同图</span><span>🔍 点击放大</span></div>
                 </div>
               ` : ''}
-            </section>
-          ` : ''}
+              ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS ? `
+                <div class="meridian-svg-wrap" data-lightbox-mvec="WU_BLOOD_LEVELS" data-lightbox-title="吴清忠《人体使用手册》人体血气能量五级演化阶梯图">
+                  ${MERIDIAN_VECTORS.WU_BLOOD_LEVELS}
+                  <div class="meridian-svg-hint"><span>📐 血气能量五级阶梯图</span><span>🔍 点击放大</span></div>
+                </div>
+              ` : ''}
+            </div>
 
-          <!-- 核心“一式三招＋二不”五大实操拆解卡片 + 真人动作示范双联 -->
-          ${moves.length ? `
-            <section style="margin-bottom:24px;">
-              <h2 style="margin:0 0 12px;font-size:21px;color:#7c2d12;">二、陈玉琴 × 吴清忠核心「一式三招 ＋ 二不」真人示范与实操全拆解（共 ${moves.length} 大支柱）</h2>
-              <div class="cw-vectors-2col" style="margin-bottom:16px;">
-                <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-gallbladder.jpg" data-lightbox-title="陈玉琴「坐姿敲胆经」大腿外侧四点真人动作示范" data-lightbox-caption="坐姿平放或脚踏矮凳，虚拳沿大腿外侧正中线自环跳 → 风市 → 中渎 → 膝阳关由上而下轻敲，每日左右各 50 组（每组 4 拍），经期/孕期/23点后停敲。">
-                  <img src="assets/images/real-chenwu-gallbladder.jpg" alt="坐姿敲胆经大腿外侧四点真人示范图" loading="lazy" />
-                  <div class="meridian-svg-hint"><span>🧍 真人动作示范：坐姿敲胆经（环跳→风市→中渎→膝阳关）</span><span>🔍 点击放大</span></div>
+            ${levels.length ? `
+              <section class="meridian-article-card">
+                <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">一、吴清忠「人体血气能量五级模型」交互自查（点击各级查看对应策略）</h2>
+                <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">理解为何“阳虚常感冒反而是有抵抗力”而“阴虚越晚越精神却是透支库存”，避免盲目乱敲乱补。</p>
+                <div class="cw-level-tabs">
+                  ${levels.map((lv) => {
+                    const isAct = activeLvl && Number(lv.level) === Number(activeLvl.level);
+                    const col = lv.color || '#8c2f1b';
+                    return `
+                      <button class="cw-level-btn ${isAct ? 'active' : ''}" data-cw-level="${lv.level}" style="${isAct ? `background:${col};border-color:${col};` : `border-top:4px solid ${col};`}">
+                        <strong>${lv.level} 级 · ${escHtml(lv.name)}</strong>
+                        <span>${escHtml((lv.status || '').slice(0, 14))}</span>
+                      </button>
+                    `;
+                  }).join('')}
                 </div>
-                <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-pericardium.jpg" data-lightbox-title="陈玉琴「按压膻中 × 循经压心包经」真人动作双景示范" data-lightbox-caption="左：端坐或仰卧掌根轻揉两乳间正中膻中；右：拇指顺前臂掌侧正中线（两筋间内关至大陵/劳宫）由近端向掌心缓慢深按，倾听腹部水声流动感。">
-                  <img src="assets/images/real-chenwu-pericardium.jpg" alt="按压膻中与循经按压心包经真人示范图" loading="lazy" />
-                  <div class="meridian-svg-hint"><span>🧍 真人动作示范：轻揉膻中 × 拇指循压心包经</span><span>🔍 点击放大</span></div>
-                </div>
-              </div>
-              <div class="cw-moves-grid">
-                ${moves.map((mv, idx) => `
-                  <div class="cw-move-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <h3>${idx + 1}. ${escHtml(mv.title)}</h3>
-                      <span class="acu-special-tag">${escHtml(mv.tagline)}</span>
+                ${activeLvl ? `
+                  <div class="cw-level-detail" style="border-color:${escHtml(activeLvl.color || '#8c2f1b')};">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                      <h3 style="margin:0;font-size:18px;color:${escHtml(activeLvl.color || '#7c2d12')};">第 ${activeLvl.level} 级：${escHtml(activeLvl.name)}</h3>
+                      <span class="m-meta-tag" style="background:${escHtml(activeLvl.color || '#7c2d12')}18;color:${escHtml(activeLvl.color || '#7c2d12')};border-color:${escHtml(activeLvl.color || '#7c2d12')}55;">${escHtml(activeLvl.status)}</span>
                     </div>
-                    <div class="acu-row"><strong>【核心机理】</strong>${fmtRich(mv.goal)}</div>
-                    <div>
-                      <strong style="font-size:13px;color:#44403c;">【分步实操动作】</strong>
-                      <ol class="cw-move-steps">
-                        ${(mv.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
-                      </ol>
+                    <div class="cw-level-detail-grid">
+                      <div class="cw-detail-box">
+                        <h4>🔍 日常典型体征信号</h4>
+                        <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
+                          ${(activeLvl.signals || []).map((sg) => `<li>${fmtRich(sg)}</li>`).join('')}
+                        </ul>
+                      </div>
+                      <div class="cw-detail-box" style="background:#fff7ed;">
+                        <h4 style="color:#9a3412;">⚠ 最常见认知误区</h4>
+                        <div>${fmtRich(activeLvl.illusion)}</div>
+                      </div>
+                      <div class="cw-detail-box" style="background:#ecfdf5;">
+                        <h4 style="color:#15803d;">🧭 本级调养策略与忌讳</h4>
+                        <div>${fmtRich(activeLvl.strategy)}</div>
+                      </div>
                     </div>
-                    <div class="acu-pair-row" style="margin-top:2px;"><strong>⏱ 黄金时段与频次：</strong>${fmtRich(mv.timing)}</div>
-                    <div class="acu-method-box"><strong>✨ 有效体感判据：</strong>${fmtRich(mv.feedback)}</div>
-                    <div class="acu-method-box has-danger"><strong>🚨 禁忌与现代医疗边界：</strong>${fmtRich(mv.contraindications)}</div>
                   </div>
-                `).join('')}
-              </div>
-            </section>
+                ` : ''}
+              </section>
+            ` : ''}
+
+            ${moves.length ? `
+              <section style="margin-bottom:24px;">
+                <h2 style="margin:0 0 12px;font-size:21px;color:#7c2d12;">二、陈玉琴 × 吴清忠核心「一式三招 ＋ 二不」真人示范与实操全拆解（共 ${moves.length} 大支柱）</h2>
+                <div class="cw-vectors-2col" style="margin-bottom:16px;">
+                  <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-gallbladder.jpg" data-lightbox-title="陈玉琴「坐姿敲胆经」大腿外侧四点真人动作示范" data-lightbox-caption="坐姿平放或脚踏矮凳，虚拳沿大腿外侧正中线自环跳 → 风市 → 中渎 → 膝阳关由上而下轻敲，每日左右各 50 组（每组 4 拍），经期/孕期/23点后停敲。">
+                    <img src="assets/images/real-chenwu-gallbladder.jpg" alt="坐姿敲胆经大腿外侧四点真人示范图" loading="lazy" />
+                    <div class="meridian-svg-hint"><span>🧍 真人动作示范：坐姿敲胆经（环跳→风市→中渎→膝阳关）</span><span>🔍 点击放大</span></div>
+                  </div>
+                  <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-pericardium.jpg" data-lightbox-title="陈玉琴「按压膻中 × 循经压心包经」真人动作双景示范" data-lightbox-caption="左：端坐或仰卧掌根轻揉两乳间正中膻中；右：拇指顺前臂掌侧正中线（两筋间内关至大陵/劳宫）由近端向掌心缓慢深按，倾听腹部水声流动感。">
+                    <img src="assets/images/real-chenwu-pericardium.jpg" alt="按压膻中与循经按压心包经真人示范图" loading="lazy" />
+                    <div class="meridian-svg-hint"><span>🧍 真人动作示范：轻揉膻中 × 拇指循压心包经</span><span>🔍 点击放大</span></div>
+                  </div>
+                </div>
+                <div class="cw-moves-grid">
+                  ${moves.map((mv, idx) => `
+                    <div class="cw-move-card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <h3>${idx + 1}. ${escHtml(mv.title)}</h3>
+                        <span class="acu-special-tag">${escHtml(mv.tagline)}</span>
+                      </div>
+                      <div class="acu-row"><strong>【核心机理】</strong>${fmtRich(mv.goal)}</div>
+                      <div>
+                        <strong style="font-size:13px;color:#44403c;">【分步实操动作】</strong>
+                        <ol class="cw-move-steps">
+                          ${(mv.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
+                        </ol>
+                      </div>
+                      <div class="acu-pair-row" style="margin-top:2px;"><strong>⏱ 黄金时段与频次：</strong>${fmtRich(mv.timing)}</div>
+                      <div class="acu-method-box"><strong>✨ 有效体感判据：</strong>${fmtRich(mv.feedback)}</div>
+                      <div class="acu-method-box has-danger"><strong>🚨 禁忌与现代医疗边界：</strong>${fmtRich(mv.contraindications)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </section>
+            ` : ''}
           ` : ''}
 
-          <!-- 24 项“随症寻经”指压配穴实战矩阵 -->
-          ${matrix.length ? `
+          ${cwSub === 'matrix' && matrix.length ? `
             <section class="meridian-article-card">
-              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">三、「随症寻经」高频日常症状指压配穴矩阵（共 ${matrix.length} 项）</h2>
+              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">「随症寻经」高频日常症状指压配穴矩阵（共 ${matrix.length} 项）</h2>
               <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">结合“重经不重穴、顺经找痛点”心法与国标穴位代码，每项均附现代西医器质性病变排查红灯。</p>
               <div class="filter-toolbar">
                 <div class="chip-group">
@@ -2324,14 +2461,12 @@
             </section>
           ` : ''}
 
-          <!-- 6 大深度精讲长文 + 表格 + 理性调养案例 -->
-          ${(cw.sections || []).map((sec, sIdx) => `
+          ${cwSub === 'articles' ? (cw.sections || []).map((sec, sIdx) => `
             <section class="meridian-article-card">
               <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
               ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
-              <div class="textbook-prose">
-                ${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}
-              </div>
+              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
+              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], state.courseReadMode, `cw-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
               ${sec.table && sec.table.headers ? `
                 ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
                 <div class="table-scroll">
@@ -2375,12 +2510,11 @@
               `).join('')}
               ${sec.pearl ? `<div class="pearl-box"><strong>💡 核心心法与理性边界：</strong>${fmtRich(sec.pearl)}</div>` : ''}
             </section>
-          `).join('')}
+          `).join('') : ''}
 
-          <!-- 12 条高频实战 Q&A 折叠手风琴 -->
-          ${(cw.qaList || []).length ? `
+          ${cwSub === 'qa' && (cw.qaList || []).length ? `
             <section class="meridian-article-card">
-              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">四、循经指压最高频实战答疑（${cw.qaList.length} 问实解）</h2>
+              <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">循经指压最高频实战答疑（${cw.qaList.length} 问实解）</h2>
               <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">点击任意问题展开完整解析，覆盖敲胆经淤青/失眠/切胆、压心包水声、经期孕期禁忌等核心疑惑。</p>
               <div class="cw-qa-list">
                 ${cw.qaList.map((qa, qIdx) => `
@@ -3261,6 +3395,76 @@
       syncUrlHash();
       render();
       window.scrollTo(0, 0);
+      return;
+    }
+
+    // 思维导图折叠 / 64科一章一页翻书 / 完整精读与导图速览切换 / 首页图谱分类 / 长专题子块 / 通用分页
+    if (target.closest('[data-toggle-mindmap]')) {
+      state.mindmapCollapsed = !state.mindmapCollapsed;
+      render();
+      return;
+    }
+
+    const selSecBtn = target.closest('[data-select-section]');
+    if (selSecBtn) {
+      const raw = selSecBtn.dataset.selectSection;
+      state.activeSectionIdx = (raw === 'visuals' || raw === 'all') ? raw : Number(raw);
+      render();
+      const bar = document.querySelector('.chapter-control-bar');
+      if (bar) {
+        const y = Math.max(0, bar.getBoundingClientRect().top + (window.pageYOffset || 0) - 82);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const rmBtn = target.closest('[data-read-mode]');
+    if (rmBtn) {
+      state.courseReadMode = rmBtn.dataset.readMode;
+      render();
+      showToast(state.courseReadMode === 'skim' ? '⚡ 已切换至导图速览模式（原文一字未删，点任意段落随时展开）' : '📖 已切换至完整精读呼吸卡片模式');
+      return;
+    }
+
+    const hAtlasCat = target.closest('[data-home-atlas-cat]');
+    if (hAtlasCat) {
+      state.homeAtlasCat = hAtlasCat.dataset.homeAtlasCat;
+      state.homeAtlasShowAll = false;
+      render();
+      return;
+    }
+
+    if (target.closest('[data-home-atlas-more]')) {
+      state.homeAtlasShowAll = !state.homeAtlasShowAll;
+      render();
+      return;
+    }
+
+    const cwSubBtn = target.closest('[data-cw-sub]');
+    if (cwSubBtn) { state.cwSubTab = cwSubBtn.dataset.cwSub; render(); return; }
+
+    const wySubBtn = target.closest('[data-wuyun-sub]');
+    if (wySubBtn) { state.wuyunSubTab = wySubBtn.dataset.wuyunSub; render(); return; }
+
+    const extSubBtn = target.closest('[data-ext-sub]');
+    if (extSubBtn) { state.extSubTab = extSubBtn.dataset.extSub; render(); return; }
+
+    const pgBtn = target.closest('[data-pg-key]');
+    if (pgBtn && !pgBtn.disabled) {
+      const k = pgBtn.dataset.pgKey;
+      state.pages = state.pages || {};
+      state.pages[k] = Math.max(1, Number(pgBtn.dataset.pgTo) || 1);
+      render();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+      return;
+    }
+
+    const pgAllBtn = target.closest('[data-pg-toggle-all]');
+    if (pgAllBtn) {
+      const k = pgAllBtn.dataset.pgToggleAll;
+      state.showAll = state.showAll || {};
+      state.showAll[k] = !state.showAll[k];
+      render();
       return;
     }
 

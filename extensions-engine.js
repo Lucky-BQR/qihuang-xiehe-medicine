@@ -36,6 +36,12 @@
       const catMap = {};
       (ip.categories || []).forEach((c) => { catMap[c.id] = c; });
 
+      const imgPageSize = 12;
+      const imgShowAll = !!(state.showAll && state.showAll.imaging);
+      const imgTotalPages = Math.max(1, Math.ceil(terms.length / imgPageSize));
+      const imgPage = Math.min(imgTotalPages, Math.max(1, (state.pages && state.pages.imaging) || 1));
+      const shownTerms = imgShowAll ? terms : terms.slice((imgPage - 1) * imgPageSize, imgPage * imgPageSize);
+
       bodyHtml = `
         <div class="filter-toolbar" style="margin-bottom:12px;">
           <div class="chip-group">
@@ -52,11 +58,11 @@
             <button class="chip ${lvl === 'yellow' ? 'active' : ''}" data-img-lvl="yellow">🟡 须规律定期复查</button>
             <button class="chip ${lvl === 'red' ? 'active' : ''}" data-img-lvl="red">🔴 高危/须尽快专科评估</button>
           </div>
-          <span style="font-size:13px;color:var(--text-muted);">匹配 <strong>${terms.length}</strong> / ${(ip.terms || []).length} 条高频报告术语</span>
+          <span style="font-size:13px;color:var(--text-muted);">匹配 <strong>${terms.length}</strong> / ${(ip.terms || []).length} 条（本页展示 <strong>${shownTerms.length}</strong> 条）</span>
         </div>
 
         <div class="cw-moves-grid">
-          ${terms.length ? terms.map((t) => {
+          ${shownTerms.length ? shownTerms.map((t) => {
             const cObj = catMap[t.category] || { icon: '🩻', name: '检查报告' };
             const lvlCls = t.level === 'red' ? 'lvl-danger' : (t.level === 'yellow' ? 'lvl-warn' : 'lvl-ok');
             return `
@@ -78,6 +84,7 @@
             `;
           }).join('') : '<div class="info-card">未找到匹配的报告术语，请尝试更简短的关键词（如“结节”“息肉”“斑块”“积液”）。</div>'}
         </div>
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(terms.length, imgPage, imgPageSize, 'imaging', imgShowAll) : ''}
       `;
     } else if (sub === 'screening') {
       const ages = ip.ageScreening || [];
@@ -511,6 +518,12 @@
           .join(' ').toLowerCase().includes(kw);
       });
 
+      const ancPageSize = 12;
+      const ancShowAll = !!(state.showAll && state.showAll.ancient);
+      const ancTotalPages = Math.max(1, Math.ceil(list.length / ancPageSize));
+      const ancPage = Math.min(ancTotalPages, Math.max(1, (state.pages && state.pages.ancient) || 1));
+      const shownBooks = ancShowAll ? list : list.slice((ancPage - 1) * ancPageSize, ancPage * ancPageSize);
+
       bodyHtml = `
         <div class="cw-hero-grid" style="margin-bottom:14px;">
           <div class="cw-hero-img" data-lightbox-img="assets/images/real-tcm-ancient-library.jpg" data-lightbox-title="中华历代中医古籍藏经阁名录（169部）" data-lightbox-caption="横跨先秦两汉至清末民国两千五百年传世医籍，其中 159 部同步实地核实收录于您的腾讯 ima《中医藏书》知识库。">
@@ -536,11 +549,11 @@
             <button class="chip ${imaOnly ? 'active' : ''}" style="${imaOnly ? 'background:#1b4332;border-color:#1b4332;' : ''}" data-anc-ima="1">🏷️ 仅看 ima 藏书在库 (${imaCount})</button>
             ${excerptCount ? `<button class="chip ${excerptOnly ? 'active' : ''}" style="${excerptOnly ? 'background:#7c2d12;border-color:#7c2d12;' : ''}" data-anc-excerpt="1">📜 仅看镇馆原文/歌诀精读 (${excerptCount}部)</button>` : ''}
           </div>
-          <span style="font-size:13px;color:var(--text-muted);">当前展示 <strong>${list.length}</strong> / ${books.length} 部古籍名著</span>
+          <span style="font-size:13px;color:var(--text-muted);">共命中 <strong>${list.length}</strong> / ${books.length} 部（本页展示 <strong>${shownBooks.length}</strong> 部）</span>
         </div>
 
         <div class="ancient-books-grid">
-          ${list.length ? list.map((b) => {
+          ${shownBooks.length ? shownBooks.map((b) => {
             const ex = excerptsMap[b.id];
             return `
             <div class="ancient-book-card ${b.inIma ? 'in-ima' : ''}">
@@ -586,6 +599,7 @@
           `;
           }).join('') : '<div class="info-card">未检索到匹配的古书名目，请清空筛选条件后重试。</div>'}
         </div>
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, ancPage, ancPageSize, 'ancient', ancShowAll) : ''}
       `;
     } else {
       const fsup = sup.fourSupplements || {};
@@ -635,11 +649,16 @@
             </div>
           ` : ''}
 
-          ${(mod.sections || []).map((sec) => `
+          ${(mod.sections || []).map((sec, sIdx) => `
             <section class="meridian-article-card">
               <h2 style="margin:0 0 8px;font-size:19.5px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
               ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:12px;">${fmtRich(sec.lead)}</div>` : ''}
-              ${(sec.paragraphs || []).length ? `<div class="textbook-prose">${sec.paragraphs.map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>` : ''}
+              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
+              ${(sec.paragraphs || []).length ? (
+                window.MINDMAP_ENGINE
+                  ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs, state.courseReadMode, `sup-${sub}-${sIdx}`)
+                  : `<div class="textbook-prose">${sec.paragraphs.map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`
+              ) : ''}
               ${sec.table && sec.table.headers ? `
                 ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
                 <div class="table-scroll">

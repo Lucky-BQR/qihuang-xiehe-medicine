@@ -143,6 +143,7 @@
           return [f.name, f.eraTitle, f.matchKey, f.composition, f.indications, f.mechanism].join(' ').toLowerCase().includes(fKw);
         });
 
+        const wySub = state.wuyunSubTab || 'calc';
         bodyHtml = `
           <div class="cw-hero-grid">
             <div class="cw-hero-img" data-lightbox-img="${escHtml(wl.heroImage)}" data-lightbox-title="${escHtml(wl.title)}" data-lightbox-caption="${escHtml(wl.heroCaption)}">
@@ -156,6 +157,14 @@
             </div>
           </div>
 
+          <!-- 五运六气清爽三分块切换（单页告别十几屏拖长） -->
+          <div class="subblock-nav-bar">
+            <button class="chip ${wySub === 'calc' ? 'active' : ''}" data-wuyun-sub="calc">🧭 万年干支实时排盘 & 2024–2030</button>
+            <button class="chip ${wySub === 'sanyin' ? 'active' : ''}" data-wuyun-sub="sanyin">📜 十六首三因司天方全谱</button>
+            <button class="chip ${wySub === 'articles' ? 'active' : ''}" data-wuyun-sub="articles">📖 六大运气精讲、医案与12问</button>
+          </div>
+
+          ${wySub === 'calc' ? `
           <!-- 实时交互：任意年份/出生年份五运六气干支排盘计算器 -->
           <section class="wylq-calc-box">
             <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">🧭 任意公历年份 / 出生年份 · 五运六气实时排盘引擎</h2>
@@ -251,7 +260,9 @@
               </div>
             </section>
           ` : ''}
+          ` : ''}
 
+          ${wySub === 'sanyin' ? `
           <!-- 全部 16 首陈无择《三因极一病证方论》三因司天方全库 -->
           <section class="meridian-article-card">
             <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">📜 宋·陈无择《三因极一病证方论》十六首三因司天方全谱</h2>
@@ -283,9 +294,11 @@
               `).join('')}
             </div>
           </section>
+          ` : ''}
 
+          ${wySub === 'articles' ? `
           <!-- 6 大深度精讲章与 3 份临证医案 -->
-          ${(wl.sections || []).map((sec) => renderRichSectionCard(sec)).join('')}
+          ${(wl.sections || []).map((sec, idx) => renderRichSectionCard(sec, idx)).join('')}
 
           <!-- 12 条 Q&A -->
           ${(wl.qaList || []).length ? `
@@ -300,6 +313,7 @@
                 `).join('')}
               </div>
             </section>
+          ` : ''}
           ` : ''}
         `;
       }
@@ -321,8 +335,11 @@
         ].join(' ').toLowerCase();
         return kw.split(/\s+/).every((part) => txt.includes(part));
       });
-      const limit = state.jfShowAll || kw || state.jfFamily !== '全部' ? filteredJf.length : 30;
-      const shownJf = filteredJf.slice(0, limit);
+      const jfPageSize = 12;
+      const jfShowAll = !!(state.showAll && state.showAll.jingfang) || !!state.jfShowAll;
+      const jfTotalPages = Math.max(1, Math.ceil(filteredJf.length / jfPageSize));
+      const jfPage = Math.min(jfTotalPages, Math.max(1, (state.pages && state.pages.jingfang) || 1));
+      const shownJf = jfShowAll ? filteredJf : filteredJf.slice((jfPage - 1) * jfPageSize, jfPage * jfPageSize);
 
       bodyHtml = `
         <div class="cw-hero-grid">
@@ -337,8 +354,8 @@
           </div>
         </div>
 
-        <!-- 四幅仲景经方加减演化谱系中文矢量树（可折叠+灯箱放大） -->
-        <details class="kb-folder" open style="margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
+        <!-- 四幅仲景经方加减演化谱系中文矢量树（默认清爽收合，按需展开不拖长页面） -->
+        <details class="kb-folder" style="margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
           <summary style="color:#7c2d12;font-size:15px;">🌳 仲景十大类方加减演化谱系树（4 幅全景中文矢量图 · 点击任意图全屏放大）</summary>
           <div class="cw-vectors-2col" style="margin-top:12px;margin-bottom:0;">
             ${[
@@ -422,16 +439,17 @@
           `).join('') : '<div class="info-card">未找到匹配的仲景经方，请更换关键词或重置类方筛选。</div>'}
         </div>
 
-        ${filteredJf.length > shownJf.length ? `
-          <div style="text-align:center;margin:20px 0;">
-            <button class="btn-meridian" data-jf-expand="1">展开查看全部 ${filteredJf.length} 首经方（剩余 ${filteredJf.length - shownJf.length} 首）</button>
-          </div>
-        ` : ''}
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(filteredJf.length, jfPage, jfPageSize, 'jingfang', jfShowAll) : ''}
 
-        <!-- 4 大经方专题理论精讲 -->
-        <div style="margin-top:24px;">
-          ${(jfMeta.guides || []).map((g) => renderRichSectionCard(g)).join('')}
-        </div>
+        <!-- 4 大经方专题理论精讲（清爽收合，随时展开深读） -->
+        ${(jfMeta.guides || []).length ? `
+          <details class="kb-folder" style="margin-top:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
+            <summary style="color:#7c2d12;font-size:15px;">📖 展开查看：四大经方专题理论精讲（${(jfMeta.guides || []).length} 篇深度长文）</summary>
+            <div style="margin-top:14px;">
+              ${(jfMeta.guides || []).map((g, gi) => renderRichSectionCard(g, gi)).join('')}
+            </div>
+          </details>
+        ` : ''}
       `;
     }
 
@@ -444,6 +462,7 @@
         const activeTh = therapies.find((x) => x.id === state.extTherapyId) || therapies[0];
         const pKw = (state.extProtoKeyword || '').trim().toLowerCase();
         const protos = (ext.externalProtocols || []).filter((p) => !pKw || [p.condition, p.category, p.therapy, p.points, p.duration, p.redFlag].join(' ').toLowerCase().includes(pKw));
+        const extSub = state.extSubTab || 'therapies';
 
         bodyHtml = `
           <div class="cw-hero-grid">
@@ -451,20 +470,20 @@
               <img src="${escHtml(ext.externalHero?.image)}" alt="中医古琴五音与艾灸刮痧拔罐工笔图" />
             </div>
             <div>
-              <span class="home-meridian-kicker">🔥 艾灸 · 刮痧 · 拔罐 · 刺络放血 · 五音情志 · 节气茶饮贴敷</span>
+              <span class="home-meridian-kicker">🔥 艾灸 · 刮痧 · 拔罐 · 刺络放血 · 五音情志 · 八段锦真人跟练</span>
               <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#1b4332;">${escHtml(ext.externalHero?.title)}</h2>
               <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ext.externalHero?.subtitle)}</div>
               <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ext.externalHero?.caption)}</p>
             </div>
           </div>
 
-          ${vecs2.TCM_EXTERNAL_SIX ? `
-            <div class="meridian-svg-wrap" style="margin-bottom:20px;" data-lightbox-cvec="TCM_EXTERNAL_SIX" data-lightbox-title="中医六大经典外治法辨证择优总图">
-              ${vecs2.TCM_EXTERNAL_SIX}
-              <div class="meridian-svg-hint"><span>📐 中医六大经典外治法辨证择优总图</span><span>🔍 点击放大</span></div>
-            </div>
-          ` : ''}
+          <div class="subblock-nav-bar">
+            <button class="chip ${extSub === 'therapies' ? 'active' : ''}" data-ext-sub="therapies">🔥 六大外治规范（含真人动作与五音合成）</button>
+            <button class="chip ${extSub === 'baduanjin' ? 'active' : ''}" data-ext-sub="baduanjin">🧘 八段锦全套八式真人跟练</button>
+            <button class="chip ${extSub === 'protocols' ? 'active' : ''}" data-ext-sub="protocols">📋 20症居家外治联合速查表</button>
+          </div>
 
+          ${extSub === 'therapies' ? `
           <div class="chip-group" style="margin-bottom:16px;">
             ${therapies.map((th) => `
               <button class="chip ${activeTh && activeTh.id === th.id ? 'active' : ''}" data-ext-therapy="${escHtml(th.id)}">${escHtml(th.name)}</button>
@@ -534,7 +553,9 @@
               <div class="acu-pair-row" style="margin-top:10px;"><strong>🌿 术后护理要点：</strong>${fmtRich(activeTh.aftercare)}</div>
             </section>
           ` : ''}
+          ` : ''}
 
+          ${extSub === 'baduanjin' ? `
           <section class="meridian-article-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
               <div>
@@ -554,7 +575,9 @@
               </div>
             </div>
           </section>
+          ` : ''}
 
+          ${extSub === 'protocols' ? `
           <section class="meridian-article-card">
             <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">📋 20 种居家常见病症外治联合速查处方表</h2>
             <div class="filter-toolbar">
@@ -578,6 +601,7 @@
               </table>
             </div>
           </section>
+          ` : ''}
         `;
       }
     }
@@ -730,14 +754,13 @@
     `;
   }
 
-  function renderRichSectionCard(sec) {
+  function renderRichSectionCard(sec, sIdx = 0) {
     return `
       <section class="meridian-article-card">
         <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
         ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
-        <div class="textbook-prose">
-          ${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}
-        </div>
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], 'full', `rich-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
         ${sec.table && sec.table.headers ? `
           ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
           <div class="table-scroll">
@@ -1087,11 +1110,11 @@
         </section>
       ` : ''}
 
-      <!-- 家庭常备应急药箱 24 项清单 -->
+      <!-- 家庭常备应急药箱 24 项清单（清爽收合，随时展开） -->
       ${(ext.homeKit || []).length ? `
-        <section class="meridian-article-card">
-          <h2 style="margin:0 0 10px;font-size:19px;color:#1e3a8a;">🧰 家庭常备应急药箱与耗材标准清单（${ext.homeKit.length} 项）</h2>
-          <div class="table-scroll">
+        <details class="kb-folder" style="margin-top:16px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
+          <summary style="color:#1e3a8a;font-size:15.5px;">🧰 展开查看：家庭常备应急药箱与耗材标准清单（${ext.homeKit.length} 项）</summary>
+          <div class="table-scroll" style="margin-top:12px;">
             <table class="med-table">
               <thead><tr><th>分类</th><th>物品 / 药品名称</th><th>核心用途</th><th>⚠ 特殊人群与储存红线</th></tr></thead>
               <tbody>
@@ -1106,7 +1129,7 @@
               </tbody>
             </table>
           </div>
-        </section>
+        </details>
       ` : ''}
     `;
   }
@@ -1139,10 +1162,10 @@
         </div>
       </div>
 
-      <!-- 6 组极易混淆买错的姐妹中成药速辨矩阵 -->
+      <!-- 6 组极易混淆买错的姐妹中成药速辨矩阵（清爽折叠，点开速辨） -->
       ${(otc.compareGuides || []).length ? `
-        <details class="kb-folder" open style="margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
-          <summary style="color:#991b1b;font-size:15px;">🔥 药店最容易买混的 6 组“姐妹中成药”一表速辨（点击折叠/展开）</summary>
+        <details class="kb-folder" style="margin-bottom:18px;background:var(--surface);border:1.5px solid var(--border);padding:14px 16px;border-radius:15px;">
+          <summary style="color:#991b1b;font-size:15px;">🔥 药店最容易买混的 6 组“姐妹中成药”一表速辨（点击展开）</summary>
           <div style="margin-top:12px;display:grid;gap:14px;">
             ${otc.compareGuides.map((cg) => `
               <div style="border:1px solid var(--border);border-radius:12px;padding:13px 15px;background:var(--surface-soft);">
@@ -1174,29 +1197,39 @@
         </div>
       </div>
 
-      <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:12px;">
-        共命中 <strong>${list.length}</strong> / ${meds.length} 种家庭常见 OTC 中成药
-      </div>
-
-      <div class="acu-361-grid">
-        ${list.length ? list.map((m) => `
-          <div class="acu-361-card is-special">
-            <div class="acu-card-head">
-              <div class="acu-card-title">
-                <span class="acu-code-badge" style="background:#1b4332;">${escHtml(m.category)}</span>
-                <span class="acu-name-zh">${escHtml(m.name)}</span>
-              </div>
-              <span class="acu-region-pill">${escHtml(m.source)}</span>
-            </div>
-            <div class="acu-row"><strong>【核心组成】</strong>${fmtRich(m.composition)}</div>
-            <div class="acu-row"><strong>【精准对证】</strong>${fmtRich(m.targetPattern)}</div>
-            <div class="acu-row"><strong>【对应舌脉】</strong>${fmtRich(m.tonguePulse)}</div>
-            <div class="acu-method-box has-danger"><strong>🔥 最易买错踩坑：</strong>${fmtRich(m.wrongBuyPitfall)}</div>
-            <div class="acu-method-box"><strong>⚠ 成分/西药联用警示：</strong>${fmtRich(m.westDrugAlert)}</div>
-            <div class="acu-pair-row"><strong>🍵 服法药引提示：</strong>${fmtRich(m.dosageTip)}</div>
+      ${(() => {
+        const otcPageSize = 12;
+        const otcShowAll = !!(state.showAll && state.showAll.otc);
+        const otcTotalPages = Math.max(1, Math.ceil(list.length / otcPageSize));
+        const otcPage = Math.min(otcTotalPages, Math.max(1, (state.pages && state.pages.otc) || 1));
+        const shownOtc = otcShowAll ? list : list.slice((otcPage - 1) * otcPageSize, otcPage * otcPageSize);
+        return `
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:12px;">
+            共命中 <strong>${list.length}</strong> / ${meds.length} 种家庭常见 OTC 中成药（当前展示 <strong>${shownOtc.length}</strong> 种）
           </div>
-        `).join('') : '<div class="info-card">未找到匹配的中成药，请换一个关键词或切换分类。</div>'}
-      </div>
+
+          <div class="acu-361-grid">
+            ${shownOtc.length ? shownOtc.map((m) => `
+              <div class="acu-361-card is-special">
+                <div class="acu-card-head">
+                  <div class="acu-card-title">
+                    <span class="acu-code-badge" style="background:#1b4332;">${escHtml(m.category)}</span>
+                    <span class="acu-name-zh">${escHtml(m.name)}</span>
+                  </div>
+                  <span class="acu-region-pill">${escHtml(m.source)}</span>
+                </div>
+                <div class="acu-row"><strong>【核心组成】</strong>${fmtRich(m.composition)}</div>
+                <div class="acu-row"><strong>【精准对证】</strong>${fmtRich(m.targetPattern)}</div>
+                <div class="acu-row"><strong>【对应舌脉】</strong>${fmtRich(m.tonguePulse)}</div>
+                <div class="acu-method-box has-danger"><strong>🔥 最易买错踩坑：</strong>${fmtRich(m.wrongBuyPitfall)}</div>
+                <div class="acu-method-box"><strong>⚠ 成分/西药联用警示：</strong>${fmtRich(m.westDrugAlert)}</div>
+                <div class="acu-pair-row"><strong>🍵 服法药引提示：</strong>${fmtRich(m.dosageTip)}</div>
+              </div>
+            `).join('') : '<div class="info-card">未找到匹配的中成药，请换一个关键词或切换分类。</div>'}
+          </div>
+          ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, otcPage, otcPageSize, 'otc', otcShowAll) : ''}
+        `;
+      })()}
     `;
   }
 
