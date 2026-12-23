@@ -1,5 +1,5 @@
-// 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（仅在 HTTP/HTTPS 线上模式启用，本地双击 file:// 自动跳过）
-const CACHE_NAME = 'qihuang-xiehe-v321';
+// 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（v3.30：代码网络优先永不吐旧版，图像极速缓存）
+const CACHE_NAME = 'qihuang-xiehe-v331';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_SHELL = [
   './mindmap-engine.js',
   './guide-engine.js',
   './muscle-bodymap.js',
+  './neuro-school-visuals.js',
   './biomechanics-sim.js',
   './rehab-engine.js',
   './classics-engine.js',
@@ -35,23 +36,48 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Stale-While-Revalidate：二次访问 0.1 秒瞬间秒开，后台静默更新，断网时无缝离线读全站 285.6 万字与 94 幅高清彩图
+// 关键修复：HTML / JS / CSS / JSON 采用 Network-First（网络优先、断网才回退缓存），彻底杜绝上线新版后浏览器吐出旧缓存页面！
+// 静态高清图片采用 Cache-First 兼顾 0.1 秒秒开与离线畅读。
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isCodeOrDoc =
+    req.mode === 'navigate' ||
+    /\.(html|js|css|json)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/');
+
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.match(req, { ignoreSearch: true }).then((m) => m || cache.match('./index.html'))
+          )
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(req).then((cached) => {
-        const netPromise = fetch(req)
+        if (cached) return cached;
+        return fetch(req)
           .then((res) => {
             if (res && res.status === 200) cache.put(req, res.clone());
             return res;
           })
           .catch(() => cached);
-        return cached || netPromise;
       })
     )
   );

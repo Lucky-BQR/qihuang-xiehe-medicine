@@ -3821,6 +3821,13 @@
       return;
     }
 
+    const nsvZoom = target.closest('[data-nsv-zoom]');
+    if (nsvZoom && window.NEURO_SCHOOL_VISUALS) {
+      const payload = window.NEURO_SCHOOL_VISUALS.renderLightboxByKey(nsvZoom.dataset.nsvZoom);
+      if (payload) openLightbox({ svgHtml: payload.svgHtml, title: payload.title, caption: 'Netter 写实解剖彩绘与真人示范高清放大' });
+      return;
+    }
+
     const rAtlasZoom = target.closest('[data-rehab-atlas-zoom]');
     if (rAtlasZoom && window.MUSCLE_BODYMAP && window.REHAB_ENGINE) {
       const aid = rAtlasZoom.dataset.rehabAtlasZoom;
@@ -4684,7 +4691,19 @@
   }
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('./sw.js?v=331').then((reg) => {
+        if (reg && reg.update) reg.update().catch(() => {});
+      }).catch(() => {});
+      // 检测到新版 Service Worker 接管（彻底淘汰旧缓存版本）时自动刷新一次页面，保证用户秒见最新 Netter 写实图谱
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) return;
+        try {
+          if (sessionStorage.getItem('qh_sw_reloaded_v331')) return;
+          sessionStorage.setItem('qh_sw_reloaded_v331', '1');
+        } catch (err) {}
+        window.location.reload();
+      });
     });
   }
 

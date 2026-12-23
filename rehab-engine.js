@@ -390,21 +390,24 @@
       const nv = neuro.neuroVisuals || {};
       const roots = neuro.spinalRoots || [];
       const activeRoot = roots.find((r) => r.root === state.rehabActiveRoot) || roots[0];
+      const NSV = window.NEURO_SCHOOL_VISUALS || null;
 
       bodyHtml = `
-        <!-- 顶部三幅神经系统高清彩图与神经松动真人图 -->
-        <div class="rehab-real-trio" style="margin-bottom:18px;">
-          <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(nv.cnsImg)}" data-lightbox-title="${escHtml(nv.cnsTitle)}" data-lightbox-caption="${escHtml(nv.cnsCaption)}">
-            <img src="${escHtml(nv.cnsImg)}" alt="${escHtml(nv.cnsTitle)}" loading="lazy" />
-            <div class="meridian-svg-hint"><span>🧠 中枢传导通路 × 31对脊神经皮节图</span><span>🔍 放大</span></div>
+        <!-- 顶部双幅带水平中文引线的 Netter 神经全景标注大图 ＋ 四联真人滑行示范入口 -->
+        <div class="netter-skel-two" style="margin-bottom:18px;">
+          <div class="netter-atlas-frame">
+            <div class="netter-frame-bar">
+              <strong>🧠 中枢神经传导通路 × 31 对脊神经皮节中文引线图</strong>
+              <span style="cursor:pointer;color:var(--accent);font-weight:700;" data-nsv-zoom="plate:cns">🔍 放大全图</span>
+            </div>
+            ${NSV ? NSV.renderNeuroCnsAtlas() : `<img src="${escHtml(nv.cnsImg)}" alt="${escHtml(nv.cnsTitle)}" loading="lazy" />`}
           </div>
-          <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(nv.pnsImg)}" data-lightbox-title="${escHtml(nv.pnsTitle)}" data-lightbox-caption="${escHtml(nv.pnsCaption)}">
-            <img src="${escHtml(nv.pnsImg)}" alt="${escHtml(nv.pnsTitle)}" loading="lazy" />
-            <div class="meridian-svg-hint"><span>⚡ 全身周围神经走形与六大卡压点图</span><span>🔍 放大</span></div>
-          </div>
-          <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(nv.flossImg)}" data-lightbox-title="${escHtml(nv.flossTitle)}" data-lightbox-caption="${escHtml(nv.flossCaption)}">
-            <img src="${escHtml(nv.flossImg)}" alt="${escHtml(nv.flossTitle)}" loading="lazy" />
-            <div class="meridian-svg-hint"><span>🧍 四大周围神经滑行术真人四联示范</span><span>🔍 放大</span></div>
+          <div class="netter-atlas-frame">
+            <div class="netter-frame-bar">
+              <strong>⚡ 全身周围神经走形 × 六大卡压隘口中文引线图</strong>
+              <span style="cursor:pointer;color:var(--accent);font-weight:700;" data-nsv-zoom="plate:pns">🔍 放大全图</span>
+            </div>
+            ${NSV ? NSV.renderNeuroPnsAtlas() : `<img src="${escHtml(nv.pnsImg)}" alt="${escHtml(nv.pnsTitle)}" loading="lazy" />`}
           </div>
         </div>
 
@@ -417,7 +420,7 @@
         ${nSub === 'roots' ? `
           <section class="meridian-article-card">
             <h2 style="margin:0 0 6px;font-size:19.5px;color:var(--accent);">⚡ 手指麻 / 脚背勾不起 / 腿后窜痛？点选症状一秒反查对应脊神经根（C5–S4）</h2>
-            <p style="margin:0 0 14px;font-size:13.2px;color:var(--text-muted);">结合 ima《3分钟骨骼肌肉和周围神经检查》与《体节·皮节·肌节》，点击下方任意麻木或无力表现，即刻锁定受压神经根、关键肌群、腱反射与周围神经双卡鉴别：</p>
+            <p style="margin:0 0 14px;font-size:13.2px;color:var(--text-muted);">结合 ima《3分钟骨骼肌肉和周围神经检查》与《体节·皮节·肌节》，点击下方任意麻木或无力表现，左侧立即高亮呈现体表麻木皮节特写，右侧锁定关键肌群、腱反射与双卡鉴别：</p>
 
             <div class="rehab-root-pills">
               ${roots.map((r) => `
@@ -434,27 +437,34 @@
                   <span class="sec-num-badge">${escHtml(activeRoot.root)} 神经根精准定位</span>
                   <h3>核心主诉：${escHtml(activeRoot.symptomTag)}</h3>
                 </div>
-                <div class="rmc-info-grid">
-                  <div class="rmc-info-box">
-                    <strong>🗺️ 体表感觉皮节（Dermatome）</strong>
-                    <div>${fmtRich(activeRoot.dermatome)}</div>
+                <div class="nsv-root-layout">
+                  <div class="nsv-root-fig">
+                    ${NSV ? NSV.renderSpinalRootZoom(activeRoot) : ''}
                   </div>
-                  <div class="rmc-info-box">
-                    <strong>💪 支配关键肌节（Myotome）</strong>
-                    <div>${fmtRich(activeRoot.myotome)}</div>
+                  <div style="min-width:0;">
+                    <div class="rmc-info-grid">
+                      <div class="rmc-info-box">
+                        <strong>🗺️ 体表感觉皮节（Dermatome）</strong>
+                        <div>${fmtRich(activeRoot.dermatome)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>💪 支配关键肌节（Myotome）</strong>
+                        <div>${fmtRich(activeRoot.myotome)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>🔨 对应深腱反射 & 诱发测试</strong>
+                        <div>• <b>腱反射：</b>${fmtRich(activeRoot.reflex)}</div>
+                        <div>• <b>查体：</b>${fmtRich(activeRoot.specialTest)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>🔍 双卡鉴别（极易混淆的周围神经）</strong>
+                        <div>${fmtRich(activeRoot.differential)}</div>
+                      </div>
+                    </div>
+                    <div class="acu-method-box has-danger" style="margin-top:10px;">
+                      <strong>🚨 急诊与骨科转诊红旗：</strong>${fmtRich(activeRoot.redFlag)}
+                    </div>
                   </div>
-                  <div class="rmc-info-box">
-                    <strong>🔨 对应深腱反射 & 诱发测试</strong>
-                    <div>• <b>腱反射：</b>${fmtRich(activeRoot.reflex)}</div>
-                    <div>• <b>查体：</b>${fmtRich(activeRoot.specialTest)}</div>
-                  </div>
-                  <div class="rmc-info-box">
-                    <strong>🔍 双卡鉴别（极易混淆的周围神经）</strong>
-                    <div>${fmtRich(activeRoot.differential)}</div>
-                  </div>
-                </div>
-                <div class="acu-method-box has-danger" style="margin-top:10px;">
-                  <strong>🚨 急诊与骨科转诊红旗：</strong>${fmtRich(activeRoot.redFlag)}
                 </div>
               </div>
             ` : ''}
@@ -472,6 +482,7 @@
                   <h3 style="margin:0;font-size:17.5px;color:var(--accent);">⚡ ${escHtml(pn.name)}</h3>
                   <span class="badge">来源：${escHtml(pn.roots)}</span>
                 </div>
+                ${NSV ? NSV.renderPeripheralNerveDual(pn) : ''}
                 <div class="acu-row"><strong>🚧 多点易卡压解剖隘口（双卡排查）：</strong>${fmtInline(pn.entrapmentSites, ' → ')}</div>
                 <div class="acu-row"><strong>🖐️ 典型麻痛与肌无力特征：</strong>${fmtRich(pn.symptoms)}</div>
                 <div class="acu-pair-row"><strong>🔎 神经动力学张力测试：</strong>${fmtRich(pn.tensionTest)}</div>
@@ -486,8 +497,17 @@
 
         ${nSub === 'cranial' ? `
           <section class="meridian-article-card">
-            <h2 style="margin:0 0 8px;font-size:19.5px;color:var(--accent);">🧭 十二对脑神经（Ⅰ–Ⅻ）解剖功能、床旁快检与临床警示全表</h2>
-            <p style="margin:0 0 12px;font-size:13.2px;color:var(--text-muted);">涵盖嗅视动眼滑车三叉外展面听舌咽迷走副舌下 12 对脑神经，附中枢 vs 周围面瘫鉴别与迷走/前庭临床意义：</p>
+            <h2 style="margin:0 0 8px;font-size:19.5px;color:var(--accent);">🧭 十二对脑神经（Ⅰ–Ⅻ）大脑功能区图解 × 床旁快检全表</h2>
+            <p style="margin:0 0 12px;font-size:13.2px;color:var(--text-muted);">先看大脑四大叶与脑桥/延髓核团起源高清引线图，再查嗅视动眼滑车三叉外展面听舌咽迷走副舌下 12 对脑神经 10 秒快检：</p>
+            ${NSV ? `
+              <div class="netter-atlas-frame" style="margin-bottom:16px;">
+                <div class="netter-frame-bar">
+                  <strong>🧠 大脑皮层功能区 × 脑桥延髓 Ⅲ–Ⅻ 脑神经核团与迷走中枢图解</strong>
+                  <span style="cursor:pointer;color:var(--accent);font-weight:700;" data-nsv-zoom="plate:brain">🔍 放大全图</span>
+                </div>
+                ${NSV.renderBrainCranialAtlas()}
+              </div>
+            ` : ''}
             <div class="table-scroll">
               <table class="med-table">
                 <thead>
@@ -522,6 +542,7 @@
       const mods = neuro.centralRehabModules || [];
       const activeMod = mods.find((m) => m.id === state.rehabCentralId) || mods[0];
       const vg = neuro.vagusGuide || null;
+      const NSV = window.NEURO_SCHOOL_VISUALS || null;
 
       bodyHtml = `
         <div class="subblock-nav-bar">
@@ -537,6 +558,9 @@
             </div>
             <h2 style="margin:0 0 6px;font-size:21px;color:var(--accent);">${escHtml(activeMod.title)}</h2>
             <p style="margin:0 0 14px;font-size:13.6px;color:var(--text-muted);line-height:1.68;">${fmtRich(activeMod.subtitle)}</p>
+
+            <!-- 专属中枢神经解剖写实引线大图（脑卒中/脊髓/帕金森面瘫/中枢敏化各有对应高清图解！） -->
+            ${NSV ? NSV.renderCentralModuleVisual(activeMod.id) : ''}
 
             <div class="sec-subblock-title">⚡ 核心神经康复原则与机制</div>
             <div class="prose-cards-stack">
@@ -578,13 +602,14 @@
           </section>
         ` : ''}
 
-        <!-- 迷走神经与自主神经系统 5 步疗愈实操 -->
+        <!-- 迷走神经与自主神经系统 5 步疗愈实操（配脑干延髓×膈肌下行高清图解！） -->
         ${vg ? `
           <section class="meridian-article-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
               <h2 style="margin:0;font-size:19.5px;color:#1b4332;">🌿 ${escHtml(vg.title)}</h2>
               <button class="btn-outline" data-go-classics="external">🎵 联动体验：五音古琴泛音 & 4-7-8 助眠呼吸光环 →</button>
             </div>
+            ${NSV ? NSV.renderVagusVisual() : ''}
             <div class="meridian-flow-box">${fmtRich(vg.coreDistinction)}</div>
             <div class="guide-stepper" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
               ${(vg.steps || []).map((st) => `
@@ -610,6 +635,7 @@
       const books = neuro.imaRehabBooks || [];
       const bCat = state.rehabBookCat || '全部';
       const bKw = (state.rehabBookKw || '').trim().toLowerCase();
+      const NSV = window.NEURO_SCHOOL_VISUALS || null;
 
       const fmsEntries = fmsList.map((it) => ({ ...it, val: fmsScores[it.id] !== undefined ? Number(fmsScores[it.id]) : 2 }));
       const totalFms = fmsEntries.reduce((acc, x) => acc + x.val, 0);
@@ -631,17 +657,22 @@
         </div>
 
         ${sSub === 'nine' ? `
-          <div class="cw-moves-grid">
+          <div class="rehab-ex-cards-list">
             ${schools.map((sc, idx) => `
-              <div class="cw-move-card">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                  <h3 style="margin:0;font-size:17px;color:var(--accent);">${idx + 1}. ${escHtml(sc.name)}</h3>
-                  <span class="badge">${escHtml(sc.founder)}</span>
+              <div class="cw-move-card nsv-school-card">
+                <div class="nsv-school-fig">
+                  ${NSV ? NSV.renderSchoolCardVisual(sc.id) : ''}
                 </div>
-                <div class="acu-row"><strong>💡 底层核心思想：</strong>${fmtRich(sc.coreIdea)}</div>
-                <div class="acu-pair-row"><strong>🔎 招牌评估与定位法：</strong>${fmtRich(sc.assessment)}</div>
-                <div class="acu-method-box"><strong>🛠️ 代表手法与训练动作：</strong>${fmtRich(sc.signatureMoves)}</div>
-                <div class="acu-row" style="font-size:12.4px;color:var(--text-muted);"><strong>🔬 循证与理性边界：</strong>${fmtRich(sc.evidenceNote)}</div>
+                <div class="nsv-school-body">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                    <h3 style="margin:0;font-size:16.5px;color:var(--accent);">${idx + 1}. ${escHtml(sc.name)}</h3>
+                    <span class="badge">${escHtml(sc.founder)}</span>
+                  </div>
+                  <div class="acu-row"><strong>💡 底层核心思想：</strong>${fmtRich(sc.coreIdea)}</div>
+                  <div class="acu-pair-row"><strong>🔎 招牌评估与定位法：</strong>${fmtRich(sc.assessment)}</div>
+                  <div class="acu-method-box"><strong>🛠️ 代表手法与训练动作：</strong>${fmtRich(sc.signatureMoves)}</div>
+                  <div class="acu-row" style="font-size:12.3px;color:var(--text-muted);"><strong>🔬 循证与理性边界：</strong>${fmtRich(sc.evidenceNote)}</div>
+                </div>
               </div>
             `).join('')}
           </div>
@@ -652,7 +683,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
               <div>
                 <h2 style="margin:0;font-size:19.5px;color:var(--accent);">📐 FMS（功能性动作筛查）7 项 21 分实时自评工具</h2>
-                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">逐项测试并点选 0–3 分（左右双侧测试取**较低一侧得分**），系统自动按“先 0 分疼痛 → 再 1 分/不对称 → 总分评估”给出纠正优先级：</div>
+                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">逐项对照动作力线图测试并点选 0–3 分（左右双侧测试取<strong>较低一侧得分</strong>），系统自动按“先 0 分疼痛 → 再 1 分/不对称 → 总分评估”给出纠正优先级：</div>
               </div>
               <div class="rehab-fms-scorebox">
                 <span>当前总分</span>
@@ -675,7 +706,8 @@
                     <h3 style="margin:0;font-size:16px;color:var(--text);">${idx + 1}. ${escHtml(it.name)} ${it.bilateral ? '<span class="badge">左右取低分</span>' : ''}</h3>
                     <strong style="color:var(--accent);font-size:15px;">${it.val} 分</strong>
                   </div>
-                  <div style="font-size:12.6px;color:var(--text-muted);"><strong>测试动作：</strong>${escHtml(it.testHow)}</div>
+                  ${NSV ? `<div class="nsv-fms-fig">${NSV.renderFmsCardVisual(it.id)}</div>` : ''}
+                  <div style="font-size:12.6px;color:var(--text-muted);"><strong>测试动作：</strong>${fmtRich(escHtml(it.testHow))}</div>
                   <div class="chip-group" style="margin:4px 0;">
                     <button class="chip ${it.val === 3 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="3">3分·标准完美</button>
                     <button class="chip ${it.val === 2 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="2">2分·有代偿完成</button>
@@ -683,8 +715,8 @@
                     <button class="chip ${it.val === 0 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="0">0分·动作疼痛</button>
                   </div>
                   <div style="font-size:12.2px;color:var(--text-muted);line-height:1.55;">
-                    <div>• <b>3 分标准：</b>${escHtml(it.score3)}</div>
-                    <div>• <b>2 分代偿：</b>${escHtml(it.score2)}</div>
+                    <div>• <b>3 分标准：</b>${fmtRich(escHtml(it.score3))}</div>
+                    <div>• <b>2 分代偿：</b>${fmtRich(escHtml(it.score2))}</div>
                     <div>• <b>优先纠偏：</b>${fmtRich(it.fixTip)}</div>
                   </div>
                 </div>

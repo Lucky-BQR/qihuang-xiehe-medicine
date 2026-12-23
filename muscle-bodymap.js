@@ -259,16 +259,25 @@
     const tpy = ((p.tp ? p.tp[1] : p.y) / 100) * H;
     const [grx, gry, grot] = p.glow || [26, 36, 0];
 
-    // 自动把中文肌名引线标签摆放在特写窗内不遮挡肌腹的干净角落
-    const putRight = (mx - vx) < vw * 0.52;
-    const tagW = Math.min(vw * 0.52, Math.max(vw * 0.34, lbl.length * (vw * 0.042) + vw * 0.08));
-    const tagH = vw * 0.095;
-    const tagX = putRight ? (vx + vw - tagW - vw * 0.03) : (vx + vw * 0.03);
-    const tagY = Math.max(vy + vh * 0.12, Math.min(vy + vh - vh * 0.22, my - tagH * 0.5));
+    // 按 5:6 真实容器比例计算 slice 后的实际可见窗，确保 60 肌单卡标签 100% 居中完整不切边
+    const boxAr = 5 / 6;
+    const vbAr = vw / vh;
+    const visW = vbAr > boxAr ? (vh * boxAr) : vw;
+    const visH = vbAr > boxAr ? vh : (vw / boxAr);
+    const visX = vx + (vw - visW) * 0.5;
+    const visY = vy + (vh - visH) * 0.5;
+
+    const putRight = (mx - visX) < visW * 0.50;
+    const fSizeNum = visW * 0.05;
+    const tagW = Math.min(visW * 0.6, Math.max(visW * 0.34, lbl.length * (fSizeNum * 1.08) + visW * 0.1));
+    const tagH = visW * 0.125;
+    const padSide = visW * 0.04;
+    const tagX = putRight ? (visX + visW - tagW - padSide) : (visX + padSide);
+    const tagY = Math.max(visY + visH * 0.12, Math.min(visY + visH - tagH - visH * 0.12, my - tagH * 0.5));
     const lineEndX = putRight ? tagX : (tagX + tagW);
     const lineEndY = tagY + tagH * 0.5;
-    const fSize = (vw * 0.041).toFixed(1);
-    const tpR = (vw * 0.024).toFixed(1);
+    const fSize = fSizeNum.toFixed(1);
+    const tpR = (visW * 0.028).toFixed(1);
 
     return `
       <div class="netter-card-figure">
