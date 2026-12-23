@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v260';
+  const CACHE_NAME = 'qihuang-xiehe-v270';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -132,8 +132,31 @@
     ...IMA_DATA_FILES
   ]));
 
-  // 全站 49 幅压缩后高清医学/工笔彩图清单
+  // 全站 72 幅压缩后高清医学/真人经络/工笔彩图清单
   const ALL_IMAGE_ASSETS = [
+    './assets/images/meridian-real-bl.jpg',
+    './assets/images/meridian-real-cv.jpg',
+    './assets/images/meridian-real-ex.jpg',
+    './assets/images/meridian-real-gb.jpg',
+    './assets/images/meridian-real-gv.jpg',
+    './assets/images/meridian-real-ht.jpg',
+    './assets/images/meridian-real-ki.jpg',
+    './assets/images/meridian-real-li.jpg',
+    './assets/images/meridian-real-lr.jpg',
+    './assets/images/meridian-real-lu.jpg',
+    './assets/images/meridian-real-pc.jpg',
+    './assets/images/meridian-real-si.jpg',
+    './assets/images/meridian-real-sp.jpg',
+    './assets/images/meridian-real-st.jpg',
+    './assets/images/meridian-real-te.jpg',
+    './assets/images/real-abdomen-nine-zones.jpg',
+    './assets/images/real-decoction-pot-herbs.jpg',
+    './assets/images/real-disease-diet-plate.jpg',
+    './assets/images/real-dual-track-clinic.jpg',
+    './assets/images/real-imaging-report-clinic.jpg',
+    './assets/images/real-pediatric-tuina-hand.jpg',
+    './assets/images/real-tcm-ancient-library.jpg',
+    './assets/images/real-zhuyu-body-circulation.jpg',
     './assets/images/tcm-abdominal-pulse.jpg',
     './assets/images/tcm-baidamingyi-scroll.jpg',
     './assets/images/tcm-bonesetting-spine.jpg',
@@ -332,7 +355,7 @@
         pct: 100,
         status: ok ? 'done' : 'partial',
         msg: ok
-          ? `✅ 全站 ${total} 个核心模块与 49 幅高清图谱已全部存入本机离线缓存！飞机上/断网均可 100% 秒开。`
+          ? `✅ 全站 ${total} 个核心模块与 72 幅高清真人/医学图谱已全部存入本机离线缓存！飞机上/断网均可 100% 秒开。`
           : `⚠ 已缓存 ${total - failed}/${total} 个文件（${failed} 个受网络波动影响，可稍后再次点击一键补齐）。`
       });
     }

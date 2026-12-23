@@ -432,6 +432,7 @@
     quizzes: 192,
     wanChars: '270.2',
     totalSvg: 86,
+    totalImages: 72,
     std361Count: 361,
     ex24Count: 24,
     dongshiCount: 50,
@@ -621,7 +622,21 @@
       { src: 'assets/images/west-firstaid-cpr-home.jpg', title: '家庭急救CPR·药箱·海姆立克图', sys: 'firstaid', tag: '急救 · 分诊' },
       { src: 'assets/images/tcm-otc-medicine-cabinet.jpg', title: '家庭常备80种经典OTC中成药匣', sys: 'otc', tag: '中成药 · 避坑' },
       { src: 'assets/images/tcm-tongue-pulse-craft.jpg', title: '中医望舌四维自检与三指切脉图', sys: 'tongue', tag: '四诊 · 舌脉' },
-      { src: 'assets/images/west-lab-triage-guide.jpg', title: '常见化验单判读与医院智能导诊', sys: 'labcalc', tag: '检验 · 导诊' }
+      { src: 'assets/images/west-lab-triage-guide.jpg', title: '常见化验单判读与医院智能导诊', sys: 'labcalc', tag: '检验 · 导诊' },
+      { src: 'assets/images/meridian-real-lr.jpg', title: '足厥阴肝经·写实真人循行图', sys: 'meridians', tag: '真人 · 肝经', meridianTab: 'atlas361', meridianId: 'LR' },
+      { src: 'assets/images/meridian-real-gb.jpg', title: '足少阳胆经·写实真人敲胆经图', sys: 'meridians', tag: '真人 · 胆经', meridianTab: 'atlas361', meridianId: 'GB' },
+      { src: 'assets/images/meridian-real-bl.jpg', title: '足太阳膀胱经·写实真人双背俞图', sys: 'meridians', tag: '真人 · 膀胱经', meridianTab: 'atlas361', meridianId: 'BL' },
+      { src: 'assets/images/meridian-real-st.jpg', title: '足阳明胃经·写实真人正面循行图', sys: 'meridians', tag: '真人 · 胃经', meridianTab: 'atlas361', meridianId: 'ST' },
+      { src: 'assets/images/meridian-real-lu.jpg', title: '手太阴肺经·写实真人手臂循行图', sys: 'meridians', tag: '真人 · 肺经', meridianTab: 'atlas361', meridianId: 'LU' },
+      { src: 'assets/images/meridian-real-gv.jpg', title: '督脉脊柱中线·写实真人循行图', sys: 'meridians', tag: '真人 · 督脉', meridianTab: 'atlas361', meridianId: 'GV' },
+      { src: 'assets/images/real-pediatric-tuina-hand.jpg', title: '小儿推拿真人手掌与手背特写图', sys: 'meridians', tag: '真人 · 儿推', meridianTab: 'pedholo' },
+      { src: 'assets/images/real-abdomen-nine-zones.jpg', title: '仲景经方十腹证真人九区触诊图', sys: 'classics', tag: '真人 · 腹诊', classicsTab: 'ancient' },
+      { src: 'assets/images/real-zhuyu-body-circulation.jpg', title: '《医林改错》全身五区活血真人图', sys: 'classics', tag: '真人 · 逐瘀', classicsTab: 'ancient' },
+      { src: 'assets/images/real-tcm-ancient-library.jpg', title: '中华历代中医古籍藏经阁(169部)', sys: 'classics', tag: '古籍 · 169部', classicsTab: 'ancient' },
+      { src: 'assets/images/real-decoction-pot-herbs.jpg', title: '传统砂锅煎药与60味特殊煎法图', sys: 'classics', tag: '实拍 · 煎药', classicsTab: 'ancient' },
+      { src: 'assets/images/real-imaging-report-clinic.jpg', title: 'CT/B超/胃肠镜吓人术语白话翻译', sys: 'imaging', tag: '报告 · 防筛' },
+      { src: 'assets/images/real-dual-track-clinic.jpg', title: '24大慢病中西医同病同屏对照卡', sys: 'dualtrack', tag: '中西 · 同屏' },
+      { src: 'assets/images/real-disease-diet-plate.jpg', title: '16大慢病每日三餐红黄绿灯膳食', sys: 'diet', tag: '膳食 · 三灯' }
     ];
 
     const lv = state.progress && state.progress.lastVisited;
@@ -645,8 +660,8 @@
               <div class="stat-label">全学科覆盖（西医 ${S.westCount} 门 + 中医 ${S.tcmCount} 门）</div>
             </div>
             <div class="stat-box">
-              <div class="stat-num">${featuredAtlases.length} + ${S.totalSvg} 幅</div>
-              <div class="stat-label">高清医学/本草彩图 + 精准中文矢量原理图</div>
+              <div class="stat-num">${S.totalImages || 72} + ${S.totalSvg} 幅</div>
+              <div class="stat-label">高清真人经络/医学实拍彩图 + 精准中文矢量图</div>
             </div>
             <div class="stat-box">
               <div class="stat-num">${S.totalAcupoints} 穴 · 14正经</div>
@@ -733,9 +748,9 @@
           </div>
         </div>
         <div class="home-meridian-visuals">
-          <div class="home-meridian-imgcard" data-go-meridian="atlas361">
-            <img src="assets/images/tcm-meridian-361-atlas.jpg" alt="十四正经361穴铜人三视图" loading="lazy" />
-            <span>十四正经 361 穴三视图长卷</span>
+          <div class="home-meridian-imgcard" data-jump-meridian="GB">
+            <img src="assets/images/meridian-real-gb.jpg" alt="足少阳胆经写实真人循行图" loading="lazy" />
+            <span>15经逐经写实真人循行图谱</span>
           </div>
           <div class="home-meridian-imgcard" data-go-meridian="chenwu">
             <img src="assets/images/tcm-chen-wu-acupuressure.jpg" alt="敲胆经与压心包经循经指压图" loading="lazy" />
@@ -776,17 +791,17 @@
       <section class="section-block">
         <div class="section-header-row">
           <div>
-            <h3>全站 ${featuredAtlases.length} 幅高清医学与本草教学图谱长廊（点击直达对应图文精讲）</h3>
-            <p>配合站内 ${S.totalSvg} 幅精准中文矢量机制图，全屏灯箱可放大细看每一个解剖与辨证细节</p>
+            <h3>全站 ${S.totalImages || 72} 幅高清医学、真人经络与实拍教学图谱精选长廊（点击直达精讲）</h3>
+            <p>内含 15 经逐经写实真人循行图 ＋ 小儿推拿/腹诊/活血真人实景 ＋ ${S.totalSvg} 幅精准中文矢量图，全屏灯箱可放大细看</p>
           </div>
           <button class="btn-outline" data-go-view="tools">进入全科中药/方剂/穴位/检验大词典（${S.totalDict}词条） →</button>
         </div>
         <div class="atlas-gallery">
           ${featuredAtlases.map(item => `
-            <div class="atlas-thumb" ${item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`))}>
+            <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage', 'imaging', 'dualtrack', 'diet'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`)))}>
               <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
               <div class="atlas-thumb-meta">
-                <span class="tag ${item.sys === 'western' || item.sys === 'firstaid' || item.sys === 'labcalc' ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
+                <span class="tag ${['western', 'firstaid', 'labcalc', 'imaging'].includes(item.sys) ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue', 'dualtrack', 'diet'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
                 <div class="atlas-thumb-title">${escHtml(item.title)}</div>
               </div>
             </div>
@@ -2064,15 +2079,41 @@
             <div class="meridian-flow-box">
               <strong>🧭 经脉循行主线：</strong>${escHtml(activeGroup.flow)}
             </div>
-            ${vecSvg ? `
-              <div class="meridian-svg-wrap" data-lightbox-mvec="${escHtml(activeGroup.id)}" data-lightbox-title="${escHtml(activeGroup.name)}循行与要穴矢量路径图">
-                ${vecSvg}
-                <div class="meridian-svg-hint">
-                  <span>📐 逐经专属中文矢量循行图 · 红色节点为高频核心特定穴</span>
-                  <span>🔍 点击全屏放大查看</span>
+            ${(() => {
+              const realPhotoMap = {
+                LU: 'assets/images/meridian-real-lu.jpg', LI: 'assets/images/meridian-real-li.jpg',
+                ST: 'assets/images/meridian-real-st.jpg', SP: 'assets/images/meridian-real-sp.jpg',
+                HT: 'assets/images/meridian-real-ht.jpg', SI: 'assets/images/meridian-real-si.jpg',
+                BL: 'assets/images/meridian-real-bl.jpg', KI: 'assets/images/meridian-real-ki.jpg',
+                PC: 'assets/images/meridian-real-pc.jpg', TE: 'assets/images/meridian-real-te.jpg',
+                GB: 'assets/images/meridian-real-gb.jpg', LR: 'assets/images/meridian-real-lr.jpg',
+                GV: 'assets/images/meridian-real-gv.jpg', CV: 'assets/images/meridian-real-cv.jpg',
+                EX: 'assets/images/meridian-real-ex.jpg'
+              };
+              const realImg = realPhotoMap[activeGroup.id];
+              return `
+                <div class="meridian-dual-visual">
+                  ${realImg ? `
+                    <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(realImg)}" data-lightbox-title="${escHtml(activeGroup.name)} · 写实真人人体循行图谱" data-lightbox-caption="${escHtml(activeGroup.flow)}（提示：真人体表发光路径直观呈现经脉所经解剖区域，精细毫厘取穴请结合下方国标 GB/T 12346 骨度分寸定位。）">
+                      <img src="${escHtml(realImg)}" alt="${escHtml(activeGroup.name)}写实真人人体经络循行图" />
+                      <div class="meridian-svg-hint">
+                        <span>🧍 写实真人人体经脉体表循行图（直观对照自身找部位）</span>
+                        <span>🔍 点击全屏放大</span>
+                      </div>
+                    </div>
+                  ` : ''}
+                  ${vecSvg ? `
+                    <div class="meridian-svg-wrap" style="margin:0;" data-lightbox-mvec="${escHtml(activeGroup.id)}" data-lightbox-title="${escHtml(activeGroup.name)}循行与要穴中文速记图">
+                      ${vecSvg}
+                      <div class="meridian-svg-hint">
+                        <span>📐 零错字中文要穴顺序速记图 · 红点为高频核心特定穴</span>
+                        <span>🔍 点击放大</span>
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
-              </div>
-            ` : ''}
+              `;
+            })()}
           </div>
         ` : ''}
 

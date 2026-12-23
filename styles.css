@@ -5000,6 +5000,57 @@ body.dark-mode .hbv-cell-btn.neg {
   gap: 14px;
 }
 
+.meridian-dual-visual {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.meridian-real-photo-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: zoom-in;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.meridian-real-photo-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-2);
+  box-shadow: var(--shadow-md);
+}
+
+.meridian-real-photo-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 16 / 9;
+}
+
+.meridian-dual-visual .meridian-svg-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body.dark-mode .meridian-real-photo-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+
+@media (max-width: 960px) {
+  .meridian-dual-visual {
+    grid-template-columns: 1fr;
+  }
+}
+
 .offline-progress-wrap {
   margin-top: 8px;
 }

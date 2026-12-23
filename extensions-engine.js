@@ -190,10 +190,16 @@
     }
 
     return `
-      <div class="meridian-overview-card" style="margin-bottom:16px;">
-        <h2 style="margin:0 0 6px;font-size:21px;color:#1e3a8a;">🩻 ${escHtml(ip.meta?.title)}</h2>
-        <div style="font-size:13.3px;color:var(--text-muted);margin-bottom:8px;">${escHtml(ip.meta?.subtitle)}</div>
-        <div class="cw-safety-alert" style="margin:0;padding:10px 14px;font-size:12.8px;">${fmtRich(ip.meta?.disclaimer)}</div>
+      <div class="cw-hero-grid" style="margin-bottom:16px;">
+        <div class="cw-hero-img" data-lightbox-img="assets/images/real-imaging-report-clinic.jpg" data-lightbox-title="检查报告白话翻译与全龄防癌体检" data-lightbox-caption="覆盖 CT / MRI / B 超 / 胃肠镜 / 心电图 / 病理 58 项高频术语红黄绿灯白话解惑与 20–80 岁循证防癌筛查避坑。">
+          <img src="assets/images/real-imaging-report-clinic.jpg" alt="现代三甲医院影像科与检查报告解读实拍图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker" style="background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;">🩻 CT / MRI / B超 / 胃肠镜 58 项红黄绿灯 · 0–80岁防筛疫苗 · 看病一页纸</span>
+          <h2 style="margin:0 0 6px;font-size:21px;color:#1e3a8a;">${escHtml(ip.meta?.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(ip.meta?.subtitle)}</div>
+          <div class="cw-safety-alert" style="margin:0;padding:8px 12px;font-size:12.5px;">${fmtRich(ip.meta?.disclaimer)}</div>
+        </div>
       </div>
 
       <div class="meridian-subtabs" style="margin-bottom:16px;">
@@ -230,10 +236,16 @@
     const active = list.find((d) => d.id === state.dualActiveId) || list[0];
 
     return `
-      <div class="meridian-overview-card" style="margin-bottom:16px;">
-        <h2 style="margin:0 0 6px;font-size:21px;color:#4c1d95;">⚖️ ${escHtml(dt.meta?.title)}</h2>
-        <div style="font-size:13.3px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dt.meta?.subtitle)}</div>
-        <div style="font-size:13.4px;line-height:1.68;"><strong>核心原则：</strong>${fmtRich(dt.meta?.principle)}</div>
+      <div class="cw-hero-grid" style="margin-bottom:16px;">
+        <div class="cw-hero-img" data-lightbox-img="assets/images/real-dual-track-clinic.jpg" data-lightbox-title="24 大高频慢病中西医同病同屏对照决策卡" data-lightbox-caption="左栏协和西医循证检查用药规范 × 右栏岐黄经方奇穴与陈玉琴指压 × 底栏中西协同黄金时机。">
+          <img src="assets/images/real-dual-track-clinic.jpg" alt="现代西医听诊器血压计与传统中医脉枕本草同屏实拍图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker" style="background:#f5f3ff;color:#4c1d95;border-color:#ddd6fe;">⚖️ 24 大高频慢病 × 96 证型 · 左栏西医指南 × 右栏经方奇穴 × 底栏协同红线</span>
+          <h2 style="margin:0 0 6px;font-size:21px;color:#4c1d95;">${escHtml(dt.meta?.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dt.meta?.subtitle)}</div>
+          <div style="font-size:13.3px;line-height:1.68;"><strong>核心原则：</strong>${fmtRich(dt.meta?.principle)}</div>
+        </div>
       </div>
 
       <div class="filter-toolbar" style="margin-bottom:12px;">
@@ -369,10 +381,16 @@
     const active = filtered.find((d) => d.id === state.dietActiveId) || filtered[0];
 
     return `
-      <div class="meridian-overview-card" style="margin-bottom:16px;">
-        <h2 style="margin:0 0 6px;font-size:21px;color:#14532d;">🥗 ${escHtml(dd.meta?.title)}</h2>
-        <div style="font-size:13.3px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dd.meta?.subtitle)}</div>
-        <div style="font-size:13.2px;color:#78350f;"><strong>营养安全提示：</strong>${fmtRich(dd.meta?.note)}</div>
+      <div class="cw-hero-grid" style="margin-bottom:16px;">
+        <div class="cw-hero-img" data-lightbox-img="assets/images/real-disease-diet-plate.jpg" data-lightbox-title="16 大慢病与特殊人群每日三餐红黄绿灯饮食库" data-lightbox-caption="紧贴中国家庭买菜做饭实景：全谷杂粮、优质鱼蛋白、深绿叶菜、控盐勺与适体茶饮，绿黄红三灯一眼避雷。">
+          <img src="assets/images/real-disease-diet-plate.jpg" alt="中国家庭科学控盐均衡膳食实拍图" />
+        </div>
+        <div>
+          <span class="home-meridian-kicker">🥗 16 大慢病饮食红黑榜 · 96绿/80黄/96红 · 48条谣言辟谣 · 精确一日食单</span>
+          <h2 style="margin:0 0 6px;font-size:21px;color:#14532d;">${escHtml(dd.meta?.title)}</h2>
+          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dd.meta?.subtitle)}</div>
+          <div style="font-size:13.1px;color:#78350f;"><strong>营养安全提示：</strong>${fmtRich(dd.meta?.note)}</div>
+        </div>
       </div>
 
       <div class="filter-toolbar" style="margin-bottom:12px;">
@@ -488,9 +506,15 @@
       });
 
       bodyHtml = `
-        <div class="meridian-overview-card" style="margin-bottom:14px;">
-          <h2 style="margin:0 0 6px;font-size:20.5px;color:#7c2d12;">📚 中华历代中医古籍藏经阁名录（全录 ${books.length} 部 · 其中 ${imaCount} 部同步收录于您的 ima《中医藏书》）</h2>
-          <div style="font-size:13.3px;color:var(--text-muted);line-height:1.68;">${fmtRich(sup.meta?.imaNote || '横跨先秦两汉至清末民国两千五百年，涵盖医经、伤寒金匮、本草、方书、温病、针灸、脉腹诊、妇儿外科、名家医案与养生运气十大门类，点击任意古书底部按钮可直达站内对应精编正文或经方库！')}</div>
+        <div class="cw-hero-grid" style="margin-bottom:14px;">
+          <div class="cw-hero-img" data-lightbox-img="assets/images/real-tcm-ancient-library.jpg" data-lightbox-title="中华历代中医古籍藏经阁名录（169部）" data-lightbox-caption="横跨先秦两汉至清末民国两千五百年传世医籍，其中 159 部同步实地核实收录于您的腾讯 ima《中医藏书》知识库。">
+            <img src="assets/images/real-tcm-ancient-library.jpg" alt="中华历代中医古籍藏经阁中式书房与百子药柜实拍图" />
+          </div>
+          <div>
+            <span class="home-meridian-kicker">📚 先秦两汉至清末民国 · 6大朝代 × 10大门类 · 同步标示 ima《中医藏书》159 部在库</span>
+            <h2 style="margin:0 0 6px;font-size:20.5px;color:#7c2d12;">中华历代中医古籍藏经阁名录（全录 ${books.length} 部 · ima在库 ${imaCount} 部）</h2>
+            <div style="font-size:13.3px;color:var(--text-muted);line-height:1.68;">${fmtRich(sup.meta?.imaNote || '')}</div>
+          </div>
         </div>
 
         <div class="filter-toolbar" style="margin-bottom:10px;">
@@ -539,25 +563,47 @@
       const fsup = sup.fourSupplements || {};
       const mod = fsup[sub];
       const vecKeyMap = {
-        yuanyundong: { key: 'YUAN_YUNDONG_CIRCLE', title: '彭子益《圆运动的古中医学》中气旋转四象圆运动示意图' },
-        yilingaicuo: { key: 'ZHUYU_BODY_MAP', title: '王清任《医林改错》五大逐瘀汤与补阳还五汤全身分部位活血地图' },
-        abdomenDiag: { key: 'ABDOMEN_DIAG_MAP', title: '仲景经方腹诊触压十证九区定位与急腹症红线图' }
+        yuanyundong: { key: 'YUAN_YUNDONG_CIRCLE', photo: 'assets/images/tcm-neijing-cosmos.jpg', photoCap: '中气旋转 · 天人升降圆运动意象图谱', title: '彭子益《圆运动的古中医学》中气旋转四象圆运动示意图' },
+        yilingaicuo: { key: 'ZHUYU_BODY_MAP', photo: 'assets/images/real-zhuyu-body-circulation.jpg', photoCap: '写实真人全身五区活血化瘀分布实景图（头面 → 胸中血府 → 膈下肝脾 → 少腹盆腔 → 四肢经络）', title: '王清任《医林改错》五大逐瘀汤与补阳还五汤全身分部位活血地图' },
+        abdomenDiag: { key: 'ABDOMEN_DIAG_MAP', photo: 'assets/images/real-abdomen-nine-zones.jpg', photoCap: '写实真人平卧屈膝腹部九区三指切按示范图（直观对应右胁下胸胁苦满、心下痞、脐周与小腹急结）', title: '仲景经方腹诊触压十证九区定位与急腹症红线图' },
+        decoctionRules: { key: null, photo: 'assets/images/real-decoction-pot-herbs.jpg', photoCap: '传统砂锅煎药与特殊炮制实拍图（纱布包煎、贝壳先煎、薄荷后下、阿胶烊化、药粉冲服全览）', title: '中药传统砂锅煎药与六大特殊煎煮实拍图' }
       };
       const vk = vecKeyMap[sub];
       if (!mod) {
         bodyHtml = `<div class="info-card">该补遗专题加载中…</div>`;
       } else {
         bodyHtml = `
-          <div class="meridian-overview-card" style="margin-bottom:16px;">
-            <h2 style="margin:0 0 6px;font-size:21px;color:#7c2d12;">${escHtml(mod.title)}</h2>
-            <div style="font-size:13.4px;color:var(--text-muted);margin-bottom:8px;">${escHtml(mod.subtitle)}</div>
-            <div style="font-size:13.8px;line-height:1.72;">${fmtRich(mod.overview)}</div>
-          </div>
+          ${vk && vk.photo && !vk.key ? `
+            <div class="cw-hero-grid" style="margin-bottom:16px;">
+              <div class="cw-hero-img" data-lightbox-img="${escHtml(vk.photo)}" data-lightbox-title="${escHtml(vk.title)}" data-lightbox-caption="${escHtml(vk.photoCap)}">
+                <img src="${escHtml(vk.photo)}" alt="${escHtml(vk.title)}" />
+              </div>
+              <div>
+                <h2 style="margin:0 0 6px;font-size:21px;color:#7c2d12;">${escHtml(mod.title)}</h2>
+                <div style="font-size:13.3px;color:var(--text-muted);margin-bottom:8px;">${escHtml(mod.subtitle)}</div>
+                <div style="font-size:13.7px;line-height:1.72;">${fmtRich(mod.overview)}</div>
+              </div>
+            </div>
+          ` : `
+            <div class="meridian-overview-card" style="margin-bottom:16px;">
+              <h2 style="margin:0 0 6px;font-size:21px;color:#7c2d12;">${escHtml(mod.title)}</h2>
+              <div style="font-size:13.4px;color:var(--text-muted);margin-bottom:8px;">${escHtml(mod.subtitle)}</div>
+              <div style="font-size:13.8px;line-height:1.72;">${fmtRich(mod.overview)}</div>
+            </div>
+          `}
 
-          ${vk && vecs2[vk.key] ? `
-            <div class="meridian-svg-wrap" style="margin-bottom:18px;" data-lightbox-cvec="${vk.key}" data-lightbox-title="${escHtml(vk.title)}">
-              ${vecs2[vk.key]}
-              <div class="meridian-svg-hint"><span>📐 ${escHtml(vk.title)}</span><span>🔍 点击放大</span></div>
+          ${vk && vk.key && vecs2[vk.key] ? `
+            <div class="meridian-dual-visual" style="margin-bottom:18px;">
+              ${vk.photo ? `
+                <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(vk.photo)}" data-lightbox-title="${escHtml(mod.title)}" data-lightbox-caption="${escHtml(vk.photoCap)}">
+                  <img src="${escHtml(vk.photo)}" alt="${escHtml(vk.photoCap)}" />
+                  <div class="meridian-svg-hint"><span>🧍 ${escHtml(vk.photoCap.slice(0, 26))}…</span><span>🔍 点击放大</span></div>
+                </div>
+              ` : ''}
+              <div class="meridian-svg-wrap" style="margin:0;" data-lightbox-cvec="${vk.key}" data-lightbox-title="${escHtml(vk.title)}">
+                ${vecs2[vk.key]}
+                <div class="meridian-svg-hint"><span>📐 中文原理与方证速记图</span><span>🔍 点击放大</span></div>
+              </div>
             </div>
           ` : ''}
 
@@ -840,8 +886,8 @@
       <section class="meridian-article-card" id="offlinePackSection">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
           <div>
-            <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">📥 一键全站离线包下载（49幅高清瘦身彩图 ＋ 72卷 260 万字全库）</h2>
-            <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">49 幅高清图谱已视觉无损瘦身 80.5%（仅 5.54 MB），整站离线总计仅 ~17 MB；点一次存满本机后，坐飞机、高铁或无网山区 100% 秒开！</div>
+            <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">📥 一键全站离线包下载（72幅真人与医学瘦身彩图 ＋ 72卷 270 万字全库）</h2>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">72 幅高清医学与写实真人经络图谱已视觉无损瘦身 80%+（合计仅 7.09 MB），整站离线总计仅 ~18.5 MB；点一次存满本机后，坐飞机、高铁或无网山区 100% 秒开！</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-classics" data-download-offline="1" id="offlineStartBtn">📥 一键缓存全站离线包</button>
