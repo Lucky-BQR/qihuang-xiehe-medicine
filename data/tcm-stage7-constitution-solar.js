@@ -34,6 +34,18 @@ window.MED_DATA.tcmStage7Constitution = [
           '**一日十二时辰微节律**：将古老子午流注转化为现代职场与学习场景可落地的午时小憩、工间微导引、申时饮水与亥时断屏养阴方案，让治未病融入每日呼吸起居。'
         ]
       },
+      {
+        type: 'image',
+        src: 'assets/images/real-baduanjin-1-4.jpg',
+        title: '健身气功 · 八段锦第 1–4 式真人动作示范分解图',
+        caption: '左上① 双手托天理三焦（通调上中下三焦气机）｜右上② 左右开弓似射雕（宣发肺气、舒展肩背）｜左下③ 调理脾胃须单举（一升一降和畅中焦）｜右下④ 五劳七伤往后瞧（缓解颈椎僵硬、调神降火）。动作须柔和连贯、自然呼吸切忌憋气。'
+      },
+      {
+        type: 'image',
+        src: 'assets/images/real-baduanjin-5-8.jpg',
+        title: '健身气功 · 八段锦第 5–8 式真人动作示范分解图',
+        caption: '左上⑤ 摇头摆尾去心火（交通心肾、清降虚烦）｜右上⑥ 两手攀足固肾腰（牵拉膀胱经与督脉，腰椎间盘急性突出与高血压患者宜缓不宜深弯）｜左下⑦ 攒拳怒目增气力（疏泄肝气、强筋壮力）｜右下⑧ 背后七颠百病消（轻震督脉、回阳归元）。'
+      },
       { type: 'svg', diagramId: 'tcm-nine-constitutions' },
       { type: 'svg', diagramId: 'tcm-24-solar-terms' },
       { type: 'svg', diagramId: 'tcm-baduanjin-guide' }

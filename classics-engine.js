@@ -478,6 +478,21 @@
                 <span class="acu-special-tag">${escHtml(activeTh.tagline)}</span>
               </div>
               <div class="meridian-flow-box"><strong>核心机理：</strong>${fmtRich(activeTh.principle)}</div>
+              ${(() => {
+                const extPhotoMap = {
+                  moxa: { src: 'assets/images/real-ext-moxa.jpg', title: '安全温和悬灸（足三里）真人规范操作示范', cap: '艾条燃端距皮肤约 2.5–3 cm 温和悬灸，施术者另一手食中指轻放穴旁实时感受皮温，严防糖尿病神经病变者或长辈低温烫伤。' },
+                  guasha: { src: 'assets/images/real-ext-guasha.jpg', title: '背部膀胱经 45° 单向刮痧真人规范示范', cap: '涂足量刮痧油后以 45° 倾角沿脊柱两侧膀胱经由上向下单向轻柔刮拭，切忌来回暴力干刮与直接硬磕棘突骨面，出痧即止。' },
+                  cupping: { src: 'assets/images/real-ext-cupping.jpg', title: '背部玻璃火罐安全留罐分布真人示范', cap: '沿脊柱双侧肩胛间与腰背肌丰厚区对称留罐（严密避开脊柱骨突、皮肤破损与颈前大血管），每次留罐 5–10 分钟防起水疱。' }
+                };
+                const ep = extPhotoMap[activeTh.id];
+                if (!ep) return '';
+                return `
+                  <div class="meridian-real-photo-card" style="margin:12px 0 14px;max-width:740px;" data-lightbox-img="${ep.src}" data-lightbox-title="${escHtml(ep.title)}" data-lightbox-caption="${escHtml(ep.cap)}">
+                    <img src="${ep.src}" alt="${escHtml(ep.title)}" loading="lazy" />
+                    <div class="meridian-svg-hint"><span>🧍 真人规范示范：${escHtml(ep.title)}</span><span>🔍 点击放大</span></div>
+                  </div>
+                `;
+              })()}
               ${activeTh.id === 'fivetones' ? `
                 <div class="fivetone-studio">
                   <div>
@@ -519,6 +534,26 @@
               <div class="acu-pair-row" style="margin-top:10px;"><strong>🌿 术后护理要点：</strong>${fmtRich(activeTh.aftercare)}</div>
             </section>
           ` : ''}
+
+          <section class="meridian-article-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div>
+                <h2 style="margin:0;font-size:20px;color:#14532d;">🧘 传统导引 · 健身气功八段锦全套八式真人示范跟练</h2>
+                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">点击任一四联高清大图全屏放大，全家人每日早晚各练 10 分钟（调三焦、疏肝胆、强脾胃、固肾腰）！</div>
+              </div>
+              <button class="btn-outline" data-jump-system="tcm" data-jump-course="tcm-constitution-solar">📖 查看八段锦呼吸与细节全表 →</button>
+            </div>
+            <div class="cw-vectors-2col">
+              <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-baduanjin-1-4.jpg" data-lightbox-title="健身气功·八段锦第 1–4 式真人示范分解" data-lightbox-caption="左上① 双手托天理三焦｜右上② 左右开弓似射雕｜左下③ 调理脾胃须单举｜右下④ 五劳七伤往后瞧。动作柔和连贯，呼吸自然深长不憋气。">
+                <img src="assets/images/real-baduanjin-1-4.jpg" alt="八段锦第1至4式真人示范分解图" loading="lazy" />
+                <div class="meridian-svg-hint"><span>①托天理三焦 · ②左右开弓 · ③调理脾胃 · ④往后瞧</span><span>🔍 点击放大</span></div>
+              </div>
+              <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-baduanjin-5-8.jpg" data-lightbox-title="健身气功·八段锦第 5–8 式真人示范分解" data-lightbox-caption="左上⑤ 摇头摆尾去心火｜右上⑥ 两手攀足固肾腰｜左下⑦ 攒拳怒目增气力｜右下⑧ 背后七颠百病消。腰椎间盘急性突出及严重高血压者慎做深弯腰。">
+                <img src="assets/images/real-baduanjin-5-8.jpg" alt="八段锦第5至8式真人示范分解图" loading="lazy" />
+                <div class="meridian-svg-hint"><span>⑤摇头摆尾 · ⑥两手攀足 · ⑦攒拳怒目 · ⑧背后七颠</span><span>🔍 点击放大</span></div>
+              </div>
+            </div>
+          </section>
 
           <section class="meridian-article-card">
             <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">📋 20 种居家常见病症外治联合速查处方表</h2>
@@ -964,6 +999,25 @@
           <div class="meridian-svg-hint"><span>📐 CPR + AED + 海姆立克 + 卒中 FAST 总图</span><span>🔍 点击放大</span></div>
         </div>
       ` : ''}
+
+      <!-- 家庭黄金三大救命动作真人实拍速览（危急时刻看图比看字快十倍） -->
+      <section class="meridian-article-card" style="margin-bottom:18px;">
+        <h3 style="margin:0 0 10px;font-size:17px;color:#991b1b;">🚨 家庭黄金三大救命动作真人实拍示范（点击任一图即刻全屏放大）</h3>
+        <div class="cards-grid-3">
+          <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-firstaid-cpr.jpg" data-lightbox-title="成人心肺复苏 CPR 胸外按压标准体位真人示范" data-lightbox-caption="双掌根交叠置于两乳头连线中点（胸骨下半段），双臂完全伸直垂直地面，用力快速按压（深度 5–6 cm、频率 100–120 次/分）并让胸廓完全回弹。">
+            <img src="assets/images/real-firstaid-cpr.jpg" alt="成人CPR胸外按压垂直发力真人示范图" loading="lazy" />
+            <div class="meridian-svg-hint"><span>① 成人 CPR 垂直按压体位</span><span>🔍 放大</span></div>
+          </div>
+          <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-firstaid-heimlich-adult.jpg" data-lightbox-title="成人海姆立克“剪刀石头布”腹部冲击真人示范" data-lightbox-caption="背后弓步站稳环抱患者，一手握拳拇指侧顶于肚脐上方两横指（远离剑突），另一手包拳快速向内上方（J 形）连续冲击直至异物排出。">
+            <img src="assets/images/real-firstaid-heimlich-adult.jpg" alt="成人海姆立克腹部冲击真人示范图" loading="lazy" />
+            <div class="meridian-svg-hint"><span>② 成人海姆立克站姿冲击</span><span>🔍 放大</span></div>
+          </div>
+          <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-firstaid-heimlich-child.jpg" data-lightbox-title="婴幼儿拍背 × 儿童海姆立克急救双视真人示范" data-lightbox-caption="左（1岁以下婴儿）：头低脚高俯卧于前臂托住下颌，掌根叩击两肩胛骨间 5 次；右（1岁以上大童）：施救者单膝跪地齐平腰部行脐上向内上方冲击。">
+            <img src="assets/images/real-firstaid-heimlich-child.jpg" alt="婴儿拍背与儿童海姆立克双视真人示范图" loading="lazy" />
+            <div class="meridian-svg-hint"><span>③ 婴幼儿与儿童气道异物急救</span><span>🔍 放大</span></div>
+          </div>
+        </div>
+      </section>
 
       <div class="fa-scene-grid">
         ${trees.map((tr) => `

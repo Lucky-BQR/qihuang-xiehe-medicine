@@ -1,5 +1,5 @@
 // 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（仅在 HTTP/HTTPS 线上模式启用，本地双击 file:// 自动跳过）
-const CACHE_NAME = 'qihuang-xiehe-v270';
+const CACHE_NAME = 'qihuang-xiehe-v280';
 const CORE_SHELL = [
   './',
   './index.html',

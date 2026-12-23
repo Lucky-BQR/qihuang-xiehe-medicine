@@ -430,9 +430,9 @@
     classics: 502,
     deepTopics: 252,
     quizzes: 192,
-    wanChars: '270.2',
+    wanChars: '272.6',
     totalSvg: 86,
-    totalImages: 72,
+    totalImages: 82,
     std361Count: 361,
     ex24Count: 24,
     dongshiCount: 50,
@@ -636,7 +636,11 @@
       { src: 'assets/images/real-decoction-pot-herbs.jpg', title: '传统砂锅煎药与60味特殊煎法图', sys: 'classics', tag: '实拍 · 煎药', classicsTab: 'ancient' },
       { src: 'assets/images/real-imaging-report-clinic.jpg', title: 'CT/B超/胃肠镜吓人术语白话翻译', sys: 'imaging', tag: '报告 · 防筛' },
       { src: 'assets/images/real-dual-track-clinic.jpg', title: '24大慢病中西医同病同屏对照卡', sys: 'dualtrack', tag: '中西 · 同屏' },
-      { src: 'assets/images/real-disease-diet-plate.jpg', title: '16大慢病每日三餐红黄绿灯膳食', sys: 'diet', tag: '膳食 · 三灯' }
+      { src: 'assets/images/real-disease-diet-plate.jpg', title: '16大慢病每日三餐红黄绿灯膳食', sys: 'diet', tag: '膳食 · 三灯' },
+      { src: 'assets/images/real-baduanjin-1-4.jpg', title: '八段锦全套八式·真人示范跟练', sys: 'classics', tag: '真人 · 八段锦', classicsTab: 'external' },
+      { src: 'assets/images/real-firstaid-cpr.jpg', title: '成人胸外按压CPR·真人救命体位', sys: 'firstaid', tag: '真人 · CPR' },
+      { src: 'assets/images/real-firstaid-heimlich-adult.jpg', title: '海姆立克气道异物·真人急救图', sys: 'firstaid', tag: '真人 · 急救' },
+      { src: 'assets/images/real-chenwu-gallbladder.jpg', title: '陈玉琴坐姿敲胆经·真人动作示范', sys: 'meridians', tag: '真人 · 敲胆经', meridianTab: 'chenwu' }
     ];
 
     const lv = state.progress && state.progress.lastVisited;
@@ -2091,26 +2095,46 @@
                 EX: 'assets/images/meridian-real-ex.jpg'
               };
               const realImg = realPhotoMap[activeGroup.id];
+              const ptsAll = activeGroup.points || [];
+              const specialPts = ptsAll.filter((p) => Array.isArray(p.special) && p.special.length);
+              const keyPts = (specialPts.length >= 6 ? specialPts : [...specialPts, ...ptsAll.filter((p) => !specialPts.includes(p))]).slice(0, 8);
               return `
                 <div class="meridian-dual-visual">
                   ${realImg ? `
                     <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(realImg)}" data-lightbox-title="${escHtml(activeGroup.name)} · 写实真人人体循行图谱" data-lightbox-caption="${escHtml(activeGroup.flow)}（提示：真人体表发光路径直观呈现经脉所经解剖区域，精细毫厘取穴请结合下方国标 GB/T 12346 骨度分寸定位。）">
                       <img src="${escHtml(realImg)}" alt="${escHtml(activeGroup.name)}写实真人人体经络循行图" />
                       <div class="meridian-svg-hint">
-                        <span>🧍 写实真人人体经脉体表循行图（直观对照自身找部位）</span>
+                        <span>🧍 写实真人人体经脉循行图（直观对照自身找部位）</span>
                         <span>🔍 点击全屏放大</span>
                       </div>
                     </div>
                   ` : ''}
-                  ${vecSvg ? `
-                    <div class="meridian-svg-wrap" style="margin:0;" data-lightbox-mvec="${escHtml(activeGroup.id)}" data-lightbox-title="${escHtml(activeGroup.name)}循行与要穴中文速记图">
-                      ${vecSvg}
-                      <div class="meridian-svg-hint">
-                        <span>📐 零错字中文要穴顺序速记图 · 红点为高频核心特定穴</span>
-                        <span>🔍 点击放大</span>
+                  <div class="meridian-keypts-panel">
+                    <div class="meridian-keypts-head">
+                      <div>
+                        <strong>★ 本经高频核心要穴速览（点选一键定位下方详卡）</strong>
+                        <span>优先精选原/络/郄/合/俞/募等核心特定穴 · 共 ${ptsAll.length} 穴</span>
                       </div>
+                      ${vecSvg ? `<button class="btn-outline" style="padding:4px 10px;font-size:11.8px;" data-lightbox-mvec="${escHtml(activeGroup.id)}" data-lightbox-title="${escHtml(activeGroup.name)}循行顺序速记图">📐 查看循行简图</button>` : ''}
                     </div>
-                  ` : ''}
+                    <div class="meridian-keypts-grid">
+                      ${keyPts.map((kp, ki) => {
+                        const spTag = (kp.special && kp.special[0]) ? kp.special[0] : (kp.region || '要穴');
+                        const shortInd = String(kp.indications || '').replace(/\*\*/g, '').split(/[。；]/)[0].slice(0, 22);
+                        return `
+                          <button class="meridian-keypt-btn" data-quick-point="${escHtml(kp.name)}" title="点击在下方精准筛选 ${escHtml(kp.name)}">
+                            <div class="mkp-top">
+                              <span class="mkp-idx">${ki + 1}</span>
+                              <strong class="mkp-name">${escHtml(kp.name)}</strong>
+                              <span class="mkp-code">${escHtml(kp.code)}</span>
+                            </div>
+                            <div class="mkp-tag">${escHtml(spTag)}</div>
+                            <div class="mkp-desc">${escHtml(shortInd)}</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
                 </div>
               `;
             })()}
@@ -2225,10 +2249,20 @@
             </section>
           ` : ''}
 
-          <!-- 核心“一式三招＋二不”五大实操拆解卡片 -->
+          <!-- 核心“一式三招＋二不”五大实操拆解卡片 + 真人动作示范双联 -->
           ${moves.length ? `
             <section style="margin-bottom:24px;">
-              <h2 style="margin:0 0 12px;font-size:21px;color:#7c2d12;">二、陈玉琴 × 吴清忠核心「一式三招 ＋ 二不」实操全拆解（共 ${moves.length} 大支柱）</h2>
+              <h2 style="margin:0 0 12px;font-size:21px;color:#7c2d12;">二、陈玉琴 × 吴清忠核心「一式三招 ＋ 二不」真人示范与实操全拆解（共 ${moves.length} 大支柱）</h2>
+              <div class="cw-vectors-2col" style="margin-bottom:16px;">
+                <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-gallbladder.jpg" data-lightbox-title="陈玉琴「坐姿敲胆经」大腿外侧四点真人动作示范" data-lightbox-caption="坐姿平放或脚踏矮凳，虚拳沿大腿外侧正中线自环跳 → 风市 → 中渎 → 膝阳关由上而下轻敲，每日左右各 50 组（每组 4 拍），经期/孕期/23点后停敲。">
+                  <img src="assets/images/real-chenwu-gallbladder.jpg" alt="坐姿敲胆经大腿外侧四点真人示范图" loading="lazy" />
+                  <div class="meridian-svg-hint"><span>🧍 真人动作示范：坐姿敲胆经（环跳→风市→中渎→膝阳关）</span><span>🔍 点击放大</span></div>
+                </div>
+                <div class="meridian-real-photo-card" data-lightbox-img="assets/images/real-chenwu-pericardium.jpg" data-lightbox-title="陈玉琴「按压膻中 × 循经压心包经」真人动作双景示范" data-lightbox-caption="左：端坐或仰卧掌根轻揉两乳间正中膻中；右：拇指顺前臂掌侧正中线（两筋间内关至大陵/劳宫）由近端向掌心缓慢深按，倾听腹部水声流动感。">
+                  <img src="assets/images/real-chenwu-pericardium.jpg" alt="按压膻中与循经按压心包经真人示范图" loading="lazy" />
+                  <div class="meridian-svg-hint"><span>🧍 真人动作示范：轻揉膻中 × 拇指循压心包经</span><span>🔍 点击放大</span></div>
+                </div>
+              </div>
               <div class="cw-moves-grid">
                 ${moves.map((mv, idx) => `
                   <div class="cw-move-card">
@@ -3390,6 +3424,17 @@
     const mReg = target.closest('[data-m-region]');
     if (mReg) { state.meridianRegion = mReg.dataset.mRegion; render(); return; }
 
+    const quickPt = target.closest('[data-quick-point]');
+    if (quickPt) {
+      state.meridianRegion = '全部';
+      state.meridianSpecialOnly = false;
+      state.meridianKeyword = quickPt.dataset.quickPoint;
+      render();
+      const gridEl = document.querySelector('.acu-361-grid');
+      if (gridEl) gridEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
     if (target.closest('[data-m-special-toggle]')) { state.meridianSpecialOnly = !state.meridianSpecialOnly; render(); return; }
 
     const cwLvl = target.closest('[data-cw-level]');
@@ -3489,6 +3534,41 @@
     const ancCat = target.closest('[data-anc-cat]');
     if (ancCat) { state.ancientCat = ancCat.dataset.ancCat; render(); return; }
     if (target.closest('[data-anc-ima]')) { state.ancientImaOnly = !state.ancientImaOnly; render(); return; }
+    if (target.closest('[data-anc-excerpt]')) { state.ancientExcerptOnly = !state.ancientExcerptOnly; render(); return; }
+
+    const spkEx = target.closest('[data-speak-excerpt]');
+    if (spkEx && window.AUDIO_WELLNESS) {
+      const bid = spkEx.dataset.speakExcerpt;
+      const ex = window.ANCIENT_BOOK_EXCERPTS && window.ANCIENT_BOOK_EXCERPTS[bid];
+      if (ex) {
+        const txt = (ex.passages || []).map((p) => `${p.title}。${p.original}。白话精译：${p.translation}。临证落地：${p.clinicalUse}`).join('。') + (ex.readingPath ? `。读法建议：${ex.readingPath}` : '');
+        const r = window.AUDIO_WELLNESS.speakText(txt.replace(/\*\*/g, ''), ex.badge || '镇馆古籍精华');
+        showToast(r.msg);
+      }
+      return;
+    }
+
+    const fhBrief = target.closest('[data-fh-doctor-brief]');
+    if (fhBrief && window.EXTENSIONS_ENGINE && window.EXTENSIONS_ENGINE.buildDoctorBriefReport) {
+      const mid = fhBrief.dataset.fhDoctorBrief;
+      const m = (state.progress.familyHealth.members || []).find((x) => x.id === mid);
+      if (m) {
+        const rep = window.EXTENSIONS_ENGINE.buildDoctorBriefReport(m, DATA);
+        state._lastDoctorBriefText = rep.plainText;
+        openLightbox({ svgHtml: rep.html, title: `📄 ${m.name} · 三甲医院门诊复诊健康摘要单`, caption: '支持点击上方「复制纯文本发微信」或「打印 / 存 A4 PDF」带去门诊直接递给医生阅读。' });
+      }
+      return;
+    }
+
+    if (target.closest('[data-copy-doctor-brief]')) {
+      const txt = state._lastDoctorBriefText || '';
+      if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 医生版复诊摘要单已复制，可直接微信发给家人或医生！')).catch(() => showToast('📋 请手动复制摘要单内容'));
+      } else {
+        showToast('📋 已生成复诊摘要单');
+      }
+      return;
+    }
 
     // 家庭健康档案管理与一键联动扫雷 / 出生年五运六气
     const fhSel = target.closest('[data-fh-select]');

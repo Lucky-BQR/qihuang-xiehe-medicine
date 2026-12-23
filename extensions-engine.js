@@ -487,10 +487,13 @@
     const era = state.ancientEra || '全部';
     const cat = state.ancientCat || '全部';
     const imaOnly = !!state.ancientImaOnly;
+    const excerptOnly = !!state.ancientExcerptOnly;
     const kw = (state.ancientKeyword || '').trim().toLowerCase();
+    const excerptsMap = window.ANCIENT_BOOK_EXCERPTS || {};
 
     const books = sup.ancientBooks || [];
     const imaCount = books.filter((b) => b.inIma).length;
+    const excerptCount = books.filter((b) => !!excerptsMap[b.id]).length;
     const eras = ['全部', '先秦两汉', '魏晋隋唐', '宋金元', '明代', '清代', '近代民国'];
     const cats = ['全部', ...Array.from(new Set(books.map((b) => b.category).filter(Boolean)))];
 
@@ -500,8 +503,11 @@
         if (era !== '全部' && b.eraGroup !== era) return false;
         if (cat !== '全部' && b.category !== cat) return false;
         if (imaOnly && !b.inIma) return false;
+        if (excerptOnly && !excerptsMap[b.id]) return false;
         if (!kw) return true;
-        return [b.title, b.alias || '', b.era, b.eraGroup, b.author, b.category, b.coreSummary, b.classicQuote, b.keyFormulas]
+        const ex = excerptsMap[b.id];
+        const exTxt = ex ? [ex.badge, ex.readingPath, ...(ex.passages || []).map((p) => p.title + p.original + p.translation)].join(' ') : '';
+        return [b.title, b.alias || '', b.era, b.eraGroup, b.author, b.category, b.coreSummary, b.classicQuote, b.keyFormulas, exTxt]
           .join(' ').toLowerCase().includes(kw);
       });
 
@@ -527,13 +533,16 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <div class="chip-group">
             ${cats.map((c) => `<button class="chip ${cat === c ? 'active' : ''}" data-anc-cat="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
-            <button class="chip ${imaOnly ? 'active' : ''}" style="${imaOnly ? 'background:#1b4332;border-color:#1b4332;' : ''}" data-anc-ima="1">🏷️ 仅看 ima《中医藏书》在库书目 (${imaCount})</button>
+            <button class="chip ${imaOnly ? 'active' : ''}" style="${imaOnly ? 'background:#1b4332;border-color:#1b4332;' : ''}" data-anc-ima="1">🏷️ 仅看 ima 藏书在库 (${imaCount})</button>
+            ${excerptCount ? `<button class="chip ${excerptOnly ? 'active' : ''}" style="${excerptOnly ? 'background:#7c2d12;border-color:#7c2d12;' : ''}" data-anc-excerpt="1">📜 仅看镇馆原文/歌诀精读 (${excerptCount}部)</button>` : ''}
           </div>
           <span style="font-size:13px;color:var(--text-muted);">当前展示 <strong>${list.length}</strong> / ${books.length} 部古籍名著</span>
         </div>
 
         <div class="ancient-books-grid">
-          ${list.length ? list.map((b) => `
+          ${list.length ? list.map((b) => {
+            const ex = excerptsMap[b.id];
+            return `
             <div class="ancient-book-card ${b.inIma ? 'in-ima' : ''}">
               <div class="ancient-book-head">
                 <div>
@@ -541,6 +550,7 @@
                   ${b.alias ? `<div style="font-size:11.8px;color:var(--text-muted);">别名：${escHtml(b.alias)}</div>` : ''}
                 </div>
                 <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                  ${ex ? `<span class="ima-pill-badge" style="background:#9a3412;">📜 含原文/歌诀精读</span>` : ''}
                   ${b.inIma ? `<span class="ima-pill-badge">📚 ima藏书在库</span>` : ''}
                   <span class="badge">${escHtml(b.eraGroup)}</span>
                   <span class="badge">${escHtml(b.category)}</span>
@@ -550,13 +560,31 @@
               <div class="acu-row"><strong>【核心价值】</strong>${fmtRich(b.coreSummary)}</div>
               ${b.classicQuote ? `<div class="ancient-quote">“${escHtml(b.classicQuote)}”</div>` : ''}
               ${b.keyFormulas ? `<div class="acu-pair-row" style="margin-top:6px;"><strong>💊 代表方药 / 绝学：</strong>${fmtRich(b.keyFormulas)}</div>` : ''}
+              ${ex ? `
+                <details class="ancient-excerpt-drawer">
+                  <summary>📜 展开镇馆必背原文 / 歌诀与临证白话心法（${escHtml(ex.badge || `${(ex.passages || []).length} 则精粹`)}）</summary>
+                  <div class="ancient-excerpt-body">
+                    ${(ex.passages || []).map((p, pi) => `
+                      <div class="ancient-passage-item">
+                        <div class="ancient-passage-title">${pi + 1}. ${escHtml(p.title)}</div>
+                        <div class="ancient-passage-orig">${fmtRich(p.original)}</div>
+                        <div class="ancient-passage-row"><strong>【白话精译】</strong>${fmtRich(p.translation)}</div>
+                        <div class="ancient-passage-row" style="color:#14532d;"><strong>【临证落地】</strong>${fmtRich(p.clinicalUse)}</div>
+                      </div>
+                    `).join('')}
+                    ${ex.readingPath ? `<div class="ancient-reading-path"><strong>🗺️ 新手三步防劝退读法：</strong>${fmtRich(ex.readingPath)}</div>` : ''}
+                  </div>
+                </details>
+              ` : ''}
               ${b.relatedCourseId ? `
-                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;">
+                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                  ${ex ? `<button class="btn-outline" style="font-size:12px;padding:5px 11px;" data-speak-excerpt="${escHtml(b.id)}">🔊 朗读本卷精华</button>` : ''}
                   <button class="btn-outline" style="font-size:12px;padding:5px 11px;" data-jump-system="tcm" data-jump-course="${escHtml(b.relatedCourseId)}">📖 直达站内精讲：${escHtml(b.relatedCourseName || '对应课程')} →</button>
                 </div>
               ` : ''}
             </div>
-          `).join('') : '<div class="info-card">未检索到匹配的古书名目，请清空筛选条件后重试。</div>'}
+          `;
+          }).join('') : '<div class="info-card">未检索到匹配的古书名目，请清空筛选条件后重试。</div>'}
         </div>
       `;
     } else {
@@ -779,6 +807,7 @@
             <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">记录全家人的血压/血糖/尿酸/体重与在服药物，自动绘出趋势曲线并可一键联动「用药冲突扫雷仪」与「出生年五运六气排盘」！</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${active ? `<button class="btn-classics" style="padding:7px 13px;font-size:12.8px;" data-fh-doctor-brief="${escHtml(active.id)}">📄 生成医生版复诊一页纸</button>` : ''}
             ${active ? `<button class="btn-meridian" style="padding:7px 13px;font-size:12.8px;" data-fh-scan-drugs="${escHtml(active.id)}">🛡️ 一键联动用药冲突扫雷</button>` : ''}
             ${active && active.birthYear ? `<button class="btn-outline" style="padding:7px 12px;font-size:12.8px;" data-fh-wuyun="${escHtml(active.birthYear)}">☯ 排 ${escHtml(active.birthYear)} 年先天五运六气</button>` : ''}
           </div>
@@ -886,8 +915,8 @@
       <section class="meridian-article-card" id="offlinePackSection">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
           <div>
-            <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">📥 一键全站离线包下载（72幅真人与医学瘦身彩图 ＋ 72卷 270 万字全库）</h2>
-            <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">72 幅高清医学与写实真人经络图谱已视觉无损瘦身 80%+（合计仅 7.09 MB），整站离线总计仅 ~18.5 MB；点一次存满本机后，坐飞机、高铁或无网山区 100% 秒开！</div>
+            <h2 style="margin:0;font-size:19.5px;color:#1e3a8a;">📥 一键全站离线包下载（82幅真人与医学瘦身彩图 ＋ 73卷 272 万字全库）</h2>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">82 幅高清医学与写实真人经络/动作示范图谱已视觉无损瘦身 80%+（合计仅 7.94 MB），整站离线总计仅 ~19.5 MB；点一次存满本机后，坐飞机、高铁或无网山区 100% 秒开！</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-classics" data-download-offline="1" id="offlineStartBtn">📥 一键缓存全站离线包</button>
@@ -904,11 +933,158 @@
     `;
   }
 
+  // ===================== 六、家庭健康档案「医生版复诊摘要一页纸」生成器 =====================
+  function buildDoctorBriefReport(member, DATA) {
+    if (!member) return { html: '', plainText: '' };
+    const ds = DATA.drugSafety || {};
+    const westClasses = ds.westDrugClasses || [];
+    const westObjs = (member.westIds || []).map((wid) => westClasses.find((w) => w.id === wid)).filter(Boolean);
+    const herbs = Array.isArray(member.herbs) ? member.herbs : [];
+    const recs = [...(member.records || [])].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-14);
+    const nowYear = new Date().getFullYear();
+    const ageStr = member.birthYear ? `${Math.max(0, nowYear - Number(member.birthYear))} 岁（${member.birthYear}年生）` : '未填写';
+    const latestW = [...recs].reverse().find((r) => Number(r.weight) > 0);
+    let bmiStr = '未计算';
+    if (Number(member.height) > 100 && latestW) {
+      const h = Number(member.height) / 100;
+      const b = (Number(latestW.weight) / (h * h)).toFixed(1);
+      bmiStr = `${b} kg/m²（身高 ${member.height}cm · 最新体重 ${latestW.weight}kg）`;
+    } else if (member.height) {
+      bmiStr = `身高 ${member.height}cm（暂无体重记录）`;
+    }
+
+    // 统计均值与极值
+    const statOf = (key, fixed = 0) => {
+      const vals = recs.map((r) => Number(r[key])).filter((v) => v > 0);
+      if (!vals.length) return null;
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return { n: vals.length, avg: avg.toFixed(fixed), min: Math.min(...vals), max: Math.max(...vals), latest: vals[vals.length - 1] };
+    };
+    const sbpSt = statOf('sbp', 0), dbpSt = statOf('dbp', 0), hrSt = statOf('hr', 0);
+    const fbgSt = statOf('fbg', 1), pbgSt = statOf('pbg', 1), uaSt = statOf('ua', 0), wtSt = statOf('weight', 1);
+
+    // 冲突初筛
+    const conflicts = [];
+    const matchH = (sel, list) => (list || []).some((t) => sel === t || sel.includes(t) || t.includes(sel));
+    (ds.herbWestConflicts || []).forEach((rule) => {
+      if (!(member.westIds || []).includes(rule.westId)) return;
+      const hitH = herbs.filter((h) => matchH(h, rule.herbs));
+      if (hitH.length) {
+        const wObj = westClasses.find((w) => w.id === rule.westId);
+        conflicts.push(`【高危联用】${wObj ? wObj.name : rule.westId} ＋ ${hitH.join('、')}：${rule.title}（${rule.recommendation}）`);
+      }
+    });
+
+    const todayLabel = new Date().toLocaleDateString('zh-CN');
+    const bpChartSvg = sbpSt ? buildHealthTrendSvg(recs, 'bp') : '';
+    const gluChartSvg = (fbgSt || pbgSt) ? buildHealthTrendSvg(recs, 'glucose') : '';
+
+    const html = `
+      <div class="doctor-brief-sheet" id="doctorBriefPrintable">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:20px;color:#1e3a8a;">三甲医院门诊复诊 · 居家慢病健康摘要单</h2>
+            <div style="font-size:12px;color:#64748b;margin-top:3px;">整理自「岐黄 · 协和 医学全科图文典藏」纯本地家庭健康档案 ｜ 生成日期：${escHtml(todayLabel)}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button class="btn-meridian" style="padding:6px 12px;font-size:12.5px;" data-copy-doctor-brief="1">📋 复制纯文本发微信</button>
+            <button class="btn-classics" style="padding:6px 12px;font-size:12.5px;" onclick="window.print()">🖨️ 打印 / 存 A4 PDF</button>
+          </div>
+        </div>
+
+        <table class="med-table" style="margin-bottom:12px;">
+          <tbody>
+            <tr>
+              <td style="width:18%;"><strong>患者称呼</strong></td><td style="width:32%;">${escHtml(member.name)}</td>
+              <td style="width:18%;"><strong>年龄 / 出生年</strong></td><td style="width:32%;">${escHtml(ageStr)}</td>
+            </tr>
+            <tr>
+              <td><strong>体格 / BMI</strong></td><td>${escHtml(bmiStr)}</td>
+              <td><strong>既往慢病 / 过敏史</strong></td><td>${escHtml(member.conditions || '未填写')}</td>
+            </tr>
+            <tr>
+              <td><strong>长期在服西药大类</strong></td>
+              <td colspan="3">${westObjs.length ? westObjs.map((w) => `<strong>${escHtml(w.name)}</strong>（${escHtml(w.examples)}）`).join('；') : '未勾选在服西药'}</td>
+            </tr>
+            <tr>
+              <td><strong>常服中药 / 中成药</strong></td>
+              <td colspan="3">${herbs.length ? escHtml(herbs.join('、')) : '未填写'}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        ${conflicts.length ? `
+          <div class="safety-alert-card lvl-danger" style="margin-bottom:12px;">
+            <strong>🚨 请接诊医师/药师重点核查以下中西药联用风险：</strong>
+            ${conflicts.map((c) => `<div style="margin-top:4px;">• ${fmtRich(escHtml(c))}</div>`).join('')}
+          </div>
+        ` : ''}
+
+        <h3 style="margin:0 0 8px;font-size:15.5px;color:#14532d;">近 ${recs.length} 次居家体征监测统计摘要</h3>
+        <div class="table-scroll" style="margin-bottom:12px;">
+          <table class="med-table">
+            <thead><tr><th>监测指标</th><th>有效次数</th><th>最新实测</th><th>期间均值</th><th>最低 – 最高区间</th><th>临床警戒参考</th></tr></thead>
+            <tbody>
+              <tr><td><strong>血压 (SBP/DBP)</strong></td><td>${sbpSt ? sbpSt.n : 0} 次</td><td>${sbpSt ? `${sbpSt.latest}/${dbpSt ? dbpSt.latest : '-'} mmHg` : '—'}</td><td>${sbpSt ? `${sbpSt.avg}/${dbpSt ? dbpSt.avg : '-'} mmHg` : '—'}</td><td>${sbpSt ? `${sbpSt.min}–${sbpSt.max} / ${dbpSt ? `${dbpSt.min}–${dbpSt.max}` : '-'}` : '—'}</td><td>家庭自测达标常 &lt;135/85</td></tr>
+              <tr><td><strong>静息心率</strong></td><td>${hrSt ? hrSt.n : 0} 次</td><td>${hrSt ? `${hrSt.latest} 次/分` : '—'}</td><td>${hrSt ? `${hrSt.avg} 次/分` : '—'}</td><td>${hrSt ? `${hrSt.min}–${hrSt.max}` : '—'}</td><td>正常成人 60–100 次/分</td></tr>
+              <tr><td><strong>空腹 / 餐后2h血糖</strong></td><td>${(fbgSt?.n || 0) + (pbgSt?.n || 0)} 条</td><td>${fbgSt ? `空${fbgSt.latest}` : '—'} / ${pbgSt ? `餐${pbgSt.latest}` : '—'}</td><td>${fbgSt ? `空${fbgSt.avg}` : '—'} / ${pbgSt ? `餐${pbgSt.avg}` : '—'}</td><td>${fbgSt ? `空${fbgSt.min}–${fbgSt.max}` : '—'}；${pbgSt ? `餐${pbgSt.min}–${pbgSt.max}` : '—'}</td><td>一般控糖空腹 &lt;7.0、餐后 &lt;10.0</td></tr>
+              <tr><td><strong>血尿酸 (UA)</strong></td><td>${uaSt ? uaSt.n : 0} 次</td><td>${uaSt ? `${uaSt.latest} μmol/L` : '—'}</td><td>${uaSt ? `${uaSt.avg} μmol/L` : '—'}</td><td>${uaSt ? `${uaSt.min}–${uaSt.max}` : '—'}</td><td>高尿酸红线 &gt;420（痛风达标 &lt;360）</td></tr>
+              <tr><td><strong>体重变化</strong></td><td>${wtSt ? wtSt.n : 0} 次</td><td>${wtSt ? `${wtSt.latest} kg` : '—'}</td><td>${wtSt ? `${wtSt.avg} kg` : '—'}</td><td>${wtSt ? `${wtSt.min}–${wtSt.max} kg` : '—'}</td><td>关注短期骤增/骤减</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        ${(bpChartSvg || gluChartSvg) ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px;">
+            ${bpChartSvg ? `<div>${bpChartSvg}</div>` : ''}
+            ${gluChartSvg ? `<div>${gluChartSvg}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${recs.length ? `
+          <h3 style="margin:0 0 6px;font-size:14.5px;color:#334155;">最近明细流水（供医师核对波动诱因）</h3>
+          <div class="table-scroll">
+            <table class="med-table">
+              <thead><tr><th>日期</th><th>血压/心率</th><th>空腹/餐后血糖</th><th>血尿酸</th><th>体重</th><th>自我备注</th></tr></thead>
+              <tbody>
+                ${[...recs].reverse().slice(0, 8).map((r) => `
+                  <tr>
+                    <td>${escHtml(r.date)}</td>
+                    <td>${r.sbp ? `${escHtml(r.sbp)}/${escHtml(r.dbp || '-')}` : '—'}${r.hr ? ` (${escHtml(r.hr)})` : ''}</td>
+                    <td>${r.fbg || '—'} / ${r.pbg || '—'}</td>
+                    <td>${r.ua || '—'}</td>
+                    <td>${r.weight ? `${escHtml(r.weight)}kg` : '—'}</td>
+                    <td>${escHtml(r.note || '')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const plainLines = [
+      `【三甲门诊复诊 · 居家慢病健康摘要单】（${todayLabel}）`,
+      `• 患者：${member.name}｜年龄：${ageStr}｜体格：${bmiStr}`,
+      `• 既往慢病/过敏史：${member.conditions || '未填写'}`,
+      `• 在服西药大类：${westObjs.length ? westObjs.map((w) => w.name).join('、') : '无'}`,
+      `• 常服中药/中成药：${herbs.length ? herbs.join('、') : '无'}`,
+      sbpSt ? `• 血压（近${sbpSt.n}次）：最新 ${sbpSt.latest}/${dbpSt?.latest || '-'}，均值 ${sbpSt.avg}/${dbpSt?.avg || '-'}，区间 ${sbpSt.min}-${sbpSt.max}/${dbpSt?.min || '-'}-${dbpSt?.max || '-'} mmHg` : null,
+      fbgSt || pbgSt ? `• 血糖：空腹均值 ${fbgSt?.avg || '—'}（最新 ${fbgSt?.latest || '—'}），餐后2h均值 ${pbgSt?.avg || '—'}（最新 ${pbgSt?.latest || '—'}）mmol/L` : null,
+      uaSt ? `• 血尿酸（近${uaSt.n}次）：最新 ${uaSt.latest}，均值 ${uaSt.avg} μmol/L` : null,
+      conflicts.length ? `• ⚠️ 自动初筛中西药联用风险：\n  - ${conflicts.map((c) => c.replace(/\*\*/g, '')).join('\n  - ')}` : null
+    ].filter(Boolean);
+
+    return { html, plainText: plainLines.join('\n') };
+  }
+
   window.EXTENSIONS_ENGINE = {
     renderImagingPreventTool,
     renderDualTrackTool,
     renderDiseaseDietTool,
     renderAncientClassicsTab,
-    renderFamilyHealthWidget
+    renderFamilyHealthWidget,
+    buildDoctorBriefReport
   };
 })();
