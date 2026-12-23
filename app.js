@@ -180,6 +180,8 @@
     mindmapCollapsed: false,
     homeAtlasCat: 'real', // 'real' | 'western' | 'tcm' | 'tools'
     homeAtlasShowAll: false,
+    guideTab: 'map', // 'map' | 'routes' | 'tips' | 'faq'
+    guideRole: 'family', // 'family' | 'tcm' | 'west' | 'urgent'
     cwSubTab: 'moves', // 'moves' | 'matrix' | 'articles' | 'qa'
     wuyunSubTab: 'calc', // 'calc' | 'sanyin' | 'articles'
     extSubTab: 'therapies', // 'therapies' | 'baduanjin' | 'protocols'
@@ -356,6 +358,7 @@
     if (state.view === 'meridians') return `#meridians/${state.meridianTab}${state.meridianTab === 'atlas361' ? '/' + encodeURIComponent(state.activeMeridianId) : ''}`;
     if (state.view === 'classics') return `#classics/${state.classicsTab}${state.classicsTab === 'wuyun' ? '/' + state.wuyunYear : ''}`;
     if (state.view === 'tools') return `#tools/${state.activeToolTab}`;
+    if (state.view === 'guide') return `#guide/${state.guideTab || 'map'}`;
     if (state.view === 'ima') return '#ima';
     return '#home';
   }
@@ -374,11 +377,13 @@
     if (!h) return false;
     const parts = h.split('/').map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     const v = parts[0];
-    if (!['home', 'western', 'tcm', 'meridians', 'classics', 'tools', 'ima'].includes(v)) return false;
+    if (!['home', 'western', 'tcm', 'meridians', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
     _suppressHashSync = true;
     state.view = v;
     const pendingCourseId = (v === 'western' || v === 'tcm') ? parts[1] : null;
-    if (v === 'western') {
+    if (v === 'guide') {
+      if (['map', 'routes', 'tips', 'faq'].includes(parts[1])) state.guideTab = parts[1];
+    } else if (v === 'western') {
       if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
     } else if (v === 'tcm') {
@@ -466,7 +471,7 @@
   let _loadTicket = 0;
   function ensureGroupThenRender(groupName, opts = {}) {
     const loader = window.MED_LOADER;
-    if (!loader || !groupName || groupName === 'home' || loader.isGroupLoaded(groupName)) {
+    if (!loader || !groupName || groupName === 'home' || groupName === 'guide' || loader.isGroupLoaded(groupName)) {
       if (opts.afterLoad) opts.afterLoad();
       render();
       if (opts.onDone) opts.onDone();
@@ -499,6 +504,8 @@
     document.querySelectorAll('.nav-pill, .mb-nav-item').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === state.view);
     });
+    const guideBtn = document.getElementById('openGuideBtn');
+    if (guideBtn) guideBtn.classList.toggle('active', state.view === 'guide');
     const fabToc = document.getElementById('fabOpenDrawer');
     if (fabToc) fabToc.classList.toggle('hidden', state.view !== 'western' && state.view !== 'tcm');
     const mobToc = document.getElementById('mobileSidebarBtn');
@@ -695,6 +702,21 @@
               <div class="stat-label">纯汉字正文、${S.tables}详表、${S.classics}经典与${S.quizzes}题</div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- 新手一眼可见：30 秒看懂网站使用指南轻横幅 -->
+      <section class="home-guide-strip">
+        <div class="hgs-left">
+          <span class="hgs-badge">📖 新手必看</span>
+          <div>
+            <strong>第一次来不知道从哪开始？30 秒看懂全站阅读与使用指南</strong>
+            <span>6 大频道地图 · 4 类人群专属路线 · 思维导图 / 导图速览 / 离线缓存 / 语音听书一看就会</span>
+          </div>
+        </div>
+        <div class="hgs-actions">
+          <button class="btn-meridian hgs-main-btn" data-go-view="guide">📖 打开使用指南 →</button>
+          <button class="btn-outline" data-guide-jump="routes">🎯 按身份选路线</button>
         </div>
       </section>
 
@@ -3250,6 +3272,7 @@
     else if (state.view === 'meridians') root.innerHTML = renderMeridians();
     else if (state.view === 'classics') root.innerHTML = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderClassicsView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'tools') root.innerHTML = renderTools();
+    else if (state.view === 'guide') root.innerHTML = window.GUIDE_ENGINE ? window.GUIDE_ENGINE.renderGuideView({ state, SITE_STATS }) : '';
     else if (state.view === 'ima') root.innerHTML = renderImaCatalog();
     syncMobileDrawer();
     bindDynamicInputs();
@@ -3483,7 +3506,46 @@
     }
 
     const goView = target.closest('[data-go-view]');
-    if (goView) { navigate(goView.dataset.goView); return; }
+    if (goView) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.add('hidden');
+      navigate(goView.dataset.goView);
+      return;
+    }
+
+    const guideJump = target.closest('[data-guide-jump]');
+    if (guideJump) {
+      state.guideTab = guideJump.dataset.guideJump || 'map';
+      navigate('guide');
+      return;
+    }
+
+    const guideTabBtn = target.closest('[data-guide-tab]');
+    if (guideTabBtn) {
+      state.guideTab = guideTabBtn.dataset.guideTab;
+      syncUrlHash();
+      render();
+      return;
+    }
+
+    const guideRoleBtn = target.closest('[data-guide-role]');
+    if (guideRoleBtn) {
+      state.guideRole = guideRoleBtn.dataset.guideRole;
+      render();
+      return;
+    }
+
+    if (target.closest('[data-open-search]')) {
+      openSearch();
+      return;
+    }
+
+    if (target.closest('[data-open-prefs]')) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
     const goTool = target.closest('[data-go-tool]');
     if (goTool) { navigate('tools', { toolTab: goTool.dataset.goTool }); return; }

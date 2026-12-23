@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v290';
+  const CACHE_NAME = 'qihuang-xiehe-v295';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -114,6 +114,7 @@
 
   const GROUPS = {
     home: [],
+    guide: [],
     western: WEST_DATA_FILES,
     tcm: TCM_DATA_FILES,
     meridians: MERIDIAN_DATA_FILES,
@@ -227,6 +228,7 @@
     './data-loader.js',
     './audio-wellness.js',
     './mindmap-engine.js',
+    './guide-engine.js',
     './classics-engine.js',
     './extensions-engine.js',
     './app.js',
@@ -241,7 +243,7 @@
   ]));
 
   const loadedScripts = new Map();
-  const loadedGroups = new Set(['home']);
+  const loadedGroups = new Set(['home', 'guide']);
 
   function isAlreadyInDom(src) {
     const clean = src.replace(/^\.\//, '');

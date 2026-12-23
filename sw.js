@@ -1,5 +1,5 @@
 // 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（仅在 HTTP/HTTPS 线上模式启用，本地双击 file:// 自动跳过）
-const CACHE_NAME = 'qihuang-xiehe-v290';
+const CACHE_NAME = 'qihuang-xiehe-v295';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_SHELL = [
   './data-loader.js',
   './audio-wellness.js',
   './mindmap-engine.js',
+  './guide-engine.js',
   './classics-engine.js',
   './extensions-engine.js',
   './app.js',

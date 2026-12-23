@@ -56,6 +56,9 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="guide-trigger-btn" id="openGuideBtn" data-go-view="guide" title="新手30秒看懂全站用法与阅读路线" aria-label="网站使用指南">
+          <span>📖</span><span class="guide-trigger-text">使用指南</span>
+        </button>
         <button class="search-trigger" id="openSearchBtn" title="全站医学知识检索 (Ctrl + K)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="11" cy="11" r="7"></circle>
@@ -92,6 +95,7 @@
       </div>
     </div>
     <div class="prefs-actions">
+      <button class="prefs-action-btn" data-go-view="guide">📖 打开网站阅读与使用指南（新手必看）</button>
       <button class="prefs-action-btn" id="shareCurrentLinkBtn">🔗 复制本页直达链接发给家人</button>
       <button class="prefs-action-btn" id="printCurrentPageBtn">🖨️ 干净排版打印 / 另存为 PDF</button>
       <button class="prefs-action-btn" data-download-offline="1" id="prefsOfflineBtn">📥 一键缓存全站离线包（断网可读）</button>
@@ -195,7 +199,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>岐黄 · 协和 医学全科图文典藏</strong> · 现代医学（32科）与传统医学（32科）独立分馆精编全书，电脑与手机双端自适应、零依赖离线可查。
+        <strong>岐黄 · 协和 医学全科图文典藏</strong> · 现代医学（32科）与传统医学（32科）独立分馆精编全书，电脑与手机双端自适应、零依赖离线可查。 · <a href="#guide" data-go-view="guide" style="font-weight:700;">📖 网站阅读与使用指南</a>
       </div>
       <div class="footer-disclaimer">
         学术声明：本站内容用于系统化医学学习、理论精读与临床知识查阅，不替代执业医师面对面诊疗；急危重症请立即拨打 120 或前往急诊。
@@ -215,6 +219,7 @@
   <script src="./data/lab-triage-guide.js"></script>
   <script src="./audio-wellness.js"></script>
   <script src="./mindmap-engine.js"></script>
+  <script src="./guide-engine.js"></script>
   <script src="./classics-engine.js"></script>
   <script src="./extensions-engine.js"></script>
   <script src="./app.js"></script>
