@@ -3537,7 +3537,7 @@ table.med-table tr:hover td {
    ========================================================================== */
 .home-quick-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 18px 0 24px;
 }
@@ -4785,5 +4785,292 @@ body.dark-mode .hbv-cell-btn.neg {
   .tts-mini-bar {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     border-radius: 16px;
+  }
+}
+
+/* ========================= 新扩展模块：报告白话翻译 · 24慢病中西同屏 · 16慢病三灯饮食 · 古籍藏经阁 · 家庭健康档案 · 懒加载 ========================= */
+.lazy-loading-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 46px 24px;
+  text-align: center;
+  max-width: 560px;
+  margin: 36px auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.lazy-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3.5px solid var(--border);
+  border-top-color: var(--accent);
+  margin: 0 auto 14px;
+  animation: qhSpin 0.8s linear infinite;
+}
+
+@keyframes qhSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ext-term-card.ext-lvl-red {
+  border-left: 4px solid #dc2626;
+}
+
+.ext-term-card.ext-lvl-yellow {
+  border-left: 4px solid #d97706;
+}
+
+.ext-term-card.ext-lvl-green {
+  border-left: 4px solid #16a34a;
+}
+
+.dual-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.dual-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.dual-col {
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.dual-col-head {
+  padding: 11px 16px;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: #ffffff;
+}
+
+.dual-col-head.west {
+  background: linear-gradient(135deg, #1e3a8a, #2563eb);
+}
+
+.dual-col-head.tcm {
+  background: linear-gradient(135deg, #14532d, #15803d);
+}
+
+.dual-col-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dual-block h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.dual-pattern-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  line-height: 1.62;
+}
+
+.dual-synergy-box {
+  background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+  border: 1.5px solid #c4b5fd;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.diet-light-card {
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+}
+
+.diet-light-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.diet-light-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+  font-size: 13.2px;
+  line-height: 1.62;
+}
+
+.diet-light-card.light-green {
+  background: #ecfdf5;
+  border-color: #86efac;
+}
+
+.diet-light-card.light-green h3 { color: #14532d; }
+
+.diet-light-card.light-yellow {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.diet-light-card.light-yellow h3 { color: #92400e; }
+
+.diet-light-card.light-red {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.diet-light-card.light-red h3 { color: #991b1b; }
+
+.ancient-books-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ancient-book-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ancient-book-card.in-ima {
+  border-color: #86efac;
+  background: linear-gradient(180deg, #ffffff, #f7fdf9);
+}
+
+.ancient-book-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ancient-book-title {
+  margin: 0;
+  font-size: 17px;
+  font-family: var(--font-serif);
+  color: #7c2d12;
+}
+
+.ima-pill-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #14532d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ancient-book-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.ancient-quote {
+  font-size: 12.8px;
+  font-family: var(--font-serif);
+  color: #78350f;
+  background: #fffbeb;
+  border-left: 3px solid #d97706;
+  padding: 6px 10px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.62;
+}
+
+.fh-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.offline-progress-wrap {
+  margin-top: 8px;
+}
+
+/* 暗黑模式高对比适配新扩展卡片 */
+body.dark-mode .dual-col,
+body.dark-mode .dual-pattern-box,
+body.dark-mode .ancient-book-card,
+body.dark-mode .ancient-book-card.in-ima,
+body.dark-mode .lazy-loading-panel {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+body.dark-mode .dual-synergy-box {
+  background: #181f2e !important;
+  border-color: #4c1d95 !important;
+}
+
+body.dark-mode .diet-light-card.light-green,
+body.dark-mode .ext-green-panel {
+  background: #10261a !important;
+  border-color: #22c55e !important;
+  color: #d1fae5 !important;
+}
+
+body.dark-mode .diet-light-card.light-green h3,
+body.dark-mode .ext-green-panel strong {
+  color: #86efac !important;
+}
+
+body.dark-mode .diet-light-card.light-yellow {
+  background: #2b210e !important;
+  border-color: #d97706 !important;
+  color: #fef3c7 !important;
+}
+
+body.dark-mode .diet-light-card.light-yellow h3 {
+  color: #fcd34d !important;
+}
+
+body.dark-mode .diet-light-card.light-red,
+body.dark-mode .ext-red-panel {
+  background: #2f1417 !important;
+  border-color: #ef4444 !important;
+  color: #fee2e2 !important;
+}
+
+body.dark-mode .diet-light-card.light-red h3,
+body.dark-mode .ext-red-panel strong {
+  color: #fca5a5 !important;
+}
+
+body.dark-mode .ancient-book-title {
+  color: #fbbf24 !important;
+}
+
+body.dark-mode .ancient-quote {
+  background: #272013 !important;
+  color: #fde68a !important;
+}
+
+@media (max-width: 960px) {
+  .dual-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dual-split-grid,
+  .ancient-books-grid,
+  .fh-profile-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon-app.svg" />
   <link rel="apple-touch-icon" href="./assets/icon-app.svg" />
-  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 435穴 · 五运六气 · 112经方 · 80中成药</title>
-  <meta name="description" content="现代医学32门与传统医学32门双体系全书，独立设435穴经络总馆（含陈玉琴/吴清忠循经指压）、五运六气实时排盘与三因司天方、仲景112首经方演化与汉制换算、80种OTC中成药避坑、交互式舌诊四维自检、十八反十九畏与中西药冲突扫描、家庭急症3分钟分诊与个人书房，支持PWA离线安装与护眼暗黑模式。" />
+  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 270万字 · 169部古籍 · 435穴 · 112经方 · 慢病中西对照</title>
+  <meta name="description" content="现代医学32门与传统医学32门双体系全书（270.2万纯汉字），内置169部历代中医古籍藏经阁（含ima中医藏书159部名录）与圆运动/五大逐瘀汤/十腹证/60味煎服补遗、58项检查报告白话翻译与防癌体检、24大慢病中西同屏对照、16大慢病红黄绿灯饮食、435穴经络总馆、五运六气排盘、112经方、家庭慢病健康档案与一键全站离线包。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="theme-home">
@@ -20,7 +20,7 @@
     <div class="boot-card">
       <div class="boot-emblem">医</div>
       <div class="boot-title">岐黄 · 协和 医学全科图文典藏</div>
-      <div class="boot-sub">正在载入 240 万纯汉字全科典籍、435 穴与交互引擎…</div>
+      <div class="boot-sub">极速轻壳启动中 · 按需分馆载入 270 万字典籍、169 部古籍藏经阁与交互引擎…</div>
       <div class="boot-bar"><span></span></div>
     </div>
   </div>
@@ -94,9 +94,10 @@
     <div class="prefs-actions">
       <button class="prefs-action-btn" id="shareCurrentLinkBtn">🔗 复制本页直达链接发给家人</button>
       <button class="prefs-action-btn" id="printCurrentPageBtn">🖨️ 干净排版打印 / 另存为 PDF</button>
+      <button class="prefs-action-btn" data-download-offline="1" id="prefsOfflineBtn">📥 一键缓存全站离线包（断网可读）</button>
       <button class="prefs-action-btn hidden" id="installPwaBtn">📲 安装为手机 / 桌面离线 App</button>
     </div>
-    <div class="prefs-hint" id="pwaInstallHint">💡 手机浏览器菜单点「添加到主屏幕」即可离线秒开全站 240 万字与全部排盘工具。</div>
+    <div class="prefs-hint" id="pwaInstallHint">💡 49 幅图谱已视觉无损瘦身 80.5%，整站离线包仅 ~17 MB；点击上方按钮即可存满本机随时离线秒开。</div>
   </div>
 
   <!-- 轻提示 Toast 气泡 -->
@@ -162,7 +163,7 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input id="globalSearchInput" type="text" placeholder="全文检索：如 2026丙午、三因司天方、桂枝汤、胡希恕、十八反、华法林、海姆立克、环跳、敲胆经..." autocomplete="off" />
+        <input id="globalSearchInput" type="text" placeholder="全文检索：肺磨玻璃结节、古籍书名、圆运动、逐瘀汤、2026丙午、桂枝汤、华法林、痛风饮食..." autocomplete="off" />
         <button id="closeSearchBtn" class="icon-close" aria-label="关闭搜索">✕</button>
       </div>
       <div class="search-filters" id="searchFilters">
@@ -202,77 +203,19 @@
     </div>
   </footer>
 
-  <!-- 零构建依赖的模块化教材、64科深挖攻坚、交互工具与全科词典数据集 -->
-  <script src="./data/svg-diagrams.js"></script>
-  <script src="./data/ima-catalog.js"></script>
+  <!-- 极速轻壳首屏核心脚本（仅约 1.1 MB 秒开；其余 64 卷分馆大库由 data-loader.js 毫秒级按需动态加载，且 100% 兼容本地双击 file:// 离线使用） -->
+  <script src="./data-loader.js"></script>
   <script src="./data/western-courses.js"></script>
-  <script src="./data/west-stage1-basic.js"></script>
-  <script src="./data/west-stage2-bridge.js"></script>
-  <script src="./data/west-stage3-clinical.js"></script>
-  <script src="./data/west-stage4-specialty.js"></script>
-  <script src="./data/west-stage5-subspecialty-a.js"></script>
-  <script src="./data/west-stage5-subspecialty-b.js"></script>
-  <script src="./data/west-stage6-diagnostics-a.js"></script>
-  <script src="./data/west-stage6-diagnostics-b.js"></script>
-  <script src="./data/west-stage7-chronic-a.js"></script>
-  <script src="./data/west-stage7-chronic-b.js"></script>
-  <script src="./data/west-stage7-maternal-peds.js"></script>
-  <script src="./data/west-stage7-sports-posture.js"></script>
-  <script src="./data/west-stage7-geriatrics-sleep.js"></script>
-  <script src="./data/west-stage7-genetics.js"></script>
   <script src="./data/tcm-courses.js"></script>
-  <script src="./data/tcm-stage1-foundation.js"></script>
-  <script src="./data/tcm-stage2-classics.js"></script>
-  <script src="./data/tcm-stage3-clinical.js"></script>
-  <script src="./data/tcm-stage4-external.js"></script>
-  <script src="./data/tcm-stage5-subspecialty-a.js"></script>
-  <script src="./data/tcm-stage5-subspecialty-b.js"></script>
-  <script src="./data/tcm-stage6-renji.js"></script>
-  <script src="./data/tcm-stage6-acu-deep.js"></script>
-  <script src="./data/tcm-stage6-shanghan-deep.js"></script>
-  <script src="./data/tcm-stage6-neijing-deep.js"></script>
-  <script src="./data/tcm-stage6-jingui-deep.js"></script>
-  <script src="./data/tcm-stage6-bencao-deep.js"></script>
-  <script src="./data/tcm-stage6-schools-deep.js"></script>
-  <script src="./data/tcm-stage6-diag-deep.js"></script>
-  <script src="./data/tcm-stage7-nanjing-acu.js"></script>
-  <script src="./data/tcm-stage7-shanghan-hefang.js"></script>
-  <script src="./data/tcm-stage7-hundred-cases.js"></script>
-  <script src="./data/tcm-stage7-constitution-solar.js"></script>
-  <script src="./data/tcm-stage7-bonesetting.js"></script>
-  <script src="./data/tcm-stage7-ni-chronic.js"></script>
-  <script src="./data/deepdive-west-1.js"></script>
-  <script src="./data/deepdive-west-2.js"></script>
-  <script src="./data/deepdive-tcm-1.js"></script>
-  <script src="./data/deepdive-tcm-2.js"></script>
-  <script src="./data/deepdive-tcm-3.js"></script>
-  <script src="./data/deepdive-stage6-all.js"></script>
-  <script src="./data/deepdive-stage7-west.js"></script>
-  <script src="./data/deepdive-stage7-tcm.js"></script>
   <script src="./data/tools-data.js"></script>
-  <script src="./data/tools-extra.js"></script>
-  <script src="./data/tools-extra-2.js"></script>
-  <script src="./data/tools-extra-3.js"></script>
-  <script src="./data/interactive-tools.js"></script>
-  <script src="./data/interactive-tools-v2.js"></script>
-  <script src="./data/meridians-361-part1.js"></script>
-  <script src="./data/meridians-361-part2.js"></script>
-  <script src="./data/meridians-361-part3.js"></script>
-  <script src="./data/meridians-361-part4.js"></script>
-  <script src="./data/meridian-vectors.js"></script>
-  <script src="./data/meridian-chen-wu.js"></script>
   <script src="./data/classic-vectors-2.js"></script>
   <script src="./data/wuyun-liuqi.js"></script>
   <script src="./data/jingfang-part1.js"></script>
-  <script src="./data/jingfang-part2.js"></script>
-  <script src="./data/drug-safety-checker.js"></script>
-  <script src="./data/external-firstaid.js"></script>
-  <script src="./data/otc-patent-meds.js"></script>
-  <script src="./data/tongue-pulse-lab.js"></script>
-  <script src="./data/pediatric-hologram.js"></script>
+  <script src="./data/meridians-361-part1.js"></script>
   <script src="./data/lab-triage-guide.js"></script>
   <script src="./audio-wellness.js"></script>
   <script src="./classics-engine.js"></script>
+  <script src="./extensions-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

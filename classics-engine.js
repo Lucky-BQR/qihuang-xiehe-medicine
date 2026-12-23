@@ -647,6 +647,8 @@
           ` : '<div style="font-size:13.5px;color:var(--text-muted);padding:12px 0;">暂无个人笔记，在上方写下你的第一条医学读书随记吧！</div>'}
         </section>
 
+        ${window.EXTENSIONS_ENGINE ? window.EXTENSIONS_ENGINE.renderFamilyHealthWidget(ctx) : ''}
+
         ${bookmarkIds.length ? `
           <section class="meridian-article-card">
             <h2 style="margin:0 0 10px;font-size:18px;color:#7c2d12;">⭐ 我收藏的学科（${bookmarkIds.length} 门）</h2>
@@ -662,25 +664,31 @@
       `;
     }
 
+    // ---------- 子页签 5：历代中医古籍藏经阁（含 ima 藏书名录）× 中医实战四大补遗 ----------
+    else if (tab === 'ancient') {
+      bodyHtml = window.EXTENSIONS_ENGINE ? window.EXTENSIONS_ENGINE.renderAncientClassicsTab(ctx) : '<div class="info-card">古籍藏经阁引擎加载中…</div>';
+    }
+
     return `
       <section class="classics-hero">
-        <div class="meridian-hero-badge">☯ 独立经典与实操总馆 · 五运六气排盘 × 112首仲景经方 × 六大外治 × 个人书房</div>
-        <h1>五运六气实时排盘 × 仲景经方总馆 × 经典外治与医学书房</h1>
+        <div class="meridian-hero-badge">☯ 独立经典与实操总馆 · 五运六气 × 112经方 × 古籍藏经阁与四大补遗 × 六大外治 × 家庭健康书房</div>
+        <h1>五运六气 · 仲景经方 · 古籍藏经阁 · 家庭健康书房</h1>
         <p>
-          整合《黄帝内经》五运六气干支实时排盘与陈无择十六首三因司天方、张仲景《伤寒》《金匮》112 首核心经方演化树与汉制四派剂量实时换算、中医六大经典外治实操规范，以及可跨设备导出备份的个人医学书房！
+          整合《黄帝内经》五运六气排盘与三因司天方、仲景 112 首经方演化与汉制换算、<strong>中华历代中医古籍藏经阁名录（同步收录 ima《中医藏书》真实书目）与圆运动/逐瘀汤/十腹证/煎服规范四大补遗</strong>、中医六大外治实操，以及带慢病趋势曲线的本地家庭健康书房！
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-tool="drugsafety">🛡️ 中西药冲突扫雷仪 →</button>
-          <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-tool="firstaid">🏥 家庭急症3分钟分诊 →</button>
+          <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-tool="dualtrack">⚖️ 24慢病中西对照 →</button>
           <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-view="ima">📚 延伸参考书目 →</button>
         </div>
       </section>
 
       <div class="meridian-subtabs" role="tablist">
         <button class="meridian-subtab ${tab === 'wuyun' ? 'active' : ''}" data-classics-tab="wuyun">☯ 五运六气排盘 & 三因司天方</button>
-        <button class="meridian-subtab ${tab === 'jingfang' ? 'active' : ''}" data-classics-tab="jingfang">📜 仲景经方 (${jfAll.length}首) & 汉制换算</button>
+        <button class="meridian-subtab ${tab === 'jingfang' ? 'active' : ''}" data-classics-tab="jingfang">📜 仲景经方 (${jfAll.length || 112}首) & 汉制换算</button>
+        <button class="meridian-subtab ${tab === 'ancient' ? 'active' : ''}" data-classics-tab="ancient">📚 古籍藏经阁 & 四大补遗</button>
         <button class="meridian-subtab ${tab === 'external' ? 'active' : ''}" data-classics-tab="external">🔥 中医六大外治实操馆</button>
-        <button class="meridian-subtab ${tab === 'study' ? 'active' : ''}" data-classics-tab="study">📓 我的医学书房与备份</button>
+        <button class="meridian-subtab ${tab === 'study' ? 'active' : ''}" data-classics-tab="study">👨‍👩‍👧 家庭健康档案 & 书房备份</button>
       </div>
 
       ${bodyHtml}

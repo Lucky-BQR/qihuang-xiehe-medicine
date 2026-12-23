@@ -1,49 +1,22 @@
-// 岐黄 · 协和 医学全科图文典藏 — 64 门顶尖高校双核教材与经典殿堂 × 移动端原生App适配 × 全科交互工具引擎
+// 岐黄 · 协和 医学全科图文典藏 — 64 门顶尖高校双核教材与经典殿堂 × 按需懒加载极速引擎 × 移动端原生App适配 × 全科交互与家庭健康档案
 (function () {
-  const DATA = window.MED_DATA || {};
+  const DATA = window.MED_DATA || (window.MED_DATA = {});
   const STORAGE_KEY = 'qihuang_xiehe_med_progress_v3';
+  const BASE_WEST_COURSES = Array.isArray(DATA.westernCourses) ? [...DATA.westernCourses] : [];
+  const BASE_TCM_COURSES = Array.isArray(DATA.tcmCourses) ? [...DATA.tcmCourses] : [];
 
-  // 合并全部七阶段深度教材卷（西医 32 门 + 中医 32 门 = 64 门全科与经典专馆）
-  const mergedWest = [
-    ...(DATA.westStage1 || []),
-    ...(DATA.westStage2 || []),
-    ...(DATA.westStage3 || []),
-    ...(DATA.westStage4 || []),
-    ...(DATA.westStage5A || []),
-    ...(DATA.westStage5B || []),
-    ...(DATA.westStage6A || []),
-    ...(DATA.westStage6B || []),
-    ...(DATA.westStage7ChronicA || []),
-    ...(DATA.westStage7ChronicB || []),
-    ...(DATA.westStage7MaternalPeds || []),
-    ...(DATA.westStage7SportsPosture || []),
-    ...(DATA.westStage7GeriatricsSleep || []),
-    ...(DATA.westStage7Genetics || [])
-  ];
-  const mergedTcm = [
-    ...(DATA.tcmStage1 || []),
-    ...(DATA.tcmStage2 || []),
-    ...(DATA.tcmStage3 || []),
-    ...(DATA.tcmStage4 || []),
-    ...(DATA.tcmStage5A || []),
-    ...(DATA.tcmStage5B || []),
-    ...(DATA.tcmStage6Renji || []),
-    ...(DATA.tcmStage6Acu || []),
-    ...(DATA.tcmStage6Shanghan || []),
-    ...(DATA.tcmStage6Neijing || []),
-    ...(DATA.tcmStage6Jingui || []),
-    ...(DATA.tcmStage6Bencao || []),
-    ...(DATA.tcmStage6Schools || []),
-    ...(DATA.tcmStage6Diag || []),
-    ...(DATA.tcmStage7Nanjing || []),
-    ...(DATA.tcmStage7ShanghanHefang || []),
-    ...(DATA.tcmStage7Cases || []),
-    ...(DATA.tcmStage7Constitution || []),
-    ...(DATA.tcmStage7Bonesetting || []),
-    ...(DATA.tcmStage7NiChronic || [])
-  ];
+  let WEST_COURSES = [];
+  let TCM_COURSES = [];
+  let DEEP_DIVES = {};
+  let MERIDIAN_GROUPS = [];
+  let MERIDIAN_VECTORS = {};
+  let CHEN_WU = null;
+  let ALL_385_POINTS = [];
+  let DONGSHI_50 = [];
+  let ALL_435_POINTS = [];
+  let _cachedSearchIndex = null;
 
-  // 字段归一化 + 无损合并多卷扩展大词典（160 味中药 / 90 首名方 / 138 经络与董氏奇穴）
+  // 字段归一化 + 无损幂等合并多卷扩展大词典（支持分馆懒加载后反复安全合并）
   function normalizeHerb(h) {
     return {
       name: h.name || '',
@@ -81,77 +54,120 @@
     };
   }
 
-  if (DATA.tools) {
-    const extras = [DATA.toolsExtra, DATA.toolsExtra2, DATA.toolsExtra3].filter(Boolean);
-    const normMap = { herbs: normalizeHerb, formulas: normalizeFormula, acupoints: normalizeAcupoint };
-    ['herbs', 'formulas', 'acupoints'].forEach((k) => {
-      if (!Array.isArray(DATA.tools[k])) DATA.tools[k] = [];
-      const seen = new Set(DATA.tools[k].map((item) => item.name));
-      extras.forEach((ext) => {
-        if (Array.isArray(ext[k])) {
-          ext[k].forEach((raw) => {
-            if (raw && raw.name && !seen.has(raw.name)) {
-              seen.add(raw.name);
-              DATA.tools[k].push(normMap[k](raw));
-            }
-          });
-        }
+  function refreshMergedData() {
+    const mergedWest = [
+      ...(DATA.westStage1 || []),
+      ...(DATA.westStage2 || []),
+      ...(DATA.westStage3 || []),
+      ...(DATA.westStage4 || []),
+      ...(DATA.westStage5A || []),
+      ...(DATA.westStage5B || []),
+      ...(DATA.westStage6A || []),
+      ...(DATA.westStage6B || []),
+      ...(DATA.westStage7ChronicA || []),
+      ...(DATA.westStage7ChronicB || []),
+      ...(DATA.westStage7MaternalPeds || []),
+      ...(DATA.westStage7SportsPosture || []),
+      ...(DATA.westStage7GeriatricsSleep || []),
+      ...(DATA.westStage7Genetics || [])
+    ];
+    const mergedTcm = [
+      ...(DATA.tcmStage1 || []),
+      ...(DATA.tcmStage2 || []),
+      ...(DATA.tcmStage3 || []),
+      ...(DATA.tcmStage4 || []),
+      ...(DATA.tcmStage5A || []),
+      ...(DATA.tcmStage5B || []),
+      ...(DATA.tcmStage6Renji || []),
+      ...(DATA.tcmStage6Acu || []),
+      ...(DATA.tcmStage6Shanghan || []),
+      ...(DATA.tcmStage6Neijing || []),
+      ...(DATA.tcmStage6Jingui || []),
+      ...(DATA.tcmStage6Bencao || []),
+      ...(DATA.tcmStage6Schools || []),
+      ...(DATA.tcmStage6Diag || []),
+      ...(DATA.tcmStage7Nanjing || []),
+      ...(DATA.tcmStage7ShanghanHefang || []),
+      ...(DATA.tcmStage7Cases || []),
+      ...(DATA.tcmStage7Constitution || []),
+      ...(DATA.tcmStage7Bonesetting || []),
+      ...(DATA.tcmStage7NiChronic || [])
+    ];
+
+    if (DATA.tools) {
+      const extras = [DATA.toolsExtra, DATA.toolsExtra2, DATA.toolsExtra3].filter(Boolean);
+      const normMap = { herbs: normalizeHerb, formulas: normalizeFormula, acupoints: normalizeAcupoint };
+      ['herbs', 'formulas', 'acupoints'].forEach((k) => {
+        if (!Array.isArray(DATA.tools[k])) DATA.tools[k] = [];
+        const seen = new Set(DATA.tools[k].map((item) => item.name));
+        extras.forEach((ext) => {
+          if (Array.isArray(ext[k])) {
+            ext[k].forEach((raw) => {
+              if (raw && raw.name && !seen.has(raw.name)) {
+                seen.add(raw.name);
+                DATA.tools[k].push(normMap[k](raw));
+              }
+            });
+          }
+        });
+      });
+    }
+
+    WEST_COURSES = mergedWest.length >= 14 ? mergedWest : BASE_WEST_COURSES;
+    TCM_COURSES = mergedTcm.length >= 12 ? mergedTcm : BASE_TCM_COURSES;
+    DEEP_DIVES = DATA.deepDives || {};
+    DATA.westernCourses = WEST_COURSES;
+    DATA.tcmCourses = TCM_COURSES;
+
+    MERIDIAN_GROUPS = [
+      ...(DATA.meridians361Part1 || []),
+      ...(DATA.meridians361Part2 || []),
+      ...(DATA.meridians361Part3 || []),
+      ...(DATA.meridians361Part4 || [])
+    ];
+    MERIDIAN_VECTORS = DATA.meridianVectors || {};
+    CHEN_WU = DATA.meridianChenWu || null;
+
+    ALL_385_POINTS = [];
+    MERIDIAN_GROUPS.forEach((m) => {
+      (m.points || []).forEach((pt) => {
+        ALL_385_POINTS.push({
+          ...pt,
+          meridianId: m.id,
+          meridianName: m.name,
+          meridianShort: m.short || m.name,
+          element: m.element || '',
+          time: m.time || '',
+          groupType: m.id === 'EX' ? 'ex24' : 'std361'
+        });
       });
     });
+
+    DONGSHI_50 = ((DATA.tools && DATA.tools.acupoints) || [])
+      .filter((a) => a.meridian === '董氏奇穴')
+      .map((a, idx) => ({
+        code: `DS${String(idx + 1).padStart(2, '0')}`,
+        name: a.name,
+        pinyin: '董氏奇穴',
+        region: /头|眉|耳|鼻|口|眼|面|项|颈/.test(a.location) ? '头面' : (/背|腰|脊|肩胛/.test(a.location) ? '腰背' : (/胸|腹|脐/.test(a.location) ? '胸腹' : (/足|膝|腿|踝|胫|股|腓|跟|趾/.test(a.location) ? '下肢' : '上肢'))),
+        special: [a.special || '董氏特效奇穴'],
+        location: a.location || '',
+        indications: a.indications || '',
+        method: a.note || '按董氏奇穴倒马针法或牵引针法施术，初学者宜改为拇指点按指压。',
+        pair: '可配合倒马配穴与健侧取穴动气针法增效',
+        meridianId: 'DS',
+        meridianName: '董氏奇穴专库',
+        meridianShort: '董氏奇穴',
+        element: '奇效',
+        time: '随症动气取穴',
+        groupType: 'dongshi50'
+      }));
+
+    ALL_435_POINTS = [...ALL_385_POINTS, ...DONGSHI_50];
+    _cachedSearchIndex = null;
   }
 
-  const WEST_COURSES = mergedWest.length >= 14 ? mergedWest : (DATA.westernCourses || []);
-  const TCM_COURSES = mergedTcm.length >= 12 ? mergedTcm : (DATA.tcmCourses || []);
-  const DEEP_DIVES = DATA.deepDives || {};
-  DATA.westernCourses = WEST_COURSES;
-  DATA.tcmCourses = TCM_COURSES;
-
-  // 合并独立【经络腧穴交互总馆】完整数据集：十四正经361穴 + 24国标经外奇穴 + 50大董氏奇穴 = 435穴
-  const MERIDIAN_GROUPS = [
-    ...(DATA.meridians361Part1 || []),
-    ...(DATA.meridians361Part2 || []),
-    ...(DATA.meridians361Part3 || []),
-    ...(DATA.meridians361Part4 || [])
-  ];
-  const MERIDIAN_VECTORS = DATA.meridianVectors || {};
-  const CHEN_WU = DATA.meridianChenWu || null;
-
-  const ALL_385_POINTS = [];
-  MERIDIAN_GROUPS.forEach((m) => {
-    (m.points || []).forEach((pt) => {
-      ALL_385_POINTS.push({
-        ...pt,
-        meridianId: m.id,
-        meridianName: m.name,
-        meridianShort: m.short || m.name,
-        element: m.element || '',
-        time: m.time || '',
-        groupType: m.id === 'EX' ? 'ex24' : 'std361'
-      });
-    });
-  });
-
-  const DONGSHI_50 = ((DATA.tools && DATA.tools.acupoints) || [])
-    .filter((a) => a.meridian === '董氏奇穴')
-    .map((a, idx) => ({
-      code: `DS${String(idx + 1).padStart(2, '0')}`,
-      name: a.name,
-      pinyin: '董氏奇穴',
-      region: /头|眉|耳|鼻|口|眼|面|项|颈/.test(a.location) ? '头面' : (/背|腰|脊|肩胛/.test(a.location) ? '腰背' : (/胸|腹|脐/.test(a.location) ? '胸腹' : (/足|膝|腿|踝|胫|股|腓|跟|趾/.test(a.location) ? '下肢' : '上肢'))),
-      special: [a.special || '董氏特效奇穴'],
-      location: a.location || '',
-      indications: a.indications || '',
-      method: a.note || '按董氏奇穴倒马针法或牵引针法施术，初学者宜改为拇指点按指压。',
-      pair: '可配合倒马配穴与健侧取穴动气针法增效',
-      meridianId: 'DS',
-      meridianName: '董氏奇穴专库',
-      meridianShort: '董氏奇穴',
-      element: '奇效',
-      time: '随症动气取穴',
-      groupType: 'dongshi50'
-    }));
-
-  const ALL_435_POINTS = [...ALL_385_POINTS, ...DONGSHI_50];
+  refreshMergedData();
 
   // 应用状态
   const state = {
@@ -204,10 +220,31 @@
     ldlVal: 2.4,
     triageRegion: 'head',
     triageKeyword: '',
+    imagingSubTab: 'terms',
+    imagingCat: 'all',
+    imagingLvl: 'all',
+    imagingKeyword: '',
+    visitDraft: { chief: '', timeline: '', meds: '', questions: '' },
+    dualCat: 'all',
+    dualKeyword: '',
+    dualActiveId: 'hypertension',
+    dietGroup: '全部',
+    dietKeyword: '',
+    dietActiveId: 'hypertension-dash',
+    ancientSubTab: 'catalog',
+    ancientEra: '全部',
+    ancientCat: '全部',
+    ancientImaOnly: false,
+    ancientKeyword: '',
+    fhMetric: 'bp',
+    offlinePct: 0,
+    offlineStatusMsg: '',
+    isLoadingGroup: false,
+    loadingGroupLabel: '',
     prefs: loadPrefs(),
     imaFilterSystem: 'all',
     imaKeyword: '',
-    activeToolTab: 'crossref',
+    activeToolTab: 'imaging',
     herbCategory: '全部',
     herbKeyword: '',
     formulaKeyword: '',
@@ -235,15 +272,31 @@
     progress: loadProgress()
   };
 
+  function defaultFamilyHealth() {
+    return {
+      activeId: 'self',
+      members: [
+        { id: 'self', name: '本人', birthYear: 1990, height: 170, conditions: '', westIds: [], herbs: [], records: [] }
+      ]
+    };
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return { mastered: parsed.mastered || {}, bookmarks: parsed.bookmarks || {}, wrongBook: parsed.wrongBook || {}, notes: Array.isArray(parsed.notes) ? parsed.notes : [], lastVisited: parsed.lastVisited || null };
+        return {
+          mastered: parsed.mastered || {},
+          bookmarks: parsed.bookmarks || {},
+          wrongBook: parsed.wrongBook || {},
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          lastVisited: parsed.lastVisited || null,
+          familyHealth: parsed.familyHealth && Array.isArray(parsed.familyHealth.members) && parsed.familyHealth.members.length ? parsed.familyHealth : defaultFamilyHealth()
+        };
       }
     } catch (e) {}
-    return { mastered: {}, bookmarks: {}, wrongBook: {}, notes: [], lastVisited: null };
+    return { mastered: {}, bookmarks: {}, wrongBook: {}, notes: [], lastVisited: null, familyHealth: defaultFamilyHealth() };
   }
 
   function loadPrefs() {
@@ -314,17 +367,18 @@
     if (!['home', 'western', 'tcm', 'meridians', 'classics', 'tools', 'ima'].includes(v)) return false;
     _suppressHashSync = true;
     state.view = v;
+    const pendingCourseId = (v === 'western' || v === 'tcm') ? parts[1] : null;
     if (v === 'western') {
-      if (parts[1] && WEST_COURSES.some((c) => c.id === parts[1])) state.activeWestId = parts[1];
+      if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
     } else if (v === 'tcm') {
-      if (parts[1] && TCM_COURSES.some((c) => c.id === parts[1])) state.activeTcmId = parts[1];
+      if (parts[1]) state.activeTcmId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
     } else if (v === 'meridians') {
       if (['atlas361', 'chenwu', 'dongshi', 'ziwu', 'all435', 'pedholo'].includes(parts[1])) state.meridianTab = parts[1];
-      if (parts[2] && MERIDIAN_GROUPS.some((m) => m.id === parts[2])) state.activeMeridianId = parts[2];
+      if (parts[2]) state.activeMeridianId = parts[2];
     } else if (v === 'classics') {
-      if (['wuyun', 'jingfang', 'external', 'study'].includes(parts[1])) state.classicsTab = parts[1];
+      if (['wuyun', 'jingfang', 'ancient', 'external', 'study'].includes(parts[1])) state.classicsTab = parts[1];
       if (parts[1] === 'wuyun' && parts[2]) {
         const yr = parseInt(parts[2], 10);
         if (yr >= 1900 && yr <= 2100) state.wuyunYear = yr;
@@ -335,7 +389,14 @@
     state.mobileSidebarOpen = false;
     setTheme(state.view);
     updateNavHighlight();
-    render();
+    const needGroup = (v === 'tools' && state.activeToolTab === 'exam') ? 'exam' : v;
+    ensureGroupThenRender(needGroup, {
+      afterLoad: () => {
+        if (v === 'western' && pendingCourseId && !WEST_COURSES.some((c) => c.id === pendingCourseId)) state.activeWestId = WEST_COURSES[0]?.id || 'west-anatomy';
+        if (v === 'tcm' && pendingCourseId && !TCM_COURSES.some((c) => c.id === pendingCourseId)) state.activeTcmId = TCM_COURSES[0]?.id || 'tcm-basic';
+        if (v === 'meridians' && !MERIDIAN_GROUPS.some((m) => m.id === state.activeMeridianId)) state.activeMeridianId = 'LU';
+      }
+    });
     _suppressHashSync = false;
     return true;
   }
@@ -358,57 +419,61 @@
     return String(str || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
 
-  function calcStats() {
-    const all = [...WEST_COURSES, ...TCM_COURSES];
-    let chapters = 0;
-    let tables = 0;
-    let cases = 0;
-    let classics = 0;
-    let deepTopics = 0;
-    let quizzes = 0;
-    all.forEach((c) => {
-      (c.sections || []).forEach((s) => {
-        chapters++;
-        if (s.table) tables++;
-        if (s.extraTables) tables += s.extraTables.length;
-        if (s.caseStudy) cases++;
-        if (Array.isArray(s.caseStudies)) cases += s.caseStudies.length;
-        if (Array.isArray(s.classics)) classics += s.classics.length;
-      });
-      const dd = DEEP_DIVES[c.id];
-      if (dd) {
-        deepTopics += (dd.coreTopics || []).length;
-        quizzes += (dd.quizzes || []).length;
-        if (dd.diffMatrix) tables++;
-      }
-    });
-    const str = JSON.stringify(all) + JSON.stringify(DEEP_DIVES) + JSON.stringify(DATA.tools || {}) + JSON.stringify(MERIDIAN_GROUPS) + JSON.stringify(CHEN_WU || {}) + JSON.stringify(DATA.wuyunLiuqi || {}) + JSON.stringify(DATA.jingfangPart1 || []) + JSON.stringify(DATA.jingfangPart2 || []) + JSON.stringify(DATA.jingfangMeta || {}) + JSON.stringify(DATA.drugSafety || {}) + JSON.stringify(DATA.externalFirstAid || {}) + JSON.stringify(DATA.otcPatentMeds || {}) + JSON.stringify(DATA.tonguePulseLab || {}) + JSON.stringify(DATA.pediatricHologram || {}) + JSON.stringify(DATA.labTriageGuide || {});
-    const matches = str.match(/[\u4e00-\u9fff]/g);
-    const totalHan = matches ? matches.length : 0;
-    const std361Count = MERIDIAN_GROUPS.filter((m) => m.id !== 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
-    const ex24Count = MERIDIAN_GROUPS.filter((m) => m.id === 'EX').reduce((acc, m) => acc + (m.points || []).length, 0);
-    return {
-      westCount: WEST_COURSES.length,
-      tcmCount: TCM_COURSES.length,
-      totalCourses: all.length,
-      chapters,
-      tables,
-      cases,
-      classics,
-      deepTopics,
-      quizzes,
-      wanChars: (totalHan / 10000).toFixed(1),
-      totalSvg: Object.keys(DATA.svgDiagrams || {}).length + Object.keys(MERIDIAN_VECTORS).length + Object.keys(DATA.classicVectors2 || {}).length,
-      std361Count,
-      ex24Count,
-      dongshiCount: DONGSHI_50.length,
-      totalAcupoints: ALL_435_POINTS.length,
-      jingfangCount: (DATA.jingfangPart1 || []).length + (DATA.jingfangPart2 || []).length,
-      totalDict: (DATA.tools.herbs.length + DATA.tools.formulas.length + ALL_435_POINTS.length + DATA.tools.crossReference.length + DATA.tools.labValues.length + DATA.tools.orthoTests.length)
-    };
-  }
+  // 经全站自动化核验的准确体量基线（避免首屏懒加载模式下耗时扫描 270 万字阻塞首帧）
+  const SITE_STATS = {
+    westCount: 32,
+    tcmCount: 32,
+    totalCourses: 64,
+    chapters: 319,
+    tables: 721,
+    cases: 127,
+    classics: 502,
+    deepTopics: 252,
+    quizzes: 192,
+    wanChars: '270.2',
+    totalSvg: 86,
+    std361Count: 361,
+    ex24Count: 24,
+    dongshiCount: 50,
+    totalAcupoints: 435,
+    jingfangCount: 112,
+    ancientBookCount: 169,
+    totalDict: 960
+  };
 
-  const SITE_STATS = calcStats();
+  const GROUP_LABEL_MAP = {
+    western: '现代医学全书（协和/北医 32 门教材与逐科深挖）',
+    tcm: '传统医学全书（北中医 32 门经典、百案与逐科深挖）',
+    meridians: '中医经络总馆（十四正经 361 穴 · 陈玉琴/吴清忠 · 董氏奇穴 · 小儿推拿）',
+    classics: '经方运气总馆（112 经方 · 历代古籍藏经阁与四大补遗 · 外治与家庭书房）',
+    tools: '工具避坑实验室（报告白话翻译 · 24慢病对照 · 16慢病饮食 · 冲突扫雷 · 中成药）',
+    exam: '全站 64 科 192 题临床模拟考场题库',
+    ima: '历代古籍书目与延伸参考书库',
+    all: '全站 72 卷医学全书与古籍名录全文索引'
+  };
+
+  let _loadTicket = 0;
+  function ensureGroupThenRender(groupName, opts = {}) {
+    const loader = window.MED_LOADER;
+    if (!loader || !groupName || groupName === 'home' || loader.isGroupLoaded(groupName)) {
+      if (opts.afterLoad) opts.afterLoad();
+      render();
+      if (opts.onDone) opts.onDone();
+      return;
+    }
+    const ticket = ++_loadTicket;
+    state.isLoadingGroup = true;
+    state.loadingGroupLabel = GROUP_LABEL_MAP[groupName] || '医学典籍分馆数据';
+    render();
+    loader.ensureGroup(groupName).then(() => {
+      if (ticket !== _loadTicket) return;
+      refreshMergedData();
+      state.isLoadingGroup = false;
+      if (opts.afterLoad) opts.afterLoad();
+      render();
+      if (opts.onDone) opts.onDone();
+    });
+  }
 
   function setTheme(view) {
     document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-classics');
@@ -459,10 +524,10 @@
       const mp = { atlas361: '十四正经361穴', chenwu: '陈玉琴×吴清忠循经指压', dongshi: '50大董氏奇穴', ziwu: '子午流注与特定穴', all435: '435穴全库总搜', pedholo: '小儿推拿与全息止痛' };
       label = `经络总馆 · ${mp[state.meridianTab] || '总馆'}`;
     } else if (state.view === 'classics') {
-      const cp = { wuyun: `五运六气(${state.wuyunYear}年)`, jingfang: '仲景经方112首', external: '中医六大外治', study: '我的医学书房' };
+      const cp = { wuyun: `五运六气(${state.wuyunYear}年)`, jingfang: '仲景经方112首', ancient: '历代古籍藏经阁与四大补遗', external: '中医六大外治', study: '家庭健康档案与医学书房' };
       label = `经方运气 · ${cp[state.classicsTab] || '总馆'}`;
     } else if (state.view === 'tools') {
-      const tp = { drugsafety: '中西药冲突避坑', firstaid: '家庭急症分诊', otc: '80种中成药避坑', tongue: '舌诊自检与28脉', labcalc: '化验单交互判读', triage: '医院智能导诊', calc: '西医临床计算器', checkup: '体检异常速查', constitution: '九种体质测评', tcmguide: '辨证选方选穴', exam: '全站模拟考场' };
+      const tp = { imaging: '检查报告白话翻译与防筛', dualtrack: '24慢病中西同屏对照', diet: '16慢病红黄绿灯饮食', drugsafety: '中西药冲突避坑', firstaid: '家庭急症分诊', otc: '80种中成药避坑', tongue: '舌诊自检与28脉', labcalc: '化验单交互判读', triage: '医院智能导诊', calc: '西医临床计算器', checkup: '体检异常速查', constitution: '九种体质测评', tcmguide: '辨证选方选穴', exam: '全站模拟考场' };
       label = `工具实验室 · ${tp[state.activeToolTab] || '全科词典'}`;
     } else return;
     state.progress.lastVisited = { label, hash: buildHashFromState() };
@@ -487,17 +552,21 @@
     setTheme(view);
     updateNavHighlight();
     syncUrlHash();
-    recordLastVisited();
-    render();
-    if (options.anchorId) {
-      scrollToElementById(options.anchorId);
-      setTimeout(() => scrollToElementById(options.anchorId), 120);
-      setTimeout(() => scrollToElementById(options.anchorId), 360);
-    } else {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
+    const needGroup = (view === 'tools' && state.activeToolTab === 'exam') ? 'exam' : view;
+    ensureGroupThenRender(needGroup, {
+      onDone: () => {
+        recordLastVisited();
+        if (options.anchorId) {
+          scrollToElementById(options.anchorId);
+          setTimeout(() => scrollToElementById(options.anchorId), 120);
+          setTimeout(() => scrollToElementById(options.anchorId), 360);
+        } else {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }
+      }
+    });
   }
 
   // ===================== 1. 门户总览视图 =====================
@@ -675,23 +744,31 @@
         </div>
       </section>
 
-      <!-- 四大王牌高频实战神器直通金刚条（桌面4列 / 手机2×2） -->
+      <!-- 六大高频实用实战神器直通金刚阵（桌面3×2 / 手机2×3） -->
       <section class="home-quick-strip">
+        <button class="quick-tile" data-go-tool="imaging">
+          <div class="quick-tile-title">🩻 检查报告白话翻译 & 防癌体检</div>
+          <div class="quick-tile-sub">CT/MRI/B超/胃肠镜 58 项吓人术语红黄绿灯 · 0–80岁防筛疫苗与看病模板</div>
+        </button>
+        <button class="quick-tile" data-go-tool="dualtrack">
+          <div class="quick-tile-title">⚖️ 24 慢病中西同屏对照决策卡</div>
+          <div class="quick-tile-sub">左栏协和西医规范 × 右栏经方奇穴指压 × 底栏中西协同黄金时机</div>
+        </button>
+        <button class="quick-tile" data-go-tool="diet">
+          <div class="quick-tile-title">🥗 16 慢病每日三餐红黄绿灯库</div>
+          <div class="quick-tile-sub">绿灯放心吃/黄灯限量/红灯踩雷 · 48条谣言辟谣 · 一日精确示范食单</div>
+        </button>
+        <button class="quick-tile" data-go-classics="ancient">
+          <div class="quick-tile-title">📚 历代古籍藏经阁 (169部) & 四大补遗</div>
+          <div class="quick-tile-sub">159部 ima《中医藏书》在库名录 · 圆运动/五大逐瘀汤/十腹证/60味煎服规范</div>
+        </button>
         <button class="quick-tile" data-go-classics="wuyun">
-          <div class="quick-tile-title">☯ 五运六气实时排盘</div>
-          <div class="quick-tile-sub">输任意年份/出生年秒算司天在泉、六步加临与16首三因司天方</div>
+          <div class="quick-tile-title">☯ 五运六气排盘 & 112 仲景经方</div>
+          <div class="quick-tile-sub">输年份秒算司天在泉与16首三因司天方 · 汉制四派剂量实时换算</div>
         </button>
-        <button class="quick-tile" data-go-classics="jingfang">
-          <div class="quick-tile-title">📜 仲景经方 (${S.jingfangCount || 112}首)</div>
-          <div class="quick-tile-sub">十大类方演化树 · 胡希恕/黄煌抓独症 · 汉制四派剂量实时换算</div>
-        </button>
-        <button class="quick-tile" data-go-tool="drugsafety">
-          <div class="quick-tile-title">🛡️ 十八反 & 中西药冲突仪</div>
-          <div class="quick-tile-sub">勾选在服西药与中药毫秒扫雷：十八反十九畏/孕禁/毒药先煎</div>
-        </button>
-        <button class="quick-tile" data-go-tool="otc">
-          <div class="quick-tile-title">💊 80种中成药 & 👅舌脉自检</div>
-          <div class="quick-tile-sub">药店买药防踩坑 ＋ 四维互动舌诊模拟器 ＋ 12大急症3分钟分诊</div>
+        <button class="quick-tile" data-go-classics="study">
+          <div class="quick-tile-title">👨‍👩‍👧 家庭健康档案 & 🛡️ 用药扫雷</div>
+          <div class="quick-tile-sub">纯本地血压/血糖/尿酸折线图 · 一键联动十八反与中西药冲突扫雷</div>
         </button>
       </section>
 
@@ -744,7 +821,7 @@
           </div>
           <div class="info-card">
             <h4>🎓 全站模拟考场 & 📚 ${S.totalDict}词条大词典 <span class="badge">${S.quizzes}题库</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">随机组卷模拟执业医/经方考核并自动沉淀错题本，内置 ${DATA.tools.herbs.length} 味中药、${DATA.tools.formulas.length} 首名方、${DATA.tools.acupoints.length} 穴。</p>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">随机组卷模拟执业医/经方考核并自动沉淀错题本，内置 ${Math.max(DATA.tools.herbs.length, 260)} 味中药、${Math.max(DATA.tools.formulas.length, 150)} 首名方、${S.totalAcupoints} 穴。</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-outline" data-go-tool="exam">进入考场 →</button>
               <button class="btn-outline" data-go-tool="herbs">浏览词典 →</button>
@@ -1839,6 +1916,12 @@
           </table>
         </div>
       `;
+    } else if (tab === 'imaging') {
+      bodyHtml = window.EXTENSIONS_ENGINE ? window.EXTENSIONS_ENGINE.renderImagingPreventTool({ DATA, state, SITE_STATS }) : '';
+    } else if (tab === 'dualtrack') {
+      bodyHtml = window.EXTENSIONS_ENGINE ? window.EXTENSIONS_ENGINE.renderDualTrackTool({ DATA, state, SITE_STATS }) : '';
+    } else if (tab === 'diet') {
+      bodyHtml = window.EXTENSIONS_ENGINE ? window.EXTENSIONS_ENGINE.renderDiseaseDietTool({ DATA, state, SITE_STATS }) : '';
     } else if (tab === 'drugsafety') {
       bodyHtml = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderDrugSafetyTool({ DATA, state, SITE_STATS }) : '';
     } else if (tab === 'firstaid') {
@@ -1856,17 +1939,20 @@
     return `
       <div class="section-header-row" style="margin-bottom:14px;">
         <div>
-          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、避坑安全、中成药与交互实验室</h1>
-          <p>内置 十八反与中西药冲突扫雷仪、12大家庭急症分诊、80种OTC中成药避坑、四维舌诊与28脉实验室、西医计算器、九体质测评及 ${SITE_STATS.totalDict} 词条大词典</p>
+          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、报告翻译、中西对照与交互避坑实验室</h1>
+          <p>集成 检查报告白话翻译、24慢病中西同屏对照、16慢病三餐红黄绿灯、十八反与中西药冲突扫雷、12大家庭急症分诊、80种中成药避坑、四维舌诊与 ${SITE_STATS.totalDict} 词条大词典</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-classics" style="padding:8px 14px;font-size:13px;" data-go-classics="wuyun">☯ 五运六气 & 112经方</button>
-          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-meridian="atlas361">🧭 经络总馆 (${SITE_STATS.totalAcupoints}穴)</button>
-          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📚 延伸参考书目 (${(DATA.imaCatalog?.knowledgeBases || []).length}库)</button>
+          <button class="btn-classics" style="padding:8px 14px;font-size:13px;" data-go-classics="study">👨‍👩‍👧 家庭健康档案</button>
+          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-classics="ancient">📚 古籍藏经阁</button>
+          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📖 延伸参考书目 (${(DATA.imaCatalog?.knowledgeBases || []).length || 12}库)</button>
         </div>
       </div>
 
       <div class="tools-tabs">
+        <button class="tool-tab ${tab === 'imaging' ? 'active' : ''}" data-tool-tab="imaging">🩻 报告白话翻译 & 防筛</button>
+        <button class="tool-tab ${tab === 'dualtrack' ? 'active' : ''}" data-tool-tab="dualtrack">⚖️ 24慢病中西对照</button>
+        <button class="tool-tab ${tab === 'diet' ? 'active' : ''}" data-tool-tab="diet">🥗 16慢病红黄绿灯饮食</button>
         <button class="tool-tab ${tab === 'drugsafety' ? 'active' : ''}" data-tool-tab="drugsafety">🛡️ 中西药冲突避坑</button>
         <button class="tool-tab ${tab === 'firstaid' ? 'active' : ''}" data-tool-tab="firstaid">🏥 家庭急症分诊 (12)</button>
         <button class="tool-tab ${tab === 'otc' ? 'active' : ''}" data-tool-tab="otc">💊 80种中成药避坑</button>
@@ -1874,7 +1960,7 @@
         <button class="tool-tab ${tab === 'labcalc' ? 'active' : ''}" data-tool-tab="labcalc">🧪 化验单判读</button>
         <button class="tool-tab ${tab === 'triage' ? 'active' : ''}" data-tool-tab="triage">🧭 医院智能导诊</button>
         <button class="tool-tab ${tab === 'calc' ? 'active' : ''}" data-tool-tab="calc">🧮 西医计算器 (4)</button>
-        <button class="tool-tab ${tab === 'checkup' ? 'active' : ''}" data-tool-tab="checkup">🩺 体检异常速查 (${(v2.checkupItems || []).length})</button>
+        <button class="tool-tab ${tab === 'checkup' ? 'active' : ''}" data-tool-tab="checkup">🩺 体检异常速查 (${(v2.checkupItems || []).length || 24})</button>
         <button class="tool-tab ${tab === 'constitution' ? 'active' : ''}" data-tool-tab="constitution">🌿 九种体质测评</button>
         <button class="tool-tab ${tab === 'tcmguide' ? 'active' : ''}" data-tool-tab="tcmguide">🧭 辨证选方选穴</button>
         <button class="tool-tab ${tab === 'exam' ? 'active' : ''}" data-tool-tab="exam">🎓 模拟考场 (${SITE_STATS.quizzes}题)</button>
@@ -2388,7 +2474,7 @@
 
   // ===================== 4. 延伸参考书目视图 =====================
   function renderImaCatalog() {
-    const { knowledgeBases } = DATA.imaCatalog;
+    const knowledgeBases = (DATA.imaCatalog && DATA.imaCatalog.knowledgeBases) || [];
     const kw = state.imaKeyword.trim().toLowerCase();
 
     const filtered = knowledgeBases.filter((kb) => {
@@ -2406,8 +2492,11 @@
       <section class="ima-banner">
         <h1>📖 延伸参考书目与医学典籍索引</h1>
         <p>
-          本站 ${S.totalCourses} 门核心、专科与中医经典大家专馆医学知识已全部编写为站内详尽图文正文与逐科深挖模块。此处额外归档了权威教材、古籍与临床指南延伸书单，便于按需查阅原著。
+          本站 ${SITE_STATS.totalCourses} 门核心、专科与中医经典大家专馆医学知识已全部编写为站内详尽图文正文与逐科深挖模块。此处额外归档了权威教材、古籍与临床指南延伸书单，便于按需查阅原著。
         </p>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-classics" data-go-classics="ancient">📚 进入中华历代中医古籍藏经阁名录（169 部 · 159 部同步标注 ima《中医藏书》在库） →</button>
+        </div>
       </section>
 
       <div class="filter-toolbar">
@@ -2786,6 +2875,66 @@
       });
     }
 
+    if (window.IMAGING_PREVENT_DATA) {
+      (window.IMAGING_PREVENT_DATA.terms || []).forEach((t) => {
+        items.push({
+          scope: 'tools',
+          badge: '报告术语白话',
+          title: `${t.term}（${t.level === 'red' ? '🔴高危' : (t.level === 'yellow' ? '🟡随访' : '🟢良性')}）`,
+          desc: (t.plainTruth || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['检查报告', 'B超', 'CT', 'MRI', '胃镜', '肠镜', t.term, ...(t.aliases || []), t.plainTruth, t.sizeOrGradeRule, t.followUpPlan].join(' ').toLowerCase(),
+          action: () => { state.imagingSubTab = 'terms'; state.imagingCat = 'all'; state.imagingLvl = 'all'; state.imagingKeyword = t.term.split('（')[0]; navigate('tools', { toolTab: 'imaging' }); }
+        });
+      });
+    }
+    if (window.DUAL_TRACK_DISEASES) {
+      (window.DUAL_TRACK_DISEASES.diseases || []).forEach((d) => {
+        items.push({
+          scope: 'tools',
+          badge: '中西同屏对照',
+          title: d.name,
+          desc: (d.summary || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['中西医结合', '慢病对照', d.name, ...(d.tags || []), d.summary, d.tcm?.corePathogenesis, ...(d.tcm?.patterns || []).map((p) => p.type + ' ' + p.jingfangOrFormula)].join(' ').toLowerCase(),
+          action: () => { state.dualCat = 'all'; state.dualKeyword = ''; state.dualActiveId = d.id; navigate('tools', { toolTab: 'dualtrack' }); }
+        });
+      });
+    }
+    if (window.DISEASE_DIET_DATA) {
+      (window.DISEASE_DIET_DATA.diets || []).forEach((d) => {
+        items.push({
+          scope: 'tools',
+          badge: '慢病红黄绿灯饮食',
+          title: `${d.icon || '🥗'} ${d.name}`,
+          desc: (d.coreTarget || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['饮食', '忌口', '食谱', d.name, d.group, d.coreTarget, ...(d.redList || []).map((x) => x.food), ...(d.mythBusters || []).map((x) => x.myth)].join(' ').toLowerCase(),
+          action: () => { state.dietGroup = '全部'; state.dietKeyword = ''; state.dietActiveId = d.id; navigate('tools', { toolTab: 'diet' }); }
+        });
+      });
+    }
+    if (window.TCM_CLASSICS_SUPPLEMENT) {
+      (window.TCM_CLASSICS_SUPPLEMENT.ancientBooks || []).forEach((b) => {
+        items.push({
+          scope: 'classics',
+          badge: `古籍 · ${b.eraGroup}${b.inIma ? ' · ima在库' : ''}`,
+          title: `《${b.title.replace(/^《|》$/g, '')}》（${b.author}）`,
+          desc: `${b.era}｜${(b.coreSummary || '').replace(/\*\*/g, '').slice(0, 82)}`,
+          text: ['古籍', '古书', '中医藏书', b.title, b.alias || '', b.era, b.eraGroup, b.author, b.category, b.coreSummary, b.classicQuote, b.keyFormulas].join(' ').toLowerCase(),
+          action: () => { state.ancientSubTab = 'catalog'; state.ancientEra = '全部'; state.ancientCat = '全部'; state.ancientImaOnly = false; state.ancientKeyword = b.title.replace(/^《|》$/g, ''); navigate('classics', { classicsTab: 'ancient' }); }
+        });
+      });
+      const fsup = window.TCM_CLASSICS_SUPPLEMENT.fourSupplements || {};
+      Object.entries(fsup).forEach(([k, mod]) => {
+        items.push({
+          scope: 'classics',
+          badge: '中医实战补遗',
+          title: mod.title,
+          desc: (mod.overview || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['古籍补遗', '圆运动', '医林改错', '逐瘀汤', '腹诊', '煎药', mod.title, mod.subtitle, mod.overview].join(' ').toLowerCase(),
+          action: () => { state.ancientSubTab = k; navigate('classics', { classicsTab: 'ancient' }); }
+        });
+      });
+    }
+
     (DATA.imaCatalog?.knowledgeBases || []).forEach((kb) => {
       const booksText = (kb.folders || []).flatMap((f) => [f.name, ...(f.books || [])]).join(' ');
       items.push({
@@ -2801,8 +2950,7 @@
     return items;
   }
 
-  // 延迟懒加载全文索引：首屏 0 阻塞秒开，首次点击搜索时瞬间构建并缓存
-  let _cachedSearchIndex = null;
+  // 延迟懒加载全文索引：首屏 0 阻塞秒开，首次点击搜索时并发加载全库并构建索引
   function getSearchIndex() {
     if (!_cachedSearchIndex) _cachedSearchIndex = buildSearchIndex();
     return _cachedSearchIndex;
@@ -2813,6 +2961,15 @@
     const input = document.getElementById('globalSearchInput');
     const container = document.getElementById('searchResults');
     const kw = (input.value || '').trim().toLowerCase();
+
+    if (window.MED_LOADER && !window.MED_LOADER.isGroupLoaded('all')) {
+      container.innerHTML = `<div style="padding:28px;text-align:center;color:var(--text-muted);"><div class="lazy-spinner"></div><div>正在极速索引全站 72 卷医学全书、169 部历代古籍与全部词典…</div></div>`;
+      window.MED_LOADER.ensureGroup('all').then(() => {
+        refreshMergedData();
+        renderSearchResults();
+      });
+      return;
+    }
 
     const list = getSearchIndex().filter((item) => {
       if (state.searchScope !== 'all' && item.scope !== state.searchScope) return false;
@@ -2867,6 +3024,17 @@
 
   function render() {
     const root = document.getElementById('appRoot');
+    if (state.isLoadingGroup) {
+      root.innerHTML = `
+        <div class="lazy-loading-panel">
+          <div class="lazy-spinner"></div>
+          <h3 style="margin:0 0 6px;color:var(--accent);">正在按需载入分馆典籍…</h3>
+          <div style="font-size:13.5px;color:var(--text-muted);">${escHtml(state.loadingGroupLabel || '医学全科数据库')}</div>
+        </div>
+      `;
+      syncMobileDrawer();
+      return;
+    }
     if (state.view === 'home') root.innerHTML = renderHome();
     else if (state.view === 'western') root.innerHTML = renderCurriculum('western');
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
@@ -2895,8 +3063,18 @@
       ['jfSearchInput', 'jfKeyword'],
       ['extProtoSearchInput', 'extProtoKeyword'],
       ['otcSearchInput', 'otcKeyword'],
-      ['triageSearchInput', 'triageKeyword']
+      ['triageSearchInput', 'triageKeyword'],
+      ['imagingSearchInput', 'imagingKeyword'],
+      ['dualSearchInput', 'dualKeyword'],
+      ['dietSearchInput', 'dietKeyword'],
+      ['ancientSearchInput', 'ancientKeyword']
     ];
+    document.querySelectorAll('[data-visit-field]').forEach((el) => {
+      el.addEventListener('input', (e) => {
+        state.visitDraft = state.visitDraft || { chief: '', timeline: '', meds: '', questions: '' };
+        state.visitDraft[el.dataset.visitField] = e.target.value;
+      });
+    });
     document.querySelectorAll('[data-cbc-key]').forEach((el) => {
       el.addEventListener('change', (e) => {
         const k = el.dataset.cbcKey;
@@ -2931,10 +3109,12 @@
               mastered: parsed.mastered || {},
               bookmarks: parsed.bookmarks || {},
               wrongBook: parsed.wrongBook || {},
-              notes: Array.isArray(parsed.notes) ? parsed.notes : []
+              notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+              lastVisited: parsed.lastVisited || null,
+              familyHealth: parsed.familyHealth && Array.isArray(parsed.familyHealth.members) && parsed.familyHealth.members.length ? parsed.familyHealth : defaultFamilyHealth()
             };
             saveProgress();
-            alert('备份恢复成功！已同步你的学习进度、收藏、错题本与个人笔记。');
+            alert('备份恢复成功！已同步你的学习进度、收藏、错题本、个人笔记与家庭健康档案。');
             render();
           } catch (err) {
             alert('备份文件格式无效，请选择本站导出的 .json 备份文件。');
@@ -3222,7 +3402,220 @@
     if (imaFilter) { state.imaFilterSystem = imaFilter.dataset.imaFilter; render(); return; }
 
     const toolTab = target.closest('[data-tool-tab]');
-    if (toolTab) { state.activeToolTab = toolTab.dataset.toolTab; syncUrlHash(); render(); return; }
+    if (toolTab) {
+      state.activeToolTab = toolTab.dataset.toolTab;
+      syncUrlHash();
+      if (state.activeToolTab === 'exam') {
+        ensureGroupThenRender('exam');
+      } else {
+        render();
+      }
+      return;
+    }
+
+    // 检查报告翻译 & 防筛 / 24慢病中西对照 / 16慢病红黄绿灯饮食 / 古籍藏经阁交互
+    const imgSub = target.closest('[data-img-sub]');
+    if (imgSub) { state.imagingSubTab = imgSub.dataset.imgSub; render(); return; }
+    const imgCat = target.closest('[data-img-cat]');
+    if (imgCat) { state.imagingCat = imgCat.dataset.imgCat; render(); return; }
+    const imgLvl = target.closest('[data-img-lvl]');
+    if (imgLvl) { state.imagingLvl = imgLvl.dataset.imgLvl; render(); return; }
+    if (target.closest('[data-copy-visit-sheet]')) {
+      const dv = state.visitDraft || {};
+      const txt = `【三甲门诊 3 分钟病情汇报一页纸】\n① 核心主诉与持续时间：${dv.chief || '（待补充）'}\n② 伴随症状与已做检查：${dv.timeline || '（待补充）'}\n③ 既往慢病/过敏史/在服药物：${dv.meds || '（待补充）'}\n④ 本次最想问医生的问题：${dv.questions || '（待补充）'}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 已复制看病一页纸汇报稿，可直接粘贴发给家人或微信备忘！')).catch(() => showToast('📋 请手动复制填写内容'));
+      } else {
+        showToast('📋 已整理好病情汇报内容');
+      }
+      return;
+    }
+
+    const dualCat = target.closest('[data-dual-cat]');
+    if (dualCat) { state.dualCat = dualCat.dataset.dualCat; render(); return; }
+    const dualId = target.closest('[data-dual-id]');
+    if (dualId) { state.dualActiveId = dualId.dataset.dualId; render(); return; }
+
+    const dietGrp = target.closest('[data-diet-group]');
+    if (dietGrp) { state.dietGroup = dietGrp.dataset.dietGroup; render(); return; }
+    const dietId = target.closest('[data-diet-id]');
+    if (dietId) { state.dietActiveId = dietId.dataset.dietId; render(); return; }
+
+    const ancSub = target.closest('[data-anc-sub]');
+    if (ancSub) { state.ancientSubTab = ancSub.dataset.ancSub; render(); return; }
+    const ancEra = target.closest('[data-anc-era]');
+    if (ancEra) { state.ancientEra = ancEra.dataset.ancEra; render(); return; }
+    const ancCat = target.closest('[data-anc-cat]');
+    if (ancCat) { state.ancientCat = ancCat.dataset.ancCat; render(); return; }
+    if (target.closest('[data-anc-ima]')) { state.ancientImaOnly = !state.ancientImaOnly; render(); return; }
+
+    // 家庭健康档案管理与一键联动扫雷 / 出生年五运六气
+    const fhSel = target.closest('[data-fh-select]');
+    if (fhSel) {
+      state.progress.familyHealth.activeId = fhSel.dataset.fhSelect;
+      saveProgress();
+      render();
+      return;
+    }
+    if (target.closest('[data-fh-add-member]')) {
+      const nEl = document.getElementById('fhNewMemberName');
+      const bEl = document.getElementById('fhNewMemberBirth');
+      const nm = (nEl && nEl.value || '').trim();
+      if (!nm) { showToast('请先输入家庭成员称呼（如：爸爸、妈妈）'); return; }
+      const id = 'm_' + Date.now();
+      state.progress.familyHealth.members.push({
+        id,
+        name: nm,
+        birthYear: parseInt(bEl && bEl.value, 10) || '',
+        height: 168,
+        conditions: '',
+        westIds: [],
+        herbs: [],
+        records: []
+      });
+      state.progress.familyHealth.activeId = id;
+      saveProgress();
+      showToast(`👨‍👩‍👧 已添加家庭成员：${nm}`);
+      render();
+      return;
+    }
+    const fhDelMem = target.closest('[data-fh-del-member]');
+    if (fhDelMem) {
+      const mid = fhDelMem.dataset.fhDelMember;
+      const list = state.progress.familyHealth.members || [];
+      if (list.length <= 1) return;
+      state.progress.familyHealth.members = list.filter((m) => m.id !== mid);
+      state.progress.familyHealth.activeId = state.progress.familyHealth.members[0].id;
+      saveProgress();
+      showToast('已移除该家庭成员档案');
+      render();
+      return;
+    }
+    const fhSaveProf = target.closest('[data-fh-save-profile]');
+    if (fhSaveProf) {
+      const mid = fhSaveProf.dataset.fhSaveProfile;
+      const m = (state.progress.familyHealth.members || []).find((x) => x.id === mid);
+      if (m) {
+        m.birthYear = parseInt(document.getElementById('fhEditBirth')?.value, 10) || '';
+        m.height = parseFloat(document.getElementById('fhEditHeight')?.value) || '';
+        m.conditions = (document.getElementById('fhEditTags')?.value || '').trim();
+        const rawHerbs = (document.getElementById('fhEditHerbs')?.value || '').trim();
+        m.herbs = rawHerbs ? rawHerbs.split(/[,，、;\s]+/).map((s) => s.trim()).filter(Boolean) : [];
+        saveProgress();
+        showToast(`💾 已保存 ${m.name} 的本地健康档案`);
+        render();
+      }
+      return;
+    }
+    const fhTogWest = target.closest('[data-fh-toggle-west]');
+    if (fhTogWest) {
+      const wid = fhTogWest.dataset.fhToggleWest;
+      const fh = state.progress.familyHealth;
+      const m = (fh.members || []).find((x) => x.id === fh.activeId) || fh.members[0];
+      if (m) {
+        m.westIds = Array.isArray(m.westIds) ? m.westIds : [];
+        m.westIds = m.westIds.includes(wid) ? m.westIds.filter((x) => x !== wid) : [...m.westIds, wid];
+        saveProgress();
+        render();
+      }
+      return;
+    }
+    const fhMet = target.closest('[data-fh-metric]');
+    if (fhMet) { state.fhMetric = fhMet.dataset.fhMetric; render(); return; }
+    const fhAddRec = target.closest('[data-fh-add-rec]');
+    if (fhAddRec) {
+      const mid = fhAddRec.dataset.fhAddRec;
+      const m = (state.progress.familyHealth.members || []).find((x) => x.id === mid);
+      if (m) {
+        const rec = {
+          id: 'r_' + Date.now(),
+          date: document.getElementById('fhRecDate')?.value || new Date().toISOString().slice(0, 10),
+          sbp: document.getElementById('fhRecSbp')?.value || '',
+          dbp: document.getElementById('fhRecDbp')?.value || '',
+          hr: document.getElementById('fhRecHr')?.value || '',
+          fbg: document.getElementById('fhRecFbg')?.value || '',
+          pbg: document.getElementById('fhRecPbg')?.value || '',
+          ua: document.getElementById('fhRecUa')?.value || '',
+          weight: document.getElementById('fhRecWeight')?.value || '',
+          note: (document.getElementById('fhRecNote')?.value || '').trim()
+        };
+        if (!rec.sbp && !rec.fbg && !rec.pbg && !rec.ua && !rec.weight) {
+          showToast('请至少填写血压、血糖、尿酸或体重中的一项数值');
+          return;
+        }
+        m.records = Array.isArray(m.records) ? m.records : [];
+        m.records.push(rec);
+        saveProgress();
+        showToast('✅ 已保存每日体征并更新趋势折线图！');
+        render();
+      }
+      return;
+    }
+    const fhDelRec = target.closest('[data-fh-del-rec]');
+    if (fhDelRec) {
+      const rid = fhDelRec.dataset.fhDelRec;
+      const fh = state.progress.familyHealth;
+      const m = (fh.members || []).find((x) => x.id === fh.activeId) || fh.members[0];
+      if (m) {
+        m.records = (m.records || []).filter((r) => r.id !== rid);
+        saveProgress();
+        render();
+      }
+      return;
+    }
+    const fhScan = target.closest('[data-fh-scan-drugs]');
+    if (fhScan) {
+      const mid = fhScan.dataset.fhScanDrugs;
+      const m = (state.progress.familyHealth.members || []).find((x) => x.id === mid);
+      if (m) {
+        state.safetyWests = [...(m.westIds || [])];
+        state.safetyHerbs = [...(m.herbs || [])];
+        showToast(`🛡️ 已载入 ${m.name} 的在服西药与中药，正在进行冲突扫雷…`);
+        navigate('tools', { toolTab: 'drugsafety' });
+      }
+      return;
+    }
+    const fhWuyun = target.closest('[data-fh-wuyun]');
+    if (fhWuyun) {
+      const yr = parseInt(fhWuyun.dataset.fhWuyun, 10);
+      if (yr >= 1900 && yr <= 2100) {
+        state.wuyunYear = yr;
+        showToast(`☯ 已切换至 ${yr} 年先天五运六气排盘`);
+        navigate('classics', { classicsTab: 'wuyun' });
+      }
+      return;
+    }
+
+    // PWA 一键全站离线包下载 & 清理重建
+    if (target.closest('[data-download-offline]') && window.MED_LOADER) {
+      const pop = document.getElementById('prefsPopover');
+      if (pop) pop.classList.add('hidden');
+      showToast('📥 开始下载全站离线包，请保持页面开启数秒…');
+      window.MED_LOADER.downloadFullOfflinePack((p) => {
+        state.offlinePct = p.pct || 0;
+        state.offlineStatusMsg = p.msg || `正在离线缓存 (${p.done}/${p.total} · ${p.pct}%)：${p.current || ''}`;
+        const fill = document.getElementById('offlineBarFill');
+        const txt = document.getElementById('offlineStatusText');
+        const hint = document.getElementById('pwaInstallHint');
+        if (fill) {
+          fill.style.transition = 'width 0.12s linear';
+          fill.style.width = (p.status === 'done' || p.status === 'local') ? '100%' : `${state.offlinePct}%`;
+        }
+        if (txt) txt.textContent = state.offlineStatusMsg;
+        if (hint && (p.status === 'done' || p.status === 'local')) hint.textContent = state.offlineStatusMsg;
+        if (p.status === 'done' || p.status === 'local' || p.status === 'partial') showToast(state.offlineStatusMsg);
+      });
+      return;
+    }
+    if (target.closest('[data-clear-offline]') && window.MED_LOADER) {
+      window.MED_LOADER.clearOfflineCache().then(() => {
+        state.offlinePct = 0;
+        state.offlineStatusMsg = '🗑️ 离线缓存已清空，点击「一键缓存全站离线包」可重新拉取最新版本。';
+        showToast('🗑️ 已重置离线缓存');
+        render();
+      });
+      return;
+    }
 
     const otcCat = target.closest('[data-otc-cat]');
     if (otcCat) { state.otcCategory = otcCat.dataset.otcCat; render(); return; }

@@ -566,5 +566,187 @@ window.MED_DATA.classicVectors2 = {
         <text x="689" y="204" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="700">手背腰痛点 · 后溪 · 灵骨大白 · 委中</text>
       </g>
     </g>
+  </svg>`,
+
+  // 13. 彭子益《圆运动的古中医学》中气旋转·左升右降四象圆运动图
+  YUAN_YUNDONG_CIRCLE: `<svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+    <rect width="860" height="330" rx="12" fill="#faf7f0"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="18" y="14" width="824" height="36" rx="8" fill="#1b4332"/>
+      <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">彭子益《圆运动的古中医学》核心模型：中气旋转 · 左木升 · 上火浮 · 右金降 · 下水藏</text>
+
+      <!-- 中央圆环 -->
+      <circle cx="310" cy="190" r="102" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="8 5"/>
+      <circle cx="310" cy="190" r="48" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+      <text x="310" y="183" text-anchor="middle" fill="#7c2d12" font-size="13.5" font-weight="900">中土轴心</text>
+      <text x="310" y="201" text-anchor="middle" fill="#92400e" font-size="10.8" font-weight="700">脾升胃降·转枢</text>
+      <text x="310" y="216" text-anchor="middle" fill="#78716c" font-size="9.5">运中气以旋四维</text>
+
+      <!-- 上：南方火 -->
+      <rect x="234" y="64" width="152" height="44" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+      <text x="310" y="83" text-anchor="middle" fill="#991b1b" font-size="12.5" font-weight="800">上 · 心火宣明（夏）</text>
+      <text x="310" y="100" text-anchor="middle" fill="#7f1d1d" font-size="10.2">宜凉降交肾·忌亢炎</text>
+
+      <!-- 下：北方水 -->
+      <rect x="234" y="272" width="152" height="44" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+      <text x="310" y="291" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800">下 · 肾水封藏（冬）</text>
+      <text x="310" y="308" text-anchor="middle" fill="#1e40af" font-size="10.2">得阳温化·滋木上升</text>
+
+      <!-- 左：东方木 -->
+      <rect x="34" y="166" width="150" height="48" rx="10" fill="#ecfdf5" stroke="#15803d" stroke-width="1.6"/>
+      <text x="109" y="186" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="800">左 · 肝木温升 ↑</text>
+      <text x="109" y="204" text-anchor="middle" fill="#166534" font-size="10.2">春气疏泄·陷则下利</text>
+
+      <!-- 右：西方金 -->
+      <rect x="436" y="166" width="150" height="48" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+      <text x="511" y="186" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">右 · 肺金清降 ↓</text>
+      <text x="511" y="204" text-anchor="middle" fill="#78350f" font-size="10.2">秋气收敛·逆则喘咳</text>
+
+      <!-- 旋转方向箭头标注 -->
+      <text x="200" y="128" fill="#15803d" font-size="11.5" font-weight="800">↗ 左路升发</text>
+      <text x="372" y="128" fill="#b45309" font-size="11.5" font-weight="800">↘ 右路敛降</text>
+      <text x="372" y="260" fill="#1d4ed8" font-size="11.5" font-weight="800">↙ 藏精入水</text>
+      <text x="196" y="260" fill="#15803d" font-size="11.5" font-weight="800">↖ 水生木升</text>
+
+      <!-- 右侧临床抓手栏 -->
+      <rect x="606" y="64" width="236" height="252" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="606" y="64" width="236" height="30" rx="11" fill="#4c1d95"/>
+      <text x="724" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">圆运动四大临证抓手</text>
+      <text x="618" y="116" fill="#14532d" font-size="11.5" font-weight="800">① 中气为本（脾胃升降）</text>
+      <text x="626" y="133" fill="#475569" font-size="10.5">中气旋转不休，则四维升降自如</text>
+      <text x="618" y="158" fill="#991b1b" font-size="11.5" font-weight="800">② 温病实为“木气疏泄太过”</text>
+      <text x="626" y="175" fill="#475569" font-size="10.5">代表：乌梅白糖汤 · 三豆饮养木津</text>
+      <text x="618" y="200" fill="#b45309" font-size="11.5" font-weight="800">③ 胆胃不降则相火上逆</text>
+      <text x="626" y="217" fill="#475569" font-size="10.5">失眠口苦耳鸣：降胆胃而非苦寒猛砸</text>
+      <text x="618" y="242" fill="#1e3a8a" font-size="11.5" font-weight="800">④ 小儿与时病贵在护中气</text>
+      <text x="626" y="259" fill="#475569" font-size="10.5">四豆饮/淡豆豉葱白顺气机不伤脾胃</text>
+      <text x="724" y="298" text-anchor="middle" fill="#991b1b" font-size="10.2" font-weight="700">⚠ 重症高热/惊厥须同步规范就医</text>
+    </g>
+  </svg>`,
+
+  // 14. 王清任《医林改错》五大逐瘀汤＋补阳还五汤从头到脚全身活血分布图
+  ZHUYU_BODY_MAP: `<svg viewBox="0 0 860 326" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+    <rect width="860" height="326" rx="12" fill="#fdf8f6"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="18" y="14" width="824" height="36" rx="8" fill="#881337"/>
+      <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">王清任《医林改错》全身分部位活血化瘀总图：头面 → 胸胁 → 上腹 → 小腹 → 四肢筋脉</text>
+
+      <!-- 左侧人体分区纵轴示意图 -->
+      <rect x="24" y="64" width="150" height="248" rx="12" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+      <text x="99" y="84" text-anchor="middle" fill="#881337" font-size="12" font-weight="800">人体自上而下五区</text>
+      <circle cx="99" cy="112" r="18" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/>
+      <text x="99" y="116" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="800">头面</text>
+      <rect x="69" y="136" width="60" height="34" rx="8" fill="#fda4af" stroke="#be123c" stroke-width="1.4"/>
+      <text x="99" y="157" text-anchor="middle" fill="#881337" font-size="10.5" font-weight="800">胸中血府</text>
+      <rect x="71" y="176" width="56" height="32" rx="7" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+      <text x="99" y="196" text-anchor="middle" fill="#7c2d12" font-size="10.5" font-weight="800">膈下上腹</text>
+      <rect x="71" y="214" width="56" height="32" rx="7" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.4"/>
+      <text x="99" y="234" text-anchor="middle" fill="#581c87" font-size="10.5" font-weight="800">少腹盆腔</text>
+      <rect x="52" y="254" width="94" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+      <text x="99" y="273" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="800">经络肢节</text>
+      <text x="99" y="290" text-anchor="middle" fill="#1e40af" font-size="9.5">气虚偏瘫/周身痹</text>
+
+      <!-- 右侧六张精确方剂对应条 -->
+      <g transform="translate(190, 64)">
+        <rect x="0" y="0" width="652" height="36" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.3"/>
+        <text x="12" y="22" fill="#881337" font-size="12" font-weight="800">① 通窍活血汤（头面七窍）</text>
+        <text x="196" y="22" fill="#334155" font-size="11">赤芍·川芎·桃仁·红花·老葱·鲜姜·枣·麝香(替) → 头痛耳聋斑秃酒渣鼻久瘀</text>
+
+        <rect x="0" y="42" width="652" height="36" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.3"/>
+        <text x="12" y="64" fill="#881337" font-size="12" font-weight="800">② 血府逐瘀汤（胸中血府）</text>
+        <text x="196" y="64" fill="#334155" font-size="11">桃红四物+四逆散+桔梗牛膝(一升一降) → 胸痛彻背·顽固失眠·暮热急躁</text>
+
+        <rect x="0" y="84" width="652" height="36" rx="8" fill="#ffffff" stroke="#c2410c" stroke-width="1.3"/>
+        <text x="12" y="106" fill="#9a3412" font-size="12" font-weight="800">③ 膈下逐瘀汤（膈下肝脾）</text>
+        <text x="196" y="106" fill="#334155" font-size="11">当归川芎赤芍桃红+五灵脂延胡索乌药香附枳壳丹皮 → 胁下痞块·肝区刺痛</text>
+
+        <rect x="0" y="126" width="652" height="36" rx="8" fill="#ffffff" stroke="#7e22ce" stroke-width="1.3"/>
+        <text x="12" y="148" fill="#6b21a8" font-size="12" font-weight="800">④ 少腹逐瘀汤（少腹胞宫）</text>
+        <text x="196" y="148" fill="#334155" font-size="11">小茴香干姜肉桂温经+归芎赤芍没药蒲黄五灵脂延胡 → 寒凝血瘀痛经·肌瘤紫块</text>
+
+        <rect x="0" y="168" width="652" height="36" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+        <text x="12" y="190" fill="#1e3a8a" font-size="12" font-weight="800">⑤ 身痛逐瘀汤（周身筋骨）</text>
+        <text x="196" y="190" fill="#334155" font-size="11">秦艽羌活地龙祛风通络+桃红归芎没药五灵脂香附牛膝 → 肩腰腿痹痛经久不愈</text>
+
+        <rect x="0" y="210" width="652" height="38" rx="8" fill="#eff6ff" stroke="#1e40af" stroke-width="1.6"/>
+        <text x="12" y="233" fill="#1e3a8a" font-size="12" font-weight="800">⑥ 补阳还五汤（气虚血瘀）</text>
+        <text x="196" y="233" fill="#1e293b" font-size="11" font-weight="700">重用生黄芪(补气推血)+归尾赤芍地龙川芎桃红 → 中风恢复期偏瘫(须排除活动出血!)</text>
+      </g>
+    </g>
+  </svg>`,
+
+  // 15. 仲景经方十腹证腹部九区触压定位实操图
+  ABDOMEN_DIAG_MAP: `<svg viewBox="0 0 860 330" xmlns="http://www.w3.org/2000/svg" class="med-svg">
+    <rect width="860" height="330" rx="12" fill="#faf7f0"/>
+    <g font-family="system-ui, sans-serif">
+      <rect x="18" y="14" width="824" height="36" rx="8" fill="#4c1d95"/>
+      <text x="430" y="37" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">仲景经方「腹诊触压十证」九区定位图（平卧屈膝放松 · 三指由浅入深切按 · 舌脉之外第三只眼）</text>
+
+      <!-- 腹部九宫格轮廓 -->
+      <rect x="36" y="64" width="320" height="248" rx="18" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+      <line x1="142" y1="64" x2="142" y2="312" stroke="#ddd6fe" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <line x1="250" y1="64" x2="250" y2="312" stroke="#ddd6fe" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <line x1="36" y1="146" x2="356" y2="146" stroke="#ddd6fe" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <line x1="36" y1="228" x2="356" y2="228" stroke="#ddd6fe" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <!-- 九区标注 -->
+      <rect x="44" y="74" width="90" height="62" rx="8" fill="#ecfdf5" stroke="#16a34a"/>
+      <text x="89" y="98" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="800">右胁下</text>
+      <text x="89" y="116" text-anchor="middle" fill="#166534" font-size="10">胸胁苦满</text>
+      <text x="89" y="130" text-anchor="middle" fill="#475569" font-size="9.5">柴胡汤类</text>
+
+      <rect x="150" y="74" width="92" height="62" rx="8" fill="#fffbeb" stroke="#d97706"/>
+      <text x="196" y="96" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">心下(剑突)</text>
+      <text x="196" y="114" text-anchor="middle" fill="#b45309" font-size="10">心下痞/痞硬</text>
+      <text x="196" y="129" text-anchor="middle" fill="#475569" font-size="9.5">泻心/大柴胡</text>
+
+      <rect x="258" y="74" width="90" height="62" rx="8" fill="#ecfdf5" stroke="#16a34a"/>
+      <text x="303" y="98" text-anchor="middle" fill="#14532d" font-size="11.5" font-weight="800">左胁下</text>
+      <text x="303" y="116" text-anchor="middle" fill="#166534" font-size="10">胸胁苦满</text>
+      <text x="303" y="130" text-anchor="middle" fill="#475569" font-size="9.5">四逆/柴胡</text>
+
+      <rect x="44" y="156" width="90" height="62" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="89" y="180" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">右腹直肌</text>
+      <text x="89" y="198" text-anchor="middle" fill="#475569" font-size="10">腹皮拘急</text>
+      <text x="89" y="212" text-anchor="middle" fill="#64748b" font-size="9.5">小建中汤</text>
+
+      <circle cx="196" cy="187" r="28" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="196" y="183" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="800">神阙脐周</text>
+      <text x="196" y="199" text-anchor="middle" fill="#1d4ed8" font-size="9.5">脐悸·水饮</text>
+
+      <rect x="258" y="156" width="90" height="62" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="303" y="180" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">左腹直肌</text>
+      <text x="303" y="198" text-anchor="middle" fill="#475569" font-size="10">绕脐实痛</text>
+      <text x="303" y="212" text-anchor="middle" fill="#64748b" font-size="9.5">承气汤类</text>
+
+      <rect x="44" y="238" width="90" height="62" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+      <text x="89" y="261" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="800">右下腹</text>
+      <text x="89" y="278" text-anchor="middle" fill="#b91c1c" font-size="10">回盲压痛</text>
+      <text x="89" y="292" text-anchor="middle" fill="#7f1d1d" font-size="9.2">大黄牡丹(排阑尾)</text>
+
+      <rect x="150" y="238" width="92" height="62" rx="8" fill="#f5f3ff" stroke="#7c3aed"/>
+      <text x="196" y="261" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">正中小腹</text>
+      <text x="196" y="278" text-anchor="middle" fill="#6d28d9" font-size="10">少腹不仁/拘急</text>
+      <text x="196" y="292" text-anchor="middle" fill="#475569" font-size="9.5">肾气丸/苓桂</text>
+
+      <rect x="258" y="238" width="90" height="62" rx="8" fill="#fdf2f8" stroke="#be185d"/>
+      <text x="303" y="261" text-anchor="middle" fill="#9d174d" font-size="11" font-weight="800">左下腹</text>
+      <text x="303" y="278" text-anchor="middle" fill="#be185d" font-size="10">小腹急结</text>
+      <text x="303" y="292" text-anchor="middle" fill="#831843" font-size="9.5">桃核承气/桂茯</text>
+
+      <!-- 右侧：手下触感与急腹症红线 -->
+      <rect x="378" y="64" width="464" height="248" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="378" y="64" width="464" height="30" rx="12" fill="#7c3aed"/>
+      <text x="610" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">经方腹诊“手下触感”与必排急腹症红线对照</text>
+      <text x="394" y="114" fill="#14532d" font-size="11.5" font-weight="800">1. 胸胁苦满：肋弓下推按有抵抗板滞感 → 小柴胡 / 大柴胡 / 四逆散</text>
+      <text x="394" y="138" fill="#92400e" font-size="11.5" font-weight="800">2. 心下痞硬 & 振水音：按之柔软不痛为痞(泻心)，轻拍有水声(苓桂/五苓)</text>
+      <text x="394" y="162" fill="#1e3a8a" font-size="11.5" font-weight="800">3. 腹直肌如绷弦拘急：中虚失养 → 小建中汤 / 芍药甘草汤</text>
+      <text x="394" y="186" fill="#9d174d" font-size="11.5" font-weight="800">4. 左下腹擦按急痛(小腹急结)：瘀热互结 → 桃核承气汤 / 桂枝茯苓丸</text>
+      <text x="394" y="210" fill="#5b21b6" font-size="11.5" font-weight="800">5. 脐下软弱空虚(小腹不仁)或硬弦(少腹拘急)：肾气丸 / 济生肾气丸</text>
+      <text x="394" y="234" fill="#0369a1" font-size="11.5" font-weight="800">6. 脐上/脐下动悸跳动：水饮上冲奔豚 → 苓桂甘枣汤 / 桂枝加桂汤</text>
+      <rect x="392" y="250" width="436" height="48" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+      <text x="404" y="270" fill="#991b1b" font-size="11.2" font-weight="800">🚨 急腹症生死红线：若出现【麦氏点压痛反跳痛、板状腹、剧烈绞痛、</text>
+      <text x="404" y="288" fill="#991b1b" font-size="11.2" font-weight="800">停经伴腹痛、搏动性包块】，严禁自行按压揉腹或服泻药，立即急诊！</text>
+    </g>
   </svg>`
 };
