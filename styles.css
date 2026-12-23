@@ -8717,3 +8717,300 @@ body.dark-mode .netter-ex-svg {
     margin: 0 auto;
   }
 }
+
+/* ---------- 🖤 v3.40 全身 18 肌群深黑灰雕局部透彩海报墙（1:1 复刻高颜值肌肉分解图谱） ---------- */
+.muscle-poster-wall {
+  background: linear-gradient(160deg, #0d1219 0%, #141b25 55%, #0e141c 100%);
+  border: 1.5px solid #263447;
+  border-radius: 20px;
+  padding: 20px 22px 22px;
+  margin-bottom: 20px;
+  color: #f1f5f9;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.28);
+}
+
+.mpw-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.mpw-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.mpw-title span {
+  color: #38bdf8;
+}
+
+.mpw-sub {
+  font-size: 12.6px;
+  color: #94a3b8;
+  margin-top: 5px;
+}
+
+.mpw-badge-box {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px 10px;
+  padding: 7px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  font-size: 11.4px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.mpw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mpw-card {
+  text-align: left;
+  background: #161d27;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mpw-card:hover,
+.mpw-card.is-active {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+}
+
+.mpw-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mpw-num {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mpw-name {
+  font-size: 12.8px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.mpw-col-dot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.mpw-fig-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #11161d;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.poster-sculpt-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mpw-meta {
+  font-size: 11.2px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  display: grid;
+  gap: 2px;
+}
+
+.mpw-meta em {
+  font-style: normal;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.mpw-tips-panel {
+  grid-column: span 2;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mpw-tips-tag {
+  align-self: flex-start;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 7px;
+}
+
+.mpw-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  flex: 1;
+}
+
+.mpw-tip-item {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.mpw-tip-item strong {
+  display: block;
+  font-size: 12.6px;
+  color: #38bdf8;
+  margin-bottom: 3px;
+}
+
+.mpw-tip-item span {
+  display: block;
+  font-size: 11.4px;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+/* ---------- 🎬 3D 肌肉实时动作动画 × Netter 局部解剖同步充血联合舞台 ---------- */
+.sim-split-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.85fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.sim-anim-box {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0f1722;
+}
+
+.sim-anim-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sim-netter-mini {
+  background: #131b24;
+  border: 1px solid #2b3b4e;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.snm-head,
+.snm-foot {
+  padding: 6px 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  background: #0f1722;
+}
+
+.snm-head {
+  color: #5eead4;
+  border-bottom: 1px solid #243344;
+}
+
+.snm-foot {
+  border-top: 1px solid #243344;
+}
+
+.snm-svg {
+  width: 100%;
+  flex: 1;
+  min-height: 180px;
+  display: block;
+}
+
+/* 60fps 肌纤维收缩与牵伸动态流动光纹 */
+@keyframes muscleFlowContract {
+  from { stroke-dashoffset: 26; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes muscleFlowStretch {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 26; }
+}
+
+.anim-flow-contract {
+  animation: muscleFlowContract 0.9s linear infinite;
+}
+
+.anim-flow-stretch {
+  animation: muscleFlowStretch 1.25s linear infinite;
+}
+
+@media (max-width: 960px) {
+  .muscle-poster-wall {
+    padding: 14px 12px;
+  }
+
+  .mpw-title {
+    font-size: 19px;
+  }
+
+  .mpw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .mpw-tips-panel {
+    grid-column: span 2;
+  }
+
+  .mpw-tips-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-split-stage {
+    grid-template-columns: 1fr;
+  }
+}

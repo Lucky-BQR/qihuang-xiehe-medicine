@@ -184,6 +184,7 @@
     guideRole: 'family', // 'family' | 'tcm' | 'west' | 'urgent'
     rehabTab: 'muscles', // 'muscles' | 'exercises' | 'neuro' | 'central' | 'schools'
     rehabMuscleRegion: 'all',
+    rehabAllStyle: 'poster',
     rehabMuscleKw: '',
     rehabFocusMuscleId: '',
     rehabExRegion: 'all',
@@ -3739,10 +3740,19 @@
     const simScene = target.closest('[data-sim-scene]');
     if (simScene && window.BIOMECH_SIM) {
       window.BIOMECH_SIM.stopAutoPlay();
-      state.simPlaying = false;
       state.simSceneId = simScene.dataset.simScene;
       const scObj = window.BIOMECH_SIM.SCENES.find((x) => x.id === state.simSceneId);
       state.simVal = scObj ? scObj.defaultVal : 0;
+      state.simUserPaused = false;
+      state.simPlaying = true;
+      state.simAutoInited = state.simSceneId;
+      render();
+      return;
+    }
+
+    const rAllStyle = target.closest('[data-rehab-allstyle]');
+    if (rAllStyle) {
+      state.rehabAllStyle = rAllStyle.dataset.rehabAllstyle;
       render();
       return;
     }
@@ -4692,15 +4702,15 @@
   if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
     window.addEventListener('load', () => {
       const hadController = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.register('./sw.js?v=331').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=341').then((reg) => {
         if (reg && reg.update) reg.update().catch(() => {});
       }).catch(() => {});
       // 检测到新版 Service Worker 接管（彻底淘汰旧缓存版本）时自动刷新一次页面，保证用户秒见最新 Netter 写实图谱
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController) return;
         try {
-          if (sessionStorage.getItem('qh_sw_reloaded_v331')) return;
-          sessionStorage.setItem('qh_sw_reloaded_v331', '1');
+          if (sessionStorage.getItem('qh_sw_reloaded_v341')) return;
+          sessionStorage.setItem('qh_sw_reloaded_v341', '1');
         } catch (err) {}
         window.location.reload();
       });

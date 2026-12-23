@@ -133,20 +133,32 @@
           </div>
         </div>
 
-        <!-- 全身正背面写实肌肉 × 骨骼双全图（对标经典医学图谱：纯白底 ＋ 20 条彩色水平中文引线，点标签秒跳肌卡！） -->
-        ${!kw && regId === 'all' && window.MUSCLE_BODYMAP && window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas ? `
-          <section class="meridian-overview-card" style="margin-bottom:18px;">
-            <div class="meridian-overview-head">
-              <div>
-                <h2 style="color:var(--accent);">🧍 全身正面 · 背面写实肌肉与骨骼双全图（点击中文标签直达详解）</h2>
-                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">左侧呈现浅层骨骼肌群，右侧对照 206 块骨骼与深层架构；点击两侧任意中文引线标签即刻定位到对应肌肉卡片！</div>
+        <!-- 全身总览顶区：默认呈现 1:1 深黑 18 肌群局部染色速览海报墙，可一键切换「全身正背写实双全图（20条中文引线）」 -->
+        ${!kw && regId === 'all' && window.MUSCLE_BODYMAP ? `
+          ${(state.rehabAllStyle || 'poster') === 'poster' && window.MUSCLE_BODYMAP.renderSelectivePosterWall ? `
+            <div class="subblock-nav-bar" style="margin-bottom:12px;">
+              <button class="chip active" data-rehab-allstyle="poster">🖤 18 肌群局部染色分解海报墙（灰雕 × 高饱和分色）</button>
+              <button class="chip" data-rehab-allstyle="atlas">🧍 全身正背写实双全图（20 条水平中文引线）</button>
+            </div>
+            ${window.MUSCLE_BODYMAP.renderSelectivePosterWall(focusId)}
+          ` : `
+            <div class="subblock-nav-bar" style="margin-bottom:12px;">
+              <button class="chip" data-rehab-allstyle="poster">🖤 18 肌群局部染色分解海报墙（灰雕 × 高饱和分色）</button>
+              <button class="chip active" data-rehab-allstyle="atlas">🧍 全身正背写实双全图（20 条水平中文引线）</button>
+            </div>
+            <section class="meridian-overview-card" style="margin-bottom:18px;">
+              <div class="meridian-overview-head">
+                <div>
+                  <h2 style="color:var(--accent);">🧍 全身正面 · 背面写实肌肉与骨骼双全图（点击中文标签直达详解）</h2>
+                  <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">左侧呈现浅层骨骼肌群，右侧对照 206 块骨骼与深层架构；点击两侧任意中文引线标签即刻定位到对应肌肉卡片！</div>
+                </div>
+                <button class="btn-outline" style="padding:5px 12px;font-size:12.2px;" data-rehab-atlas-zoom="fullbody">🔍 全屏放大总图</button>
               </div>
-              <button class="btn-outline" style="padding:5px 12px;font-size:12.2px;" data-rehab-atlas-zoom="fullbody">🔍 全屏放大总图</button>
-            </div>
-            <div class="netter-atlas-frame" style="margin-top:10px;">
-              ${window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas(focusId)}
-            </div>
-          </section>
+              <div class="netter-atlas-frame" style="margin-top:10px;">
+                ${window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas(focusId)}
+              </div>
+            </section>
+          `}
         ` : ''}
 
         <!-- 顶部双屏互动区：左本区 Netter 高清写实解剖图（配图 1 同款水平中文引线可点选！）× 右本区核心肌群速点墙 -->

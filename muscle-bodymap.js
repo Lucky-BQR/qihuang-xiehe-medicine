@@ -143,6 +143,132 @@
     { id: 'plantar-intrinsics-fascia', label: '跟腱 / 足底链', px: 64.2, py: 87.0, side: 'R', ly: 86.5, color: '#b45309' }
   ];
 
+  // ===================== 二点五、1:1 复刻「全身主要训练与康复肌群分解图解」18 肌群深黑灰雕局部透彩海报墙 =====================
+  // 技法：底层 Netter 写实肌肉图转为高级银灰 3D 雕塑，目标肌群以羽化软边蒙版 + mix-blend-mode 精准透出高饱和彩色肌纤维！
+  const POSTER_18_GROUPS = [
+    { num: 1, id: 'pectoralis-major', title: '胸部（胸大肌）', color: '#ef4444', img: './assets/images/rehab-muscles-shoulder-back.jpg', crop: [14, 24, 34, 46], mask: [[34.5, 47.0, 56, 48, -6]], func: '上肢内收、水平推举与肩内旋', moves: '俯卧撑、卧推、门框开胸拉伸' },
+    { num: 2, id: 'latissimus-dorsi', title: '上背部（背阔肌/菱形肌）', color: '#3b82f6', img: './assets/images/rehab-muscles-shoulder-back.jpg', crop: [52, 24, 42, 56], mask: [[64.5, 68.0, 48, 56, -18], [77.2, 44.5, 28, 36, 20]], func: '肩胛后缩、上肢下拉与护脊抗圆肩', moves: '引体向上、划船、YTWL 肩背强化' },
+    { num: 3, id: 'erector-spinae', title: '下背部（竖脊肌/多裂肌）', color: '#22c55e', img: './assets/images/rehab-muscles-core-spine.jpg', crop: [54, 16, 40, 56], mask: [[79.2, 34.0, 26, 78, -4], [76.0, 50.0, 24, 54, 0]], func: '维持脊柱中立稳定、伸展躯干护盘', moves: '鸟狗式、髋铰链硬拉、麦肯基伸展' },
+    { num: 4, id: 'upper-trapezius', title: '斜方肌（上/中/下束）', color: '#a855f7', img: './assets/images/rehab-muscles-shoulder-back.jpg', crop: [52, 14, 42, 54], mask: [[69.5, 31.0, 40, 28, -18], [70.5, 51.0, 28, 56, -8]], func: '肩胛上提、后缩与下压黄金力偶', moves: '靠墙天使、面拉、上斜方温和拉伸' },
+    { num: 5, id: 'deltoid', title: '肩部（三角肌前中后束）', color: '#f97316', img: './assets/images/rehab-muscles-shoulder-back.jpg', crop: [22, 24, 30, 42], mask: [[42.5, 42.0, 38, 52, 12]], func: '上肢外展、前屈、后伸与肩稳定', moves: '推举、侧平举、弹力带肩袖外旋' },
+    { num: 6, id: 'biceps-brachii', title: '肱二头肌（长/短头）', color: '#ef4444', img: './assets/images/rehab-muscles-arm-forearm.jpg', crop: [11, 14, 24, 42], mask: [[24.0, 32.5, 24, 56, 10]], func: '屈肘、前臂强力旋后与稳肱骨头', moves: '哑铃弯举、反手引体、长头腱松解' },
+    { num: 7, id: 'triceps-brachii', title: '肱三头肌（长/外/内头）', color: '#ec4899', img: './assets/images/rehab-muscles-arm-forearm.jpg', crop: [38, 12, 22, 44], mask: [[48.6, 31.5, 26, 62, -4]], func: '伸肘主力与肩后伸稳定护肘', moves: '绳索下压、窄距俯卧撑、臂屈伸' },
+    { num: 8, id: 'wrist-extensors', title: '前臂肌群（屈腕/伸腕）', color: '#eab308', img: './assets/images/rehab-muscles-arm-forearm.jpg', crop: [11, 44, 24, 34], mask: [[21.8, 57.5, 28, 58, 16]], func: '抓握力、腕关节稳定与前臂旋转', moves: 'Tyler Twist 离心、腕屈伸、农夫走' },
+    { num: 9, id: 'rectus-abdominis', title: '腹部（腹直肌）', color: '#ef4444', img: './assets/images/rehab-muscles-core-spine.jpg', crop: [10, 18, 34, 52], mask: [[22.5, 43.0, 28, 76, 0]], func: '躯干屈曲、抗腰椎反弓与核心护柱', moves: 'McGill 改良微卷腹、死虫式、平板' },
+    { num: 10, id: 'external-oblique', title: '侧腹（腹外/腹内斜肌）', color: '#3b82f6', img: './assets/images/rehab-muscles-core-spine.jpg', crop: [8, 22, 34, 50], mask: [[14.5, 44.0, 28, 66, 16], [16.5, 57.0, 26, 46, -16]], func: '躯干螺旋旋转、侧屈与抗旋保护', moves: 'McGill 侧桥、胸椎翻书、伐木旋转' },
+    { num: 11, id: 'transversus-abdominis', title: '深层核心（腹横肌/膈肌）', color: '#22c55e', img: './assets/images/rehab-muscles-core-spine.jpg', crop: [14, 16, 32, 50], mask: [[36.5, 44.0, 38, 48, 0], [30.5, 29.0, 42, 26, 10]], func: '360° 腹内压天然束腰、呼吸稳核心', moves: 'DNS 90-90 呼吸、PRI 吹气球、死虫' },
+    { num: 12, id: 'gluteus-maximus', title: '臀部（臀大肌/臀中肌）', color: '#ef4444', img: './assets/images/rehab-muscles-hip-thigh.jpg', crop: [55, 6, 38, 44], mask: [[66.5, 31.0, 58, 56, -12], [84.0, 18.0, 38, 30, -8]], func: '髋关节伸展、单腿稳骨盆防膝内扣', moves: '卷尾骨臀桥、弹力带蚌式、深蹲' },
+    { num: 13, id: 'rectus-femoris', title: '股四头肌（股直/内外侧）', color: '#a855f7', img: './assets/images/rehab-muscles-hip-thigh.jpg', crop: [8, 34, 36, 52], mask: [[15.5, 57.0, 36, 78, 4], [20.5, 71.0, 24, 34, 12]], func: '伸膝缓震、屈髋与稳固髌骨轨迹', moves: '靠墙静蹲、TKE 终末伸膝、箭步蹲' },
+    { num: 14, id: 'biceps-femoris', title: '腘绳肌（股二头/半腱膜）', color: '#f97316', img: './assets/images/rehab-muscles-hip-thigh.jpg', crop: [56, 38, 34, 50], mask: [[63.5, 59.0, 28, 72, 4], [69.0, 59.0, 26, 70, -4]], func: '屈膝、伸髋与奔跑刹车防拉伤', moves: '单腿罗马尼亚硬拉、北欧离心下放' },
+    { num: 15, id: 'hip-adductors', title: '大腿内收肌群', color: '#ec4899', img: './assets/images/rehab-muscles-hip-thigh.jpg', crop: [11, 30, 32, 48], mask: [[21.5, 48.0, 30, 62, -12], [31.5, 48.0, 30, 62, 12]], func: '髋内收、协同伸髋与骨盆底联动', moves: '哥本哈根内收桥、相扑深蹲、拉伸' },
+    { num: 16, id: 'gastrocnemius', title: '小腿三头肌（腓肠/比目鱼）', color: '#3b82f6', img: './assets/images/rehab-muscles-leg-foot.jpg', crop: [37, 14, 26, 68], mask: [[47.5, 38.0, 30, 62, 4], [52.6, 48.0, 26, 56, -4]], func: '踝关节跖屈推进、缓震与保护跟腱', moves: '台阶离心提踵、直/屈膝小腿拉伸' },
+    { num: 17, id: 'tibialis-anterior', title: '胫骨前肌 & 足底足弓', color: '#22c55e', img: './assets/images/rehab-muscles-leg-foot.jpg', crop: [8, 22, 26, 62], mask: [[18.0, 44.0, 22, 66, 4]], func: '踝背屈勾脚防绊倒、悬吊足底内弓', moves: '跪姿膝碰墙背屈、赤脚短足、勾脚' },
+    { num: 18, id: 'scm', title: '头颈与肩袖（SCM/冈下）', color: '#06b6d4', img: './assets/images/rehab-muscles-head-neck.jpg', crop: [8, 28, 36, 56], mask: [[26.0, 61.0, 26, 64, -24], [22.5, 67.5, 22, 42, -14]], func: '颈椎稳定转头、防探颈乌龟脖头痛', moves: '靠墙收下巴、枕下球松解、轻捏SCM' }
+  ];
+
+  // 构建「银灰 3D 肌雕底图 × 目标肌高饱和局部透彩染色」单幅 SVG
+  function buildSelectiveColorSvg(imgSrc, crop, masks, color, uid, aspectRatio) {
+    const [cx, cy, cw, ch] = crop;
+    const vx = (cx / 100) * W;
+    const vy = (cy / 100) * H;
+    const vw = (cw / 100) * W;
+    const vh = (ch / 100) * H;
+    const maskEllipses = (masks || []).map(([px, py, rx, ry, rot]) => {
+      const mx = (px / 100) * W;
+      const my = (py / 100) * H;
+      return `<ellipse cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" rx="${rx}" ry="${ry}" transform="rotate(${rot || 0} ${mx.toFixed(1)} ${my.toFixed(1)})" fill="#ffffff"/>`;
+    }).join('');
+
+    return `
+      <svg class="poster-sculpt-svg" style="aspect-ratio:${aspectRatio || '4 / 3.3'};" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- 银灰 3D 雕塑滤镜：去饱和 + 强化肌纤维明暗立体感 -->
+          <filter id="gray_${uid}">
+            <feColorMatrix type="saturate" values="0"/>
+            <feComponentTransfer>
+              <feFuncR type="linear" slope="1.22" intercept="-0.14"/>
+              <feFuncG type="linear" slope="1.22" intercept="-0.14"/>
+              <feFuncB type="linear" slope="1.25" intercept="-0.12"/>
+            </feComponentTransfer>
+          </filter>
+          <!-- 软边羽化蒙版：让目标肌群平滑过渡透彩 -->
+          <filter id="blur_${uid}" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="${(vw * 0.032).toFixed(1)}"/>
+          </filter>
+          <mask id="msk_${uid}">
+            <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#000000"/>
+            <g filter="url(#blur_${uid})">${maskEllipses}</g>
+          </mask>
+          <!-- 四周柔暗展台渐隐，无缝衔接深炭黑海报卡片 -->
+          <radialGradient id="vig_${uid}" cx="50%" cy="50%" r="62%">
+            <stop offset="55%" stop-color="#11161d" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#11161d" stop-opacity="0.72"/>
+          </radialGradient>
+        </defs>
+        <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#1b2129"/>
+        <!-- 底层：高级银灰 3D 肌肉雕塑 -->
+        <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" filter="url(#gray_${uid})"/>
+        <!-- 上层：同一张高清解剖图精准透彩 ＋ 高饱和专属分色叠加（完整保留每一根肌纤维立体纹理！） -->
+        <g mask="url(#msk_${uid})">
+          <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${color}" opacity="0.56" style="mix-blend-mode:color;"/>
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${color}" opacity="0.22" style="mix-blend-mode:multiply;"/>
+        </g>
+        <!-- 暗角聚光，打造高端暗黑健身解剖展台质感 -->
+        <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="url(#vig_${uid})"/>
+      </svg>
+    `;
+  }
+
+  function renderSelectivePosterWall(focusMuscleId) {
+    return `
+      <section class="muscle-poster-wall">
+        <div class="mpw-header">
+          <div>
+            <div class="mpw-title">全身主要<span>训练与康复肌群</span>分解图解</div>
+            <div class="mpw-sub">银灰 3D 肌肉雕塑 × 单一目标肌群局部高饱和染色 · 点击任意卡片直达该肌 60 肌深度解剖、激痛点与康复处方</div>
+          </div>
+          <div class="mpw-badge-box">
+            <span>认识肌肉</span><span>精准定位</span><span>科学康复</span><span>看见改变</span>
+          </div>
+        </div>
+
+        <div class="mpw-grid">
+          ${POSTER_18_GROUPS.map((g) => {
+            const isAct = focusMuscleId === g.id;
+            return `
+              <button class="mpw-card ${isAct ? 'is-active' : ''}" data-sim-jump-muscle="${escHtml(g.id)}" title="点击直达 ${escHtml(g.title)} 深度解剖与康复方案">
+                <div class="mpw-card-head">
+                  <span class="mpw-num">${g.num}</span>
+                  <strong class="mpw-name">${escHtml(g.title)}</strong>
+                  <span class="mpw-col-dot" style="background:${g.color};"></span>
+                </div>
+                <div class="mpw-fig-wrap">
+                  ${buildSelectiveColorSvg(g.img, g.crop, g.mask, g.color, `p18_${g.num}`, '4 / 3.3')}
+                </div>
+                <div class="mpw-meta">
+                  <div><em>主要功能：</em>${escHtml(g.func)}</div>
+                  <div><em>常见动作：</em>${escHtml(g.moves)}</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+
+          <!-- 末行右侧 2 格宽：科学康复与训练 4 条黄金法则小贴士（与 18 肌群严丝合缝凑齐 4×5 完美矩阵！） -->
+          <div class="mpw-tips-panel">
+            <div class="mpw-tips-tag">科学训练与康复小贴士</div>
+            <div class="mpw-tips-grid">
+              <div class="mpw-tip-item"><strong>1. 先松后稳</strong><span>紧缩肌先轻柔松解拉伸，再唤醒深层无力稳定肌</span></div>
+              <div class="mpw-tip-item"><strong>2. 循序渐进</strong><span>先打牢无痛活动度与核心控制，再逐步加负重</span></div>
+              <div class="mpw-tip-item"><strong>3. 动作质量</strong><span>宁可降阶做标准，绝不靠耸肩弓腰代偿硬撑</span></div>
+              <div class="mpw-tip-item"><strong>4. 红线止痛</strong><span>微酸微胀可继续，刺痛/放射麻木立即停止排查</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   // ===================== 三、渲染 1：全身正背面写实肌肉 × 206 骨骼交互总图（对标参考图 2 & 图 3）=====================
   function renderFullBodyInteractiveAtlas(focusId) {
     const callouts = FULLBODY_PINS.map((p) => {
@@ -287,19 +413,43 @@
         </div>
         <svg class="netter-zoom-svg" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <defs>
+            <!-- 银灰 3D 肌肉雕塑底图滤镜：突出当前单肌局部高饱和透彩聚焦 -->
+            <filter id="mgray_${escHtml(m.id)}">
+              <feColorMatrix type="saturate" values="0"/>
+              <feComponentTransfer>
+                <feFuncR type="linear" slope="1.16" intercept="-0.08"/>
+                <feFuncG type="linear" slope="1.16" intercept="-0.08"/>
+                <feFuncB type="linear" slope="1.18" intercept="-0.07"/>
+              </feComponentTransfer>
+            </filter>
+            <filter id="mblur_${escHtml(m.id)}" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="${(visW * 0.036).toFixed(1)}"/>
+            </filter>
+            <mask id="mmsk_${escHtml(m.id)}">
+              <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#000000"/>
+              <g filter="url(#mblur_${escHtml(m.id)})" transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${grot})">
+                <ellipse cx="0" cy="0" rx="${(grx * 1.25).toFixed(1)}" ry="${(gry * 1.25).toFixed(1)}" fill="#ffffff"/>
+              </g>
+            </mask>
             <radialGradient id="mglow_${escHtml(m.id)}" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="${mainColor}" stop-opacity="0.46"/>
-              <stop offset="65%" stop-color="${mainColor}" stop-opacity="0.16"/>
+              <stop offset="0%" stop-color="${mainColor}" stop-opacity="0.34"/>
+              <stop offset="70%" stop-color="${mainColor}" stop-opacity="0.12"/>
               <stop offset="100%" stop-color="${mainColor}" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#fcfbf7"/>
-          <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#f2f3f5"/>
+          <!-- 底层：非目标肌群转为银灰 3D 解剖雕塑 -->
+          <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet" filter="url(#mgray_${escHtml(m.id)})"/>
+          <!-- 上层：仅目标肌腹以 100% 真实肌纤维纹理透彩并高饱和染色！ -->
+          <g mask="url(#mmsk_${escHtml(m.id)})">
+            <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+            <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${mainColor}" opacity="0.48" style="mix-blend-mode:color;"/>
+          </g>
 
-          <!-- 柔和通透的解剖分色聚焦光晕（保留底层真实 Netter 肌纤维纹理！） -->
+          <!-- 柔和定位虚线框（不遮挡肌纤维！） -->
           <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${grot})">
             <ellipse cx="0" cy="0" rx="${(grx * 1.15).toFixed(1)}" ry="${(gry * 1.15).toFixed(1)}" fill="url(#mglow_${escHtml(m.id)})"/>
-            <ellipse cx="0" cy="0" rx="${(grx * 0.62).toFixed(1)}" ry="${(gry * 0.62).toFixed(1)}" fill="none" stroke="${mainColor}" stroke-width="${(vw * 0.006).toFixed(1)}" stroke-dasharray="${(vw * 0.016).toFixed(1)} ${(vw * 0.01).toFixed(1)}" opacity="0.88"/>
+            <ellipse cx="0" cy="0" rx="${(grx * 0.62).toFixed(1)}" ry="${(gry * 0.62).toFixed(1)}" fill="none" stroke="${mainColor}" stroke-width="${(visW * 0.008).toFixed(1)}" stroke-dasharray="${(visW * 0.022).toFixed(1)} ${(visW * 0.014).toFixed(1)}" opacity="0.88"/>
           </g>
 
           <!-- 激痛点精准红心标记 -->
@@ -445,6 +595,8 @@
   window.MUSCLE_BODYMAP = {
     MUSCLE_PIN_MAP,
     FULLBODY_PINS,
+    POSTER_18_GROUPS,
+    renderSelectivePosterWall,
     renderFullBodyInteractiveAtlas,
     renderRegionAnnotatedAtlas,
     renderBodyMapSvg,
