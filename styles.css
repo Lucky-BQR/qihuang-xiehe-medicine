@@ -222,6 +222,12 @@ body.theme-classics .topbar {
   color: #fff;
 }
 
+.nav-pill.nav-rehab.active,
+.nav-pill.nav-rehab.active:hover {
+  background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+  color: #fff;
+}
+
 .nav-pill.nav-classics.active,
 .nav-pill.nav-classics.active:hover {
   background: linear-gradient(135deg, #312e81 0%, #6d28d9 100%);
@@ -238,6 +244,7 @@ body.theme-classics .topbar {
 .dot-west { background: #38bdf8; }
 .dot-tcm { background: #34d399; }
 .dot-meridian { background: #f59e0b; }
+.dot-rehab { background: #14b8a6; }
 .dot-classics { background: #c084fc; }
 
 .topbar-actions {
@@ -2321,10 +2328,10 @@ table.med-table tr:hover td {
     white-space: nowrap;
   }
 
-  /* 底部原生 App 固定 6 栏毛玻璃导航（首页/西医/中医/经络/经方/工具 全直达） */
+  /* 底部原生 App 固定 7 栏毛玻璃导航（首页/西医/中医/经络/运动/经方/工具 全直达） */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -7233,5 +7240,562 @@ body.dark-mode .guide-step-badge {
   .guide-role-bar,
   .guide-treasure-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   v3.00 独立王牌专馆：🏃 全身肌肉图解 × 运动康复 × 神经系统调控总馆高定样式
+   ========================================================================== */
+body.theme-rehab {
+  --bg: #f3f8f9;
+  --surface: #ffffff;
+  --surface-soft: #eaf4f6;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #cfe4e8;
+  --accent: #0f766e;
+  --accent-2: #0284c7;
+  --accent-soft: #ecfeff;
+}
+
+body.dark-mode.theme-rehab {
+  --bg: #0e161b;
+  --surface: #152129;
+  --surface-soft: #1d2d37;
+  --text: #e6eef2;
+  --text-muted: #98aebc;
+  --border: #2a404e;
+  --accent: #2dd4bf;
+  --accent-2: #38bdf8;
+  --accent-soft: #14323b;
+}
+
+.home-rehab-feature {
+  margin: 0 0 28px;
+  background: linear-gradient(135deg, #f4fbfb 0%, #eaf5fc 55%, #eefaf4 100%);
+  border: 1.5px solid #b5dce2;
+  border-radius: 20px;
+  padding: 24px 26px;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.home-rehab-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 1px solid #99f6e4;
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.home-rehab-feature h2 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-family: var(--font-serif);
+  color: #0f2942;
+}
+
+.home-rehab-feature p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.7;
+}
+
+.rehab-hero {
+  background: linear-gradient(135deg, #0f2942 0%, #0f766e 52%, #0369a1 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 28px 30px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.rehab-hero h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+  font-family: var(--font-serif);
+}
+
+.rehab-hero p {
+  margin: 0 0 18px;
+  font-size: 14.4px;
+  color: rgba(240, 253, 250, 0.92);
+  max-width: 980px;
+  line-height: 1.72;
+}
+
+.rehab-region-bar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rehab-region-pill {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.16s ease;
+}
+
+.rehab-region-pill:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.rehab-region-pill strong {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.rehab-region-pill span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rehab-region-pill.active {
+  background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+  border-color: #0f766e;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+}
+
+.rehab-region-pill.active strong,
+.rehab-region-pill.active span {
+  color: #ffffff;
+}
+
+.rehab-muscle-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  flex: 1;
+}
+
+.rehab-mwall-btn {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+
+.rehab-mwall-btn:hover,
+.rehab-mwall-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.rmw-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rmw-idx {
+  font-size: 10px;
+  font-weight: 800;
+  font-family: ui-monospace, monospace;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.rmw-name {
+  font-size: 12.6px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rmw-dot {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rmw-dot.is-tight { background: #ef4444; }
+.rmw-dot.is-weak { background: #0284c7; }
+
+.rmw-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 一肌一图解深度卡片 */
+.rehab-muscle-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.rehab-muscle-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 17px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rehab-muscle-card.is-focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14), var(--shadow-md);
+}
+
+.rmc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rmc-title-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rmc-title-row h3 {
+  margin: 0;
+  font-size: 19px;
+  font-family: var(--font-serif);
+  color: var(--text);
+}
+
+.rmc-en {
+  font-size: 12.2px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.rmc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.rmc-role-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.rmc-role-pill.tight {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.rmc-role-pill.weak {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border: 1px solid #93c5fd;
+}
+
+.rmc-svg-wrap {
+  margin: 0 0 14px;
+  cursor: zoom-in;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.16s ease;
+}
+
+.rmc-svg-wrap:hover {
+  transform: translateY(-1px);
+}
+
+.muscle-mini-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* 动态中文解剖 SVG 主题变量配色（100% 明亮/暗黑无缝原生融合） */
+.msvg-bg { fill: #f8fbfc; stroke: #cfe4e8; stroke-width: 1.5; }
+.msvg-nerve-pill { fill: #fef9c3; stroke: #facc15; stroke-width: 1; }
+.msvg-nerve-txt { fill: #854d0e; font-size: 11.5px; font-weight: 700; }
+.msvg-chain-pill { fill: #e0f2fe; stroke: #7dd3fc; stroke-width: 1; }
+.msvg-chain-txt { fill: #0369a1; font-size: 11.5px; font-weight: 700; }
+.msvg-bone-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; }
+.msvg-kicker { fill: #0f766e; font-size: 10.5px; font-weight: 800; }
+.msvg-body-bold { fill: #0f172a; font-size: 12.2px; font-weight: 800; }
+.msvg-body-sub { fill: #64748b; font-size: 10.5px; }
+.msvg-mid-box { fill: #f1f5f9; stroke: #e2e8f0; stroke-width: 1; }
+.msvg-mid-txt { fill: #334155; font-size: 11px; font-weight: 600; }
+.msvg-tp-box { fill: #fef2f2; stroke: #fecaca; stroke-width: 1; }
+.msvg-tp-txt { fill: #991b1b; font-size: 11px; font-weight: 700; }
+.msvg-stretch-box { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1; }
+.msvg-act-title-b { fill: #1d4ed8; font-size: 11px; font-weight: 800; }
+.msvg-train-box { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1; }
+.msvg-act-title-g { fill: #047857; font-size: 11px; font-weight: 800; }
+.msvg-act-txt { fill: #1e293b; font-size: 11.2px; font-weight: 600; }
+
+.rmc-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.rmc-info-box {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.64;
+  color: var(--text);
+}
+
+.rmc-info-box > strong {
+  display: block;
+  font-size: 13.4px;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.rehab-real-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.rehab-root-pills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rehab-root-btn {
+  text-align: left;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.rehab-root-btn:hover {
+  border-color: var(--accent);
+}
+
+.rehab-root-btn.active {
+  background: linear-gradient(135deg, #0f766e, #0284c7);
+  border-color: #0f766e;
+}
+
+.rehab-root-btn.is-emergency {
+  border-color: #fca5a5;
+}
+
+.rehab-root-btn.is-emergency.active {
+  background: linear-gradient(135deg, #b91c1c, #dc2626);
+  border-color: #b91c1c;
+}
+
+.rrb-code {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+}
+
+.rrb-sym {
+  font-size: 11.6px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.rehab-root-btn.active .rrb-code,
+.rehab-root-btn.active .rrb-sym {
+  color: #ffffff;
+}
+
+.rehab-root-detail {
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 15px;
+  padding: 16px 18px;
+}
+
+.rrd-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.rrd-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.rehab-fms-scorebox {
+  background: linear-gradient(135deg, #0f766e, #0284c7);
+  color: #ffffff;
+  border-radius: 13px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.rehab-fms-scorebox span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.rehab-fms-scorebox strong {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* 暗黑模式深度适配（运动神经专馆与 SVG 肌肉图解全原生态融合） */
+body.dark-mode .home-rehab-feature,
+body.dark-mode .rehab-muscle-card,
+body.dark-mode .rehab-region-pill,
+body.dark-mode .rehab-mwall-btn,
+body.dark-mode .rehab-root-detail {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+body.dark-mode .home-rehab-kicker {
+  background: #133834 !important;
+  color: #5eead4 !important;
+  border-color: #0f766e !important;
+}
+
+body.dark-mode .home-rehab-feature h2,
+body.dark-mode .home-rehab-feature p,
+body.dark-mode .rmc-title-row h3,
+body.dark-mode .rrd-head h3 {
+  color: #e6eef2 !important;
+}
+
+body.dark-mode .rmc-info-box,
+body.dark-mode .rehab-root-btn {
+  background: var(--surface-soft) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+body.dark-mode .rehab-region-pill.active,
+body.dark-mode .rehab-root-btn.active {
+  background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+  border-color: #2dd4bf !important;
+}
+
+body.dark-mode .rehab-mwall-btn.active {
+  background: #14323b !important;
+  border-color: #2dd4bf !important;
+}
+
+body.dark-mode .rmw-idx {
+  color: #0f172a !important;
+}
+
+body.dark-mode .rmc-role-pill.tight {
+  background: #3a1719 !important;
+  color: #fca5a5 !important;
+  border-color: #991b1b !important;
+}
+
+body.dark-mode .rmc-role-pill.weak {
+  background: #172742 !important;
+  color: #93c5fd !important;
+  border-color: #1d4ed8 !important;
+}
+
+body.dark-mode .msvg-bg { fill: #121c24; stroke: #2a404e; }
+body.dark-mode .msvg-nerve-pill { fill: #2c2410; stroke: #ca8a04; }
+body.dark-mode .msvg-nerve-txt { fill: #fde047; }
+body.dark-mode .msvg-chain-pill { fill: #13283c; stroke: #0284c7; }
+body.dark-mode .msvg-chain-txt { fill: #7dd3fc; }
+body.dark-mode .msvg-bone-box { fill: #1a2732; stroke: #334e5e; }
+body.dark-mode .msvg-kicker { fill: #2dd4bf; }
+body.dark-mode .msvg-body-bold { fill: #f1f5f9; }
+body.dark-mode .msvg-body-sub { fill: #94a3b8; }
+body.dark-mode .msvg-mid-box { fill: #1b2833; stroke: #334e5e; }
+body.dark-mode .msvg-mid-txt { fill: #cbd5e1; }
+body.dark-mode .msvg-tp-box { fill: #331719; stroke: #991b1b; }
+body.dark-mode .msvg-tp-txt { fill: #fca5a5; }
+body.dark-mode .msvg-stretch-box { fill: #15253a; stroke: #2563eb; }
+body.dark-mode .msvg-act-title-b { fill: #93c5fd; }
+body.dark-mode .msvg-train-box { fill: #112921; stroke: #059669; }
+body.dark-mode .msvg-act-title-g { fill: #6ee7b7; }
+body.dark-mode .msvg-act-txt { fill: #e2e8f0; }
+
+/* 手机竖屏（<= 960px）零横向溢出适配 */
+@media (max-width: 960px) {
+  .home-rehab-feature {
+    grid-template-columns: 1fr;
+    padding: 18px 15px;
+  }
+
+  .rehab-hero {
+    padding: 20px 16px;
+  }
+
+  .rehab-hero h1 {
+    font-size: 21px;
+  }
+
+  .rehab-region-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rehab-muscle-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rehab-muscle-card {
+    padding: 14px 13px;
+  }
+
+  .rmc-info-grid,
+  .rehab-real-trio {
+    grid-template-columns: 1fr;
+  }
+
+  .rehab-root-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

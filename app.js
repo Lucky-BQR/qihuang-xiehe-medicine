@@ -182,6 +182,20 @@
     homeAtlasShowAll: false,
     guideTab: 'map', // 'map' | 'routes' | 'tips' | 'faq'
     guideRole: 'family', // 'family' | 'tcm' | 'west' | 'urgent'
+    rehabTab: 'muscles', // 'muscles' | 'exercises' | 'neuro' | 'central' | 'schools'
+    rehabMuscleRegion: 'head-neck',
+    rehabMuscleKw: '',
+    rehabFocusMuscleId: '',
+    rehabExRegion: 'all',
+    rehabExCat: 'all',
+    rehabExKw: '',
+    rehabNeuroSub: 'roots', // 'roots' | 'flossing' | 'cranial'
+    rehabActiveRoot: 'C6',
+    rehabCentralId: 'stroke',
+    rehabSchoolSub: 'nine', // 'nine' | 'fms' | 'books'
+    rehabFmsScores: {},
+    rehabBookCat: '全部',
+    rehabBookKw: '',
     cwSubTab: 'moves', // 'moves' | 'matrix' | 'articles' | 'qa'
     wuyunSubTab: 'calc', // 'calc' | 'sanyin' | 'articles'
     extSubTab: 'therapies', // 'therapies' | 'baduanjin' | 'protocols'
@@ -356,6 +370,7 @@
     if (state.view === 'western') return `#western/${encodeURIComponent(state.activeWestId)}/${state.courseTab}`;
     if (state.view === 'tcm') return `#tcm/${encodeURIComponent(state.activeTcmId)}/${state.courseTab}`;
     if (state.view === 'meridians') return `#meridians/${state.meridianTab}${state.meridianTab === 'atlas361' ? '/' + encodeURIComponent(state.activeMeridianId) : ''}`;
+    if (state.view === 'rehab') return `#rehab/${state.rehabTab || 'muscles'}`;
     if (state.view === 'classics') return `#classics/${state.classicsTab}${state.classicsTab === 'wuyun' ? '/' + state.wuyunYear : ''}`;
     if (state.view === 'tools') return `#tools/${state.activeToolTab}`;
     if (state.view === 'guide') return `#guide/${state.guideTab || 'map'}`;
@@ -377,12 +392,14 @@
     if (!h) return false;
     const parts = h.split('/').map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     const v = parts[0];
-    if (!['home', 'western', 'tcm', 'meridians', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
+    if (!['home', 'western', 'tcm', 'meridians', 'rehab', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
     _suppressHashSync = true;
     state.view = v;
     const pendingCourseId = (v === 'western' || v === 'tcm') ? parts[1] : null;
     if (v === 'guide') {
       if (['map', 'routes', 'tips', 'faq'].includes(parts[1])) state.guideTab = parts[1];
+    } else if (v === 'rehab') {
+      if (['muscles', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
     } else if (v === 'western') {
       if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
@@ -445,9 +462,9 @@
     classics: 502,
     deepTopics: 252,
     quizzes: 192,
-    wanChars: '272.6',
+    wanChars: '285.6',
     totalSvg: 86,
-    totalImages: 82,
+    totalImages: 94,
     std361Count: 361,
     ex24Count: 24,
     dongshiCount: 50,
@@ -461,6 +478,7 @@
     western: '现代医学全书（协和/北医 32 门教材与逐科深挖）',
     tcm: '传统医学全书（北中医 32 门经典、百案与逐科深挖）',
     meridians: '中医经络总馆（十四正经 361 穴 · 陈玉琴/吴清忠 · 董氏奇穴 · 小儿推拿）',
+    rehab: '运动肌肉康复 × 神经系统调控总馆（60 肌一肌一图 · 36 处方 · 31 脊神经 · 九大流派）',
     classics: '经方运气总馆（112 经方 · 历代古籍藏经阁与四大补遗 · 外治与家庭书房）',
     tools: '工具避坑实验室（报告白话翻译 · 24慢病对照 · 16慢病饮食 · 冲突扫雷 · 中成药）',
     exam: '全站 64 科 192 题临床模拟考场题库',
@@ -492,10 +510,11 @@
   }
 
   function setTheme(view) {
-    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-classics');
+    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-rehab', 'theme-classics');
     if (view === 'western') document.body.classList.add('theme-western');
     else if (view === 'tcm') document.body.classList.add('theme-tcm');
     else if (view === 'meridians') document.body.classList.add('theme-meridians');
+    else if (view === 'rehab') document.body.classList.add('theme-rehab');
     else if (view === 'classics') document.body.classList.add('theme-classics');
     else document.body.classList.add('theme-home');
   }
@@ -541,6 +560,9 @@
     } else if (state.view === 'meridians') {
       const mp = { atlas361: '十四正经361穴', chenwu: '陈玉琴×吴清忠循经指压', dongshi: '50大董氏奇穴', ziwu: '子午流注与特定穴', all435: '435穴全库总搜', pedholo: '小儿推拿与全息止痛' };
       label = `经络总馆 · ${mp[state.meridianTab] || '总馆'}`;
+    } else if (state.view === 'rehab') {
+      const rp = { muscles: '全身60块核心肌肉图解', exercises: '全身康复动作处方库', neuro: '神经系统图解与神经松动', central: '中枢康复与迷走神经调控', schools: '九大流派与FMS评估' };
+      label = `运动神经总馆 · ${rp[state.rehabTab] || '总馆'}`;
     } else if (state.view === 'classics') {
       const cp = { wuyun: `五运六气(${state.wuyunYear}年)`, jingfang: '仲景经方112首', ancient: '历代古籍藏经阁与四大补遗', external: '中医六大外治', study: '家庭健康档案与医学书房' };
       label = `经方运气 · ${cp[state.classicsTab] || '总馆'}`;
@@ -573,6 +595,7 @@
       if (options.meridianTab) state.meridianTab = options.meridianTab;
       if (options.meridianId) state.activeMeridianId = options.meridianId;
     }
+    if (view === 'rehab' && options.rehabTab) state.rehabTab = options.rehabTab;
     if (view === 'classics' && options.classicsTab) state.classicsTab = options.classicsTab;
     if (view === 'ima' && options.filter) state.imaFilterSystem = options.filter;
     state.mobileSidebarOpen = false;
@@ -800,6 +823,40 @@
           <div class="home-meridian-imgcard" data-go-meridian="chenwu">
             <img src="assets/images/tcm-chen-wu-acupuressure.jpg" alt="敲胆经与压心包经循经指压图" loading="lazy" />
             <span>敲胆经 × 压心包经实操图</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 独立王牌专馆二：全身 60 块肌肉解剖图解 × 运动康复 × 神经系统调控总馆 -->
+      <section class="home-rehab-feature">
+        <div>
+          <div class="home-rehab-kicker">🏃 独立王牌专馆 · 源自您的 ima 6 大骨科/运动/神经康复藏书库</div>
+          <h2>全身肌肉解剖图解（60 肌一肌一图）× 运动康复 × 神经系统调控</h2>
+          <p>
+            融合 Neumann 肌动学、《解剖列车》12 筋膜链、Stecco / DNS / PNF / Mulligan / McKenzie / Schroth / PRI 九大流派与神经动力学：覆盖<strong>全身 6 大区域 60 块核心骨骼肌高清分层彩图 ＋ 每块肌肉专属中文力线/神经/激痛点/拉伸强化图解</strong>、<strong>40 个全身康复处方（含真人四联示范）</strong>、<strong>手麻腿麻 31 对脊神经皮节反查</strong>、<strong>六大周围神经滑行术</strong>、<strong>脑卒中/脊髓/迷走神经调控</strong>及 <strong>FMS 21 分实时评估</strong>！
+          </p>
+          <div class="home-meridian-pills">
+            <span class="home-meridian-pill">💪 60 块全身肌一肌一图</span>
+            <span class="home-meridian-pill">🏃 40 招全身康复处方</span>
+            <span class="home-meridian-pill">🧠 31 脊神经 & 神经滑行术</span>
+            <span class="home-meridian-pill">🧬 脑卒中/迷走神经调控</span>
+            <span class="home-meridian-pill">🏛️ 9 大流派 & FMS 评估</span>
+          </div>
+          <div class="home-meridian-actions">
+            <button class="btn-primary btn-west" data-go-rehab="muscles">进入全身 60 肌图解总馆 →</button>
+            <button class="btn-outline" data-go-rehab="exercises">🏃 全身康复动作处方库</button>
+            <button class="btn-outline" data-go-rehab="neuro">🧠 手麻腿麻神经定位 & 滑行</button>
+            <button class="btn-outline" data-go-rehab="schools">🏛️ 九大流派 & FMS 打分</button>
+          </div>
+        </div>
+        <div class="home-meridian-visuals">
+          <div class="home-meridian-imgcard" data-go-rehab="muscles">
+            <img src="assets/images/rehab-muscles-shoulder-back.jpg" alt="肩胸肩袖与上背分层肌肉彩色解剖图" loading="lazy" />
+            <span>6大区域 Netter 级肌肉分层彩图</span>
+          </div>
+          <div class="home-meridian-imgcard" data-go-rehab="neuro">
+            <img src="assets/images/rehab-muscles-hip-thigh.jpg" alt="骨盆髋臀深浅层肌肉与坐骨神经解剖图" loading="lazy" />
+            <span>髋臀深层 × 坐骨神经解剖彩图</span>
           </div>
         </div>
       </section>
@@ -3178,6 +3235,87 @@
       });
     });
 
+    // 全身 60 块肌肉、36 招运动康复处方、神经系统与九大流派纳入全站秒搜
+    const allRehabMuscles = [
+      ...((window.REHAB_MUSCLES_A && window.REHAB_MUSCLES_A.muscles) || []),
+      ...((window.REHAB_MUSCLES_B && window.REHAB_MUSCLES_B.muscles) || [])
+    ];
+    allRehabMuscles.forEach((m) => {
+      items.push({
+        scope: 'rehab',
+        badge: `肌肉图解 · ${m.shortTag || '骨骼肌'}`,
+        title: `${m.name}（${m.enName || ''}）`,
+        desc: `神经：${String(m.nerve || '').replace(/\*\*/g, '')}｜激痛牵涉：${String(m.triggerPoint || '').replace(/\*\*/g, '').slice(0, 62)}`,
+        text: ['肌肉', '解剖', '激痛点', '拉伸', '运动康复', m.name, m.enName, m.shortTag, m.origin, m.insertion, m.nerve, m.fasciaChain, m.biomechanics, m.triggerPoint, m.releaseStretch, m.strengthen].join(' ').toLowerCase(),
+        action: () => {
+          state.rehabTab = 'muscles';
+          state.rehabMuscleRegion = m.region;
+          state.rehabMuscleKw = '';
+          state.rehabFocusMuscleId = m.id;
+          state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
+          navigate('rehab', { rehabTab: 'muscles' });
+        }
+      });
+    });
+    if (window.REHAB_NEURO_DATA) {
+      (window.REHAB_NEURO_DATA.exercises || []).forEach((ex) => {
+        items.push({
+          scope: 'rehab',
+          badge: `康复动作 · ${ex.regionLabel}`,
+          title: ex.name,
+          desc: `目标：${ex.targets}｜适用：${(ex.indications || '').replace(/\*\*/g, '').slice(0, 56)}`,
+          text: ['运动康复', '康复动作', '拉伸', '强化', ex.name, ex.regionLabel, ex.categoryLabel, ex.targets, ex.indications, ...(ex.steps || [])].join(' ').toLowerCase(),
+          action: () => {
+            state.rehabExRegion = 'all';
+            state.rehabExCat = 'all';
+            state.rehabExKw = ex.name;
+            navigate('rehab', { rehabTab: 'exercises' });
+          }
+        });
+      });
+      (window.REHAB_NEURO_DATA.spinalRoots || []).forEach((r) => {
+        items.push({
+          scope: 'rehab',
+          badge: `脊神经根 · ${r.root}`,
+          title: `${r.root} 神经根定位（${r.symptomTag}）`,
+          desc: `皮节：${r.dermatome}｜肌节：${r.myotome}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['神经根', '皮节', '肌节', '手麻', '腿麻', '无力', r.root, r.symptomTag, r.dermatome, r.myotome, r.differential].join(' ').toLowerCase(),
+          action: () => {
+            state.rehabNeuroSub = 'roots';
+            state.rehabActiveRoot = r.root;
+            navigate('rehab', { rehabTab: 'neuro' });
+          }
+        });
+      });
+      (window.REHAB_NEURO_DATA.peripheralNerves || []).forEach((pn) => {
+        const sitesStr = Array.isArray(pn.entrapmentSites) ? pn.entrapmentSites.join(' / ') : String(pn.entrapmentSites || '');
+        items.push({
+          scope: 'rehab',
+          badge: '周围神经松动术',
+          title: `${pn.name}卡压定位与滑行松动术`,
+          desc: `卡压点：${sitesStr}`.replace(/\*\*/g, '').slice(0, 92),
+          text: ['周围神经', '神经松动', '滑行', '卡压', pn.name, pn.roots, sitesStr, pn.symptoms].join(' ').toLowerCase(),
+          action: () => {
+            state.rehabNeuroSub = 'flossing';
+            navigate('rehab', { rehabTab: 'neuro' });
+          }
+        });
+      });
+      (window.REHAB_NEURO_DATA.rehabSchools || []).forEach((sc) => {
+        items.push({
+          scope: 'rehab',
+          badge: '国际康复流派',
+          title: `${sc.name}（${sc.founder}）`,
+          desc: (sc.coreIdea || '').replace(/\*\*/g, '').slice(0, 92),
+          text: ['康复流派', sc.name, sc.founder, sc.coreIdea, sc.assessment, sc.signatureMoves].join(' ').toLowerCase(),
+          action: () => {
+            state.rehabSchoolSub = 'nine';
+            navigate('rehab', { rehabTab: 'schools' });
+          }
+        });
+      });
+    }
+
     return items;
   }
 
@@ -3270,6 +3408,7 @@
     else if (state.view === 'western') root.innerHTML = renderCurriculum('western');
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
     else if (state.view === 'meridians') root.innerHTML = renderMeridians();
+    else if (state.view === 'rehab') root.innerHTML = window.REHAB_ENGINE ? window.REHAB_ENGINE.renderRehabView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'classics') root.innerHTML = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderClassicsView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'guide') root.innerHTML = window.GUIDE_ENGINE ? window.GUIDE_ENGINE.renderGuideView({ state, SITE_STATS }) : '';
@@ -3299,7 +3438,10 @@
       ['imagingSearchInput', 'imagingKeyword'],
       ['dualSearchInput', 'dualKeyword'],
       ['dietSearchInput', 'dietKeyword'],
-      ['ancientSearchInput', 'ancientKeyword']
+      ['ancientSearchInput', 'ancientKeyword'],
+      ['rehabMuscleSearchInput', 'rehabMuscleKw'],
+      ['rehabExSearchInput', 'rehabExKw'],
+      ['rehabBookSearchInput', 'rehabBookKw']
     ];
     document.querySelectorAll('[data-visit-field]').forEach((el) => {
       el.addEventListener('input', (e) => {
@@ -3552,6 +3694,79 @@
 
     const goMeridian = target.closest('[data-go-meridian]');
     if (goMeridian) { navigate('meridians', { meridianTab: goMeridian.dataset.goMeridian }); return; }
+
+    const goRehab = target.closest('[data-go-rehab]');
+    if (goRehab) { navigate('rehab', { rehabTab: goRehab.dataset.goRehab }); return; }
+
+    const rTab = target.closest('[data-rehab-tab]');
+    if (rTab) { state.rehabTab = rTab.dataset.rehabTab; syncUrlHash(); render(); window.scrollTo(0, 0); return; }
+
+    const rMreg = target.closest('[data-rehab-mreg]');
+    if (rMreg) {
+      state.rehabMuscleRegion = rMreg.dataset.rehabMreg;
+      state.rehabMuscleKw = '';
+      state.rehabFocusMuscleId = '';
+      state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
+      render();
+      return;
+    }
+
+    if (target.closest('[data-rehab-clear-mkw]')) {
+      state.rehabMuscleKw = '';
+      state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
+      render();
+      return;
+    }
+
+    const rFocus = target.closest('[data-rehab-focus]');
+    if (rFocus) {
+      state.rehabFocusMuscleId = rFocus.dataset.rehabFocus;
+      state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
+      render();
+      setTimeout(() => scrollToElementById(`muscle-card-${state.rehabFocusMuscleId}`), 60);
+      return;
+    }
+
+    const rSvgZoom = target.closest('[data-rehab-svg-zoom]');
+    if (rSvgZoom && window.REHAB_ENGINE) {
+      const m = (window.REHAB_ENGINE.getAllMuscles() || []).find((x) => x.id === rSvgZoom.dataset.rehabSvgZoom);
+      if (m) {
+        openLightbox({
+          svgHtml: window.REHAB_ENGINE.buildMuscleSvg(m),
+          title: `${m.name}（${m.enName}）· 专属解剖 × 神经 × 激痛 × 康复力线图解`,
+          caption: `起点：${String(m.origin || '').replace(/\*\*/g, '')} ｜ 止点：${String(m.insertion || '').replace(/\*\*/g, '')} ｜ 支配神经：${String(m.nerve || '').replace(/\*\*/g, '')}`
+        });
+      }
+      return;
+    }
+
+    const rExReg = target.closest('[data-rehab-exreg]');
+    if (rExReg) { state.rehabExRegion = rExReg.dataset.rehabExreg; state.pages = { ...(state.pages || {}), rehabEx: 1 }; render(); return; }
+
+    const rExCat = target.closest('[data-rehab-excat]');
+    if (rExCat) { state.rehabExCat = rExCat.dataset.rehabExcat; state.pages = { ...(state.pages || {}), rehabEx: 1 }; render(); return; }
+
+    const rNsub = target.closest('[data-rehab-nsub]');
+    if (rNsub) { state.rehabNeuroSub = rNsub.dataset.rehabNsub; render(); return; }
+
+    const rRoot = target.closest('[data-rehab-root]');
+    if (rRoot) { state.rehabActiveRoot = rRoot.dataset.rehabRoot; render(); return; }
+
+    const rCen = target.closest('[data-rehab-central]');
+    if (rCen) { state.rehabCentralId = rCen.dataset.rehabCentral; render(); return; }
+
+    const rSsub = target.closest('[data-rehab-ssub]');
+    if (rSsub) { state.rehabSchoolSub = rSsub.dataset.rehabSsub; render(); return; }
+
+    const fmsBtn = target.closest('[data-fms-id]');
+    if (fmsBtn) {
+      state.rehabFmsScores = { ...(state.rehabFmsScores || {}), [fmsBtn.dataset.fmsId]: Number(fmsBtn.dataset.fmsVal) };
+      render();
+      return;
+    }
+
+    const rBcat = target.closest('[data-rehab-bcat]');
+    if (rBcat) { state.rehabBookCat = rBcat.dataset.rehabBcat; render(); return; }
 
     const goClassics = target.closest('[data-go-classics]');
     if (goClassics) { navigate('classics', { classicsTab: goClassics.dataset.goClassics }); return; }

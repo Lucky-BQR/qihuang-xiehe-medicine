@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v295';
+  const CACHE_NAME = 'qihuang-xiehe-v300';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -106,6 +106,12 @@
     './data/ima-catalog.js'
   ];
 
+  const REHAB_DATA_FILES = [
+    './data/rehab-muscles-a.js',
+    './data/rehab-muscles-b.js',
+    './data/rehab-neuro-protocols.js'
+  ];
+
   const IMA_DATA_FILES = [
     './data/ima-catalog.js',
     './data/tcm-classics-supplement.js',
@@ -118,6 +124,7 @@
     western: WEST_DATA_FILES,
     tcm: TCM_DATA_FILES,
     meridians: MERIDIAN_DATA_FILES,
+    rehab: REHAB_DATA_FILES,
     classics: CLASSICS_DATA_FILES,
     tools: TOOLS_DATA_FILES,
     ima: IMA_DATA_FILES,
@@ -130,6 +137,7 @@
     ...WEST_DATA_FILES,
     ...TCM_DATA_FILES,
     ...MERIDIAN_DATA_FILES,
+    ...REHAB_DATA_FILES,
     ...CLASSICS_DATA_FILES,
     ...TOOLS_DATA_FILES,
     ...IMA_DATA_FILES
@@ -170,6 +178,18 @@
     './assets/images/real-pediatric-tuina-hand.jpg',
     './assets/images/real-tcm-ancient-library.jpg',
     './assets/images/real-zhuyu-body-circulation.jpg',
+    './assets/images/rehab-muscles-head-neck.jpg',
+    './assets/images/rehab-muscles-shoulder-back.jpg',
+    './assets/images/rehab-muscles-arm-forearm.jpg',
+    './assets/images/rehab-muscles-core-spine.jpg',
+    './assets/images/rehab-muscles-hip-thigh.jpg',
+    './assets/images/rehab-muscles-leg-foot.jpg',
+    './assets/images/rehab-neuro-cns-dermatomes.jpg',
+    './assets/images/rehab-neuro-peripheral-entrapment.jpg',
+    './assets/images/rehab-real-upper-posture.jpg',
+    './assets/images/rehab-real-core-lumbar.jpg',
+    './assets/images/rehab-real-lower-limb.jpg',
+    './assets/images/rehab-real-nerve-flossing.jpg',
     './assets/images/tcm-abdominal-pulse.jpg',
     './assets/images/tcm-baidamingyi-scroll.jpg',
     './assets/images/tcm-bonesetting-spine.jpg',
@@ -229,6 +249,7 @@
     './audio-wellness.js',
     './mindmap-engine.js',
     './guide-engine.js',
+    './rehab-engine.js',
     './classics-engine.js',
     './extensions-engine.js',
     './app.js',

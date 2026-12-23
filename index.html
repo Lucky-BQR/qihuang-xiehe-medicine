@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon-app.svg" />
   <link rel="apple-touch-icon" href="./assets/icon-app.svg" />
-  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 272万字 · 82幅真人彩图 · 169部古籍 · 435穴 · 112经方</title>
+  <title>岐黄 · 协和 医学全科图文典藏 — 64科 · 285万字 · 94幅真人解剖彩图 · 60肌一肌一图 · 169古籍 · 435穴</title>
   <meta name="description" content="现代医学32门与传统医学32门双体系全书（270.2万纯汉字），内置169部历代中医古籍藏经阁（含ima中医藏书159部名录）与圆运动/五大逐瘀汤/十腹证/60味煎服补遗、58项检查报告白话翻译与防癌体检、24大慢病中西同屏对照、16大慢病红黄绿灯饮食、435穴经络总馆、五运六气排盘、112经方、家庭慢病健康档案与一键全站离线包。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -48,6 +48,9 @@
         </button>
         <button class="nav-pill nav-meridian" data-view="meridians">
           <span class="dot dot-meridian"></span>经络总馆
+        </button>
+        <button class="nav-pill nav-rehab" data-view="rehab">
+          <span class="dot dot-rehab"></span>运动神经
         </button>
         <button class="nav-pill nav-classics" data-view="classics">
           <span class="dot dot-classics"></span>经方运气
@@ -149,6 +152,10 @@
       <span class="mb-icon">🧭</span>
       <span class="mb-label">经络</span>
     </button>
+    <button class="mb-nav-item" data-view="rehab">
+      <span class="mb-icon">🏃</span>
+      <span class="mb-label">运动</span>
+    </button>
     <button class="mb-nav-item" data-view="classics">
       <span class="mb-icon">☯</span>
       <span class="mb-label">经方</span>
@@ -175,6 +182,7 @@
         <button class="chip" data-scope="western">西医32科</button>
         <button class="chip" data-scope="tcm">中医32科</button>
         <button class="chip" data-scope="meridians">经络435穴</button>
+        <button class="chip" data-scope="rehab">运动肌肉/神经</button>
         <button class="chip" data-scope="classics">经方/五运六气/外治</button>
         <button class="chip" data-scope="tools">避坑/急救/词典</button>
         <button class="chip" data-scope="ima">参考书目</button>
@@ -220,6 +228,7 @@
   <script src="./audio-wellness.js"></script>
   <script src="./mindmap-engine.js"></script>
   <script src="./guide-engine.js"></script>
+  <script src="./rehab-engine.js"></script>
   <script src="./classics-engine.js"></script>
   <script src="./extensions-engine.js"></script>
   <script src="./app.js"></script>

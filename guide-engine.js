@@ -55,6 +55,16 @@
       attr: 'data-go-meridian="atlas361"'
     },
     {
+      icon: '🏃',
+      name: '运动神经总馆（60 肌图解）',
+      tag: '一肌一图 × 神经调控 × 九大流派',
+      color: 'green',
+      what: '源自您的 **ima 6 大康复书库**：**全身 60 块核心肌肉分层彩图与一肌一中文解剖力线图解**、40 招全身康复处方（含真人四联示范）、31 脊神经皮节反查、周围神经滑行术、卒中/迷走神经调控与 FMS 评估。',
+      when: '想查具体哪块肌肉酸痛/激痛点、学全身拉伸强化动作、手麻腿麻查神经根、或练神经松动与核心体态时点这里！',
+      btnText: '进入运动神经总馆 →',
+      attr: 'data-go-rehab="muscles"'
+    },
+    {
       icon: '☯',
       name: '经方运气 & 书房',
       tag: '排盘 · 古籍 · 家庭档案',
@@ -321,8 +331,8 @@
       bodyHtml = `
         <section class="guide-section">
           <div class="guide-sec-head">
-            <h2>🗺️ 30 秒看懂全站 6 大频道（想查什么，点哪一个一目了然）</h2>
-            <p>顶部导航栏（手机端为底部 6 图标）按「西医 / 中医 / 经络 / 经方古籍 / 实用工具」清晰分馆，点击下方任意按钮立刻直达：</p>
+            <h2>🗺️ 30 秒看懂全站 7 大频道（想查什么，点哪一个一目了然）</h2>
+            <p>顶部导航栏（手机端为底部 7 图标）按「西医 / 中医 / 经络 / 运动神经 / 经方古籍 / 实用工具」清晰分馆，点击下方任意按钮立刻直达：</p>
           </div>
           <div class="guide-map-grid">
             ${CHANNEL_MAPS.map((ch) => `
@@ -481,7 +491,7 @@
       </section>
 
       <div class="subblock-nav-bar guide-tabs-bar" role="tablist">
-        <button class="chip ${tab === 'map' ? 'active' : ''}" data-guide-tab="map">🗺️ 第一站：30秒看懂6大频道</button>
+        <button class="chip ${tab === 'map' ? 'active' : ''}" data-guide-tab="map">🗺️ 第一站：30秒看懂7大频道</button>
         <button class="chip ${tab === 'routes' ? 'active' : ''}" data-guide-tab="routes">🎯 第二站：4类人专属阅读路线</button>
         <button class="chip ${tab === 'tips' ? 'active' : ''}" data-guide-tab="tips">⚡ 第三站：8个必会高效技巧</button>
         <button class="chip ${tab === 'faq' ? 'active' : ''}" data-guide-tab="faq">❓ 第四站：常见疑问 & 安全红线</button>
