@@ -30,93 +30,12 @@
     return s.length > maxLen ? s.slice(0, maxLen - 1) + '…' : s;
   }
 
-  // ===================== 一、为全身 60 块核心肌肉动态生成高精中文解剖 × 神经 × 力线 × 康复 SVG 图解 =====================
+  // ===================== 一、肌肉人形精准高亮定位 SVG 图解（调用 60 肌专属骨骼人形引擎） =====================
   function buildMuscleSvg(m) {
-    const h = m.svgHints || {};
-    const orig = escHtml(trimText(m.origin, 22));
-    const ins = escHtml(trimText(m.insertion, 22));
-    const nerve = escHtml(trimText(m.nerve, 19));
-    const chain = escHtml(trimText(m.fasciaChain, 19));
-    const fiber = escHtml(trimText(h.fiberDir || m.biomechanics, 20));
-    const tp = escHtml(trimText(h.tpZone || m.triggerPoint, 20));
-    const stretch = escHtml(trimText(h.stretchCue || m.releaseStretch, 24));
-    const train = escHtml(trimText(h.trainCue || m.strengthen, 24));
-    const shortMuscleName = escHtml(trimText(m.name, 11));
-
-    const isTight = /易紧张|短缩|作恶者|代偿/.test(m.roleType || '');
-    const bellyStart = isTight ? '#dc2626' : '#0284c7';
-    const bellyEnd = isTight ? '#f97316' : '#0d9488';
-    const roleLabel = isTight ? '易紧缩过劳肌 · 先松后稳' : '易失活薄弱肌 · 精准唤醒';
-
-    return `
-      <svg class="muscle-mini-svg" viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escHtml(m.name)}功能解剖与康复力线图解">
-        <defs>
-          <linearGradient id="mBelly_${escHtml(m.id)}" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="${bellyStart}" stop-opacity="0.92"/>
-            <stop offset="50%" stop-color="${bellyEnd}" stop-opacity="0.96"/>
-            <stop offset="100%" stop-color="${bellyStart}" stop-opacity="0.92"/>
-          </linearGradient>
-        </defs>
-
-        <!-- 画板底框 -->
-        <rect x="2" y="2" width="756" height="244" rx="14" class="msvg-bg"/>
-
-        <!-- 顶部：神经支配输入通路（电信号弧线） -->
-        <rect x="16" y="12" width="356" height="28" rx="14" class="msvg-nerve-pill"/>
-        <text x="30" y="30" class="msvg-nerve-txt">⚡ 支配神经：${nerve}</text>
-
-        <rect x="386" y="12" width="358" height="28" rx="14" class="msvg-chain-pill"/>
-        <text x="400" y="30" class="msvg-chain-txt">🔗 筋膜链：${chain}</text>
-
-        <!-- 神经运动终板连接虚线指向肌腹 -->
-        <path d="M 194 40 C 194 64, 340 58, 380 86" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="4 3"/>
-        <circle cx="380" cy="86" r="4.5" fill="#eab308"/>
-
-        <!-- 左骨性起点节点 -->
-        <rect x="18" y="66" width="188" height="72" rx="11" class="msvg-bone-box"/>
-        <text x="30" y="86" class="msvg-kicker">🦴 起点 (Origin)</text>
-        <text x="30" y="106" class="msvg-body-bold">${orig.slice(0, 12)}</text>
-        <text x="30" y="124" class="msvg-body-sub">${orig.slice(12) || '固定近端骨性锚点'}</text>
-
-        <!-- 中央梭形肌腹 ＋ 肌腱附着 ＋ 激痛点红星 -->
-        <path d="M 206 102 L 246 102" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
-        <path d="M 514 102 L 554 102" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
-        <path d="M 244 102 Q 380 48 516 102 Q 380 156 244 102 Z" fill="url(#mBelly_${escHtml(m.id)})"/>
-        <!-- 肌纤维斜纹示意 -->
-        <path d="M 282 94 Q 380 68 478 94" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
-        <path d="M 272 102 Q 380 82 488 102" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.5"/>
-        <path d="M 282 110 Q 380 132 478 110" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
-        <!-- 肌腹核心文字 -->
-        <text x="380" y="99" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">${shortMuscleName}</text>
-        <text x="380" y="117" text-anchor="middle" fill="rgba(255,255,255,0.92)" font-size="10.5" font-weight="600">${roleLabel}</text>
-
-        <!-- 激痛点标识点（置于肌腹右侧安全位，永不遮挡肌名） -->
-        <circle cx="496" cy="102" r="7" fill="#fef08a" stroke="#991b1b" stroke-width="2"/>
-        <text x="496" y="105.5" text-anchor="middle" fill="#991b1b" font-size="9" font-weight="900">✕</text>
-
-        <!-- 右骨性止点节点 -->
-        <rect x="554" y="66" width="188" height="72" rx="11" class="msvg-bone-box"/>
-        <text x="566" y="86" class="msvg-kicker">🎯 止点 (Insertion)</text>
-        <text x="566" y="106" class="msvg-body-bold">${ins.slice(0, 12)}</text>
-        <text x="566" y="124" class="msvg-body-sub">${ins.slice(12) || '牵动远端关节发力'}</text>
-
-        <!-- 肌纤维走向与牵涉痛中栏徽章 -->
-        <rect x="18" y="148" width="354" height="28" rx="8" class="msvg-mid-box"/>
-        <text x="29" y="166" class="msvg-mid-txt">🧭 纤维走形：${fiber}</text>
-
-        <rect x="384" y="148" width="358" height="28" rx="8" class="msvg-tp-box"/>
-        <text x="395" y="166" class="msvg-tp-txt">🔥 激痛点牵涉区：${tp}</text>
-
-        <!-- 底部双栏：左松解拉伸 vs 右激活强化 -->
-        <rect x="18" y="186" width="354" height="46" rx="10" class="msvg-stretch-box"/>
-        <text x="30" y="204" class="msvg-act-title-b">🔵 松解 / 拉伸方向</text>
-        <text x="30" y="222" class="msvg-act-txt">${stretch}</text>
-
-        <rect x="384" y="186" width="358" height="46" rx="10" class="msvg-train-box"/>
-        <text x="396" y="204" class="msvg-act-title-g">🟢 激活 / 强化方向</text>
-        <text x="396" y="222" class="msvg-act-txt">${train}</text>
-      </svg>
-    `;
+    if (window.MUSCLE_BODYMAP && window.MUSCLE_BODYMAP.renderBodyMapSvg) {
+      return window.MUSCLE_BODYMAP.renderBodyMapSvg(m);
+    }
+    return '';
   }
 
   // ===================== 二、汇总数据帮助函数 =====================
@@ -174,6 +93,18 @@
       const shownMuscles = mShowAll ? filtered : filtered.slice((mPage - 1) * mPageSize, mPage * mPageSize);
 
       bodyHtml = `
+        <!-- 紧凑科普直通条：206骨骼 × 639全身肌说明 + 一键进拖拽模拟 -->
+        <div class="rehab-anatomy-note">
+          <div>
+            <strong>🦴 全身共有 206 块骨骼 ＋ 约 639 块骨骼肌</strong>
+            <span>下方精选决定 95% 体态与临床痛症的 <strong>60 组核心功能肌</strong>，每块配专属精准人形定位图；想看动作牵动哪些肌肉、查 206 骨骼与三维力线，点右侧立即体验！</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+            <button class="btn-primary btn-west" style="padding:7px 13px;font-size:12.6px;" data-rehab-tab="sim">🕹️ 拖动模拟肌肉牵动 →</button>
+            <button class="btn-outline" style="padding:7px 12px;font-size:12.6px;" data-rehab-sim-skel="1">🦴 206骨骼 & 力线总表</button>
+          </div>
+        </div>
+
         <!-- 6 大身体区域选择器 + 全身 60 肌秒搜 -->
         <div class="rehab-region-bar">
           ${regions.map((r) => `
@@ -250,7 +181,7 @@
           </section>
         ` : ''}
 
-        <!-- 一肌一图解深度交互卡片列（每页 6 块，清晰舒展绝不拖长） -->
+        <!-- 一肌一图解紧凑双栏卡片（左 236px 精准骨骼人形高亮图 × 右零重复紧凑四格干货） -->
         <div class="rehab-muscle-cards">
           ${shownMuscles.length ? shownMuscles.map((m) => {
             const isTight = /易紧张|短缩|作恶者/.test(m.roleType || '');
@@ -258,51 +189,55 @@
             return `
               <article class="rehab-muscle-card ${isFocused ? 'is-focused' : ''}" id="muscle-card-${escHtml(m.id)}">
                 <div class="rmc-head">
-                  <div>
+                  <div style="min-width:0;flex:1;">
                     <div class="rmc-title-row">
                       <h3>${escHtml(m.name)}</h3>
                       <span class="rmc-en">${escHtml(m.enName)}</span>
-                    </div>
-                    <div class="rmc-tags">
-                      <span class="rmc-role-pill ${isTight ? 'tight' : 'weak'}">${fmtRich(escHtml(m.roleType))}</span>
                       <span class="badge">${fmtRich(escHtml(m.shortTag))}</span>
                     </div>
+                    <div class="rmc-meta-strip">
+                      <span class="rmc-role-pill ${isTight ? 'tight' : 'weak'}">${fmtRich(escHtml(m.roleType))}</span>
+                      <span class="rmc-meta-pill m-nerve">⚡ 神经：${fmtRich(escHtml(m.nerve))}</span>
+                      <span class="rmc-meta-pill m-chain">🔗 筋膜链：${fmtRich(escHtml(m.fasciaChain))}</span>
+                    </div>
                   </div>
-                  <button class="btn-outline" style="padding:5px 11px;font-size:12px;" data-rehab-svg-zoom="${escHtml(m.id)}">🔍 放大专属图解</button>
+                  <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-rehab-svg-zoom="${escHtml(m.id)}">🔍 放大定位图</button>
                 </div>
 
-                <!-- 专属中文解剖 × 神经 × 激痛 × 双向力线 SVG 图解 -->
-                <div class="rmc-svg-wrap" data-rehab-svg-zoom="${escHtml(m.id)}" title="点击全屏放大细看">
-                  ${buildMuscleSvg(m)}
-                </div>
+                <!-- 紧凑左图右文双栏主体：左侧精致骨骼人形高亮定位图 × 右侧零重复四格干货 -->
+                <div class="rmc-body-layout">
+                  <div class="rmc-human-col">
+                    <div class="rmc-human-card" data-rehab-svg-zoom="${escHtml(m.id)}" title="点击放大查看人体定位与激痛牵涉热区">
+                      ${buildMuscleSvg(m)}
+                    </div>
+                  </div>
 
-                <!-- 精准四格知识拆解 -->
-                <div class="rmc-info-grid">
-                  <div class="rmc-info-box">
-                    <strong>🦴 起止点与神经筋膜</strong>
-                    <div>• <b>起点：</b>${fmtRich(m.origin)}</div>
-                    <div>• <b>止点：</b>${fmtRich(m.insertion)}</div>
-                    <div>• <b>神经：</b>${fmtRich(m.nerve)}</div>
-                    <div>• <b>筋膜：</b>${fmtRich(m.fasciaChain)}</div>
+                  <div class="rmc-detail-col">
+                    <div class="rmc-info-grid">
+                      <div class="rmc-info-box">
+                        <strong>🦴 起止点与核心功能</strong>
+                        <div>• <b>起点：</b>${fmtRich(m.origin)}</div>
+                        <div>• <b>止点：</b>${fmtRich(m.insertion)}</div>
+                        <div>• <b>功能：</b>${fmtRich(m.biomechanics)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>🔥 激痛牵涉痛与 30 秒自测</strong>
+                        <div>• <b>牵涉痛：</b>${fmtRich(m.triggerPoint)}</div>
+                        <div>• <b>自测：</b>${fmtRich(m.selfTest)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>🔵 精准松解与拉伸</strong>
+                        <div>${fmtRich(m.releaseStretch)}</div>
+                      </div>
+                      <div class="rmc-info-box">
+                        <strong>🟢 靶向激活与强化</strong>
+                        <div>${fmtRich(m.strengthen)}</div>
+                      </div>
+                    </div>
+                    <div class="acu-method-box has-danger" style="margin-top:9px;padding:6px 10px;font-size:12.4px;">
+                      <strong>🚨 安全边界与禁忌红线：</strong>${fmtRich(m.redFlag)}
+                    </div>
                   </div>
-                  <div class="rmc-info-box">
-                    <strong>⚙️ 生物力学功能与 30 秒自测</strong>
-                    <div>• <b>主要功能：</b>${fmtRich(m.biomechanics)}</div>
-                    <div>• <b>居家自测：</b>${fmtRich(m.selfTest)}</div>
-                  </div>
-                  <div class="rmc-info-box rmc-tp-panel">
-                    <strong>🔥 激痛点（Trigger Point）与远端牵涉痛</strong>
-                    <div>${fmtRich(m.triggerPoint)}</div>
-                  </div>
-                  <div class="rmc-info-box rmc-rx-panel">
-                    <strong>🔵 精准松解拉伸 × 🟢 靶向强化</strong>
-                    <div>• <b>松解拉伸：</b>${fmtRich(m.releaseStretch)}</div>
-                    <div style="margin-top:5px;">• <b>激活强化：</b>${fmtRich(m.strengthen)}</div>
-                  </div>
-                </div>
-
-                <div class="acu-method-box has-danger" style="margin-top:10px;">
-                  <strong>🚨 安全边界与禁忌红线：</strong>${fmtRich(m.redFlag)}
                 </div>
               </article>
             `;
@@ -311,6 +246,11 @@
 
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(filtered.length, mPage, mPageSize, 'rehabMuscles', mShowAll) : ''}
       `;
+    }
+
+    // ---------- 子页签 1.5：🕹️ 可拖动动作 × 肌肉牵动实时模拟 & 206骨骼三维力线 ----------
+    else if (tab === 'sim') {
+      bodyHtml = window.BIOMECH_SIM ? window.BIOMECH_SIM.renderSimulatorTab(ctx) : '<div class="info-card">生物力学模拟器加载中…</div>';
     }
 
     // ---------- 子页签 2：全身运动康复动作处方库（36 动作 × 3 幅高清真人四联示范图） ----------
@@ -378,28 +318,44 @@
           </div>
         </div>
 
-        <div class="cw-moves-grid">
+        <div class="rehab-ex-cards-list">
           ${shownEx.length ? shownEx.map((ex, idx) => `
-            <div class="cw-move-card rehab-ex-card">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                <h3 style="margin:0;font-size:16.8px;color:var(--accent);">${(exPage - 1) * exPageSize + idx + 1}. ${escHtml(ex.name)}</h3>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                  <span class="badge">${escHtml(ex.regionLabel)}</span>
-                  <span class="acu-special-tag">${escHtml(ex.categoryLabel)}</span>
+            <article class="rehab-ex-visual-card">
+              <div class="rev-route-col">
+                <div class="rev-route-box" data-ex-route-zoom="${escHtml(ex.id)}" title="点击放大查看本动作肌肉发力路线图">
+                  ${window.MUSCLE_BODYMAP && window.MUSCLE_BODYMAP.renderExerciseRouteSvg ? window.MUSCLE_BODYMAP.renderExerciseRouteSvg(ex) : ''}
                 </div>
               </div>
-              <div class="acu-row"><strong>🎯 目标肌群/结构：</strong>${fmtRich(ex.targets)}</div>
-              <div class="acu-row"><strong>🩺 核心适用痛症：</strong>${fmtRich(ex.indications)}</div>
-              <div>
-                <strong style="font-size:13px;color:var(--text);">📋 分步标准动作要领：</strong>
-                <ol class="cw-move-steps">
-                  ${(ex.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
-                </ol>
+              <div class="rev-main-col">
+                <div class="rev-head">
+                  <h3>${(exPage - 1) * exPageSize + idx + 1}. ${escHtml(ex.name)}</h3>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                    <span class="badge">${escHtml(ex.regionLabel)}</span>
+                    <span class="acu-special-tag">${escHtml(ex.categoryLabel)}</span>
+                  </div>
+                </div>
+                <div class="rev-quick-strip">
+                  <span class="rev-qpill">🎯 <strong>靶肌：</strong>${fmtRich(ex.targets)}</span>
+                  <span class="rev-qpill">⏱ <strong>剂量：</strong>${fmtRich(ex.dosage)}</span>
+                </div>
+                <div class="rev-steps-compact">
+                  ${(ex.steps || []).map((st, si) => `
+                    <div class="rev-step-row">
+                      <span class="rev-step-num">${si + 1}</span>
+                      <span>${fmtRich(st)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+                <details class="rev-more-drawer">
+                  <summary>📋 展开详注：适用痛症 · 降阶进阶 · 代偿与红绿灯 ▾</summary>
+                  <div class="rev-more-body">
+                    <div><strong>🩺 适用痛症：</strong>${fmtRich(ex.indications)}</div>
+                    <div><strong>🪜 降阶与进阶：</strong>${fmtRich(ex.progression)}</div>
+                    <div style="color:#b91c1c;"><strong>⚠ 错误代偿 & 红绿灯：</strong>${fmtRich(ex.compensation)} ｜ ${fmtRich(ex.painRule)}</div>
+                  </div>
+                </details>
               </div>
-              <div class="acu-pair-row"><strong>⏱ 组次与呼吸节律：</strong>${fmtRich(ex.dosage)}</div>
-              <div class="acu-method-box"><strong>🪜 降阶与进阶阶梯：</strong>${fmtRich(ex.progression)}</div>
-              <div class="acu-method-box has-danger"><strong>⚠ 高频错误代偿 & 红绿灯：</strong>${fmtRich(ex.compensation)} ｜ ${fmtRich(ex.painRule)}</div>
-            </div>
+            </article>
           `).join('') : '<div class="info-card">未找到匹配的康复动作，请放宽筛选条件。</div>'}
         </div>
 
@@ -751,22 +707,23 @@
         <div class="meridian-hero-badge">🏃 独立王牌总馆 · 深度融合您 ima 6 大康复书库（1,800+ 份专业典籍与指南）</div>
         <h1>全身肌肉解剖图解 · 运动康复 · 神经系统调控总馆</h1>
         <p>
-          从头到足全景拆解 <strong>${muscles.length} 块核心骨骼肌（一肌一专属中文解剖力线图解 ＋ 6 大区域 Netter 级分层彩图）</strong>、<strong>${(neuro.exercises || []).length} 个全身康复处方动作（配 3 组真人四联示范）</strong>、<strong>31 对脊神经皮节肌节反查 × 12 脑神经 × 六大周围神经滑行松动术</strong>、<strong>脑卒中/脊髓/面瘫/迷走神经调控</strong>及 <strong>国际九大康复流派与 FMS 21 分评估</strong>！
+          从头到足全景拆解 <strong>206 块全身骨骼 × 约 639 块骨骼肌（精选 ${muscles.length} 块临床核心肌：左骨骼人形高亮定位图 × 右零重复紧凑卡）</strong>、<strong>8 大可拖动关节动作实时肌肉牵动模拟器与人体三维力线</strong>、<strong>${(neuro.exercises || []).length} 招康复处方（每招自带人形肌肉发力/拉伸/神经滑动路线图 ＋ 3 组真人四联示范）</strong>、<strong>31 对脊神经皮节反查 × 12 脑神经 × 六大周围神经滑行</strong>及 <strong>中枢/迷走神经调控与 FMS 评估</strong>！
         </p>
         <div class="meridian-hero-stats">
-          <div class="meridian-stat"><strong>${muscles.length} 块全身肌</strong><span>6区彩图 ＋ 一肌一中文图解</span></div>
-          <div class="meridian-stat"><strong>${(neuro.exercises || []).length} 康复处方</strong><span>3组真人四联示范 · 分级进阶</span></div>
-          <div class="meridian-stat"><strong>31 脊神经 + 12 脑</strong><span>手麻腿麻秒查根 · 神经松动</span></div>
-          <div class="meridian-stat"><strong>9 大流派 + FMS</strong><span>解剖列车/DNS/PNF/施罗特/迷走</span></div>
+          <div class="meridian-stat"><strong>206 骨 · ${muscles.length} 肌人形</strong><span>骨骼人形高亮 ＋ 6区高清彩图</span></div>
+          <div class="meridian-stat"><strong>8 大可拖动模拟</strong><span>动关节实时高亮发力/拉长肌</span></div>
+          <div class="meridian-stat"><strong>${(neuro.exercises || []).length} 招路线图解</strong><span>人形发力箭头 ＋ 真人四联示范</span></div>
+          <div class="meridian-stat"><strong>31 脊神经 · 9 流派</strong><span>手麻秒查根 · 神经松动 · FMS</span></div>
         </div>
       </section>
 
       <div class="meridian-subtabs" role="tablist">
-        <button class="meridian-subtab ${tab === 'muscles' ? 'active' : ''}" data-rehab-tab="muscles">💪 全身 ${muscles.length} 肌图解（一肌一图）</button>
+        <button class="meridian-subtab ${tab === 'muscles' ? 'active' : ''}" data-rehab-tab="muscles">💪 全身 ${muscles.length} 肌人形图解</button>
+        <button class="meridian-subtab ${tab === 'sim' ? 'active' : ''}" data-rehab-tab="sim">🕹️ 拖拽动作模拟 & 206骨力线</button>
         <button class="meridian-subtab ${tab === 'exercises' ? 'active' : ''}" data-rehab-tab="exercises">🏃 全身康复动作库 (${(neuro.exercises || []).length}招)</button>
-        <button class="meridian-subtab ${tab === 'neuro' ? 'active' : ''}" data-rehab-tab="neuro">🧠 神经系统图解 & 神经松动</button>
-        <button class="meridian-subtab ${tab === 'central' ? 'active' : ''}" data-rehab-tab="central">🧬 中枢康复 & 迷走神经调控</button>
-        <button class="meridian-subtab ${tab === 'schools' ? 'active' : ''}" data-rehab-tab="schools">🏛️ 九大流派 · FMS · ima书库</button>
+        <button class="meridian-subtab ${tab === 'neuro' ? 'active' : ''}" data-rehab-tab="neuro">🧠 神经图解 & 神经松动</button>
+        <button class="meridian-subtab ${tab === 'central' ? 'active' : ''}" data-rehab-tab="central">🧬 中枢康复 & 迷走调控</button>
+        <button class="meridian-subtab ${tab === 'schools' ? 'active' : ''}" data-rehab-tab="schools">🏛️ 九大流派 · FMS · 书库</button>
       </div>
 
       ${bodyHtml}

@@ -1,5 +1,5 @@
 // 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（仅在 HTTP/HTTPS 线上模式启用，本地双击 file:// 自动跳过）
-const CACHE_NAME = 'qihuang-xiehe-v300';
+const CACHE_NAME = 'qihuang-xiehe-v311';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const CORE_SHELL = [
   './audio-wellness.js',
   './mindmap-engine.js',
   './guide-engine.js',
+  './muscle-bodymap.js',
+  './biomechanics-sim.js',
   './rehab-engine.js',
   './classics-engine.js',
   './extensions-engine.js',
@@ -33,7 +35,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Stale-While-Revalidate：二次访问 0.1 秒瞬间秒开，后台静默更新，断网时无缝离线读全站 260+ 万字与 49 幅高清彩图
+// Stale-While-Revalidate：二次访问 0.1 秒瞬间秒开，后台静默更新，断网时无缝离线读全站 285.6 万字与 94 幅高清彩图
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;

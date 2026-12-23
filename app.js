@@ -196,6 +196,10 @@
     rehabFmsScores: {},
     rehabBookCat: '全部',
     rehabBookKw: '',
+    simSubTab: 'sim',
+    simSceneId: 'shoulder_abd',
+    simVal: null,
+    simPlaying: false,
     cwSubTab: 'moves', // 'moves' | 'matrix' | 'articles' | 'qa'
     wuyunSubTab: 'calc', // 'calc' | 'sanyin' | 'articles'
     extSubTab: 'therapies', // 'therapies' | 'baduanjin' | 'protocols'
@@ -399,7 +403,7 @@
     if (v === 'guide') {
       if (['map', 'routes', 'tips', 'faq'].includes(parts[1])) state.guideTab = parts[1];
     } else if (v === 'rehab') {
-      if (['muscles', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
+      if (['muscles', 'sim', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
     } else if (v === 'western') {
       if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
@@ -561,7 +565,7 @@
       const mp = { atlas361: '十四正经361穴', chenwu: '陈玉琴×吴清忠循经指压', dongshi: '50大董氏奇穴', ziwu: '子午流注与特定穴', all435: '435穴全库总搜', pedholo: '小儿推拿与全息止痛' };
       label = `经络总馆 · ${mp[state.meridianTab] || '总馆'}`;
     } else if (state.view === 'rehab') {
-      const rp = { muscles: '全身60块核心肌肉图解', exercises: '全身康复动作处方库', neuro: '神经系统图解与神经松动', central: '中枢康复与迷走神经调控', schools: '九大流派与FMS评估' };
+      const rp = { muscles: '全身60块核心肌肉人形图解', sim: '可拖动动作肌肉模拟与206骨力线', exercises: '全身康复动作路线处方库', neuro: '神经系统图解与神经松动', central: '中枢康复与迷走神经调控', schools: '九大流派与FMS评估' };
       label = `运动神经总馆 · ${rp[state.rehabTab] || '总馆'}`;
     } else if (state.view === 'classics') {
       const cp = { wuyun: `五运六气(${state.wuyunYear}年)`, jingfang: '仲景经方112首', ancient: '历代古籍藏经阁与四大补遗', external: '中医六大外治', study: '家庭健康档案与医学书房' };
@@ -576,6 +580,7 @@
 
   function navigate(view, options = {}) {
     if (window.AUDIO_WELLNESS) window.AUDIO_WELLNESS.stopAllAudio();
+    if (window.BIOMECH_SIM) { window.BIOMECH_SIM.stopAutoPlay(); state.simPlaying = false; }
     state.view = view;
     if (view === 'western' && options.courseId) {
       if (state.activeWestId !== options.courseId) state.activeSectionIdx = 0;
@@ -843,10 +848,10 @@
             <span class="home-meridian-pill">🏛️ 9 大流派 & FMS 评估</span>
           </div>
           <div class="home-meridian-actions">
-            <button class="btn-primary btn-west" data-go-rehab="muscles">进入全身 60 肌图解总馆 →</button>
-            <button class="btn-outline" data-go-rehab="exercises">🏃 全身康复动作处方库</button>
-            <button class="btn-outline" data-go-rehab="neuro">🧠 手麻腿麻神经定位 & 滑行</button>
-            <button class="btn-outline" data-go-rehab="schools">🏛️ 九大流派 & FMS 打分</button>
+            <button class="btn-primary btn-west" data-go-rehab="muscles">💪 进入 60 肌人形图解 →</button>
+            <button class="btn-meridian" data-go-rehab="sim">🕹️ 拖动模拟肌肉牵动 & 206骨</button>
+            <button class="btn-outline" data-go-rehab="exercises">🏃 40 招路线图康复库</button>
+            <button class="btn-outline" data-go-rehab="neuro">🧠 神经定位 & 滑行</button>
           </div>
         </div>
         <div class="home-meridian-visuals">
@@ -3443,6 +3448,9 @@
       ['rehabExSearchInput', 'rehabExKw'],
       ['rehabBookSearchInput', 'rehabBookKw']
     ];
+    if (window.BIOMECH_SIM && state.view === 'rehab' && state.rehabTab === 'sim') {
+      window.BIOMECH_SIM.bindInteractiveEvents(state);
+    }
     document.querySelectorAll('[data-visit-field]').forEach((el) => {
       el.addEventListener('input', (e) => {
         state.visitDraft = state.visitDraft || { chief: '', timeline: '', meds: '', questions: '' };
@@ -3523,7 +3531,9 @@
   }
 
   document.addEventListener('click', (e) => {
-    const target = e.target;
+    const rawTarget = e.target;
+    const target = rawTarget && rawTarget.nodeType === 1 ? rawTarget : (rawTarget && rawTarget.parentElement);
+    if (!target) return;
 
     const navPill = target.closest('.nav-pill, .mb-nav-item');
     if (navPill) { navigate(navPill.dataset.view); return; }
@@ -3699,7 +3709,91 @@
     if (goRehab) { navigate('rehab', { rehabTab: goRehab.dataset.goRehab }); return; }
 
     const rTab = target.closest('[data-rehab-tab]');
-    if (rTab) { state.rehabTab = rTab.dataset.rehabTab; syncUrlHash(); render(); window.scrollTo(0, 0); return; }
+    if (rTab) {
+      if (window.BIOMECH_SIM) { window.BIOMECH_SIM.stopAutoPlay(); state.simPlaying = false; }
+      state.rehabTab = rTab.dataset.rehabTab;
+      syncUrlHash();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (target.closest('[data-rehab-sim-skel]')) {
+      if (window.BIOMECH_SIM) { window.BIOMECH_SIM.stopAutoPlay(); state.simPlaying = false; }
+      state.rehabTab = 'sim';
+      state.simSubTab = 'skeleton';
+      syncUrlHash();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    const simSub = target.closest('[data-sim-sub]');
+    if (simSub) {
+      if (window.BIOMECH_SIM) { window.BIOMECH_SIM.stopAutoPlay(); state.simPlaying = false; }
+      state.simSubTab = simSub.dataset.simSub;
+      render();
+      return;
+    }
+
+    const simScene = target.closest('[data-sim-scene]');
+    if (simScene && window.BIOMECH_SIM) {
+      window.BIOMECH_SIM.stopAutoPlay();
+      state.simPlaying = false;
+      state.simSceneId = simScene.dataset.simScene;
+      const scObj = window.BIOMECH_SIM.SCENES.find((x) => x.id === state.simSceneId);
+      state.simVal = scObj ? scObj.defaultVal : 0;
+      render();
+      return;
+    }
+
+    const simJump = target.closest('[data-sim-jump]');
+    if (simJump && window.BIOMECH_SIM) {
+      window.BIOMECH_SIM.stopAutoPlay();
+      state.simPlaying = false;
+      state.simSubTab = 'sim';
+      state.simSceneId = simJump.dataset.simJump;
+      const scObj = window.BIOMECH_SIM.SCENES.find((x) => x.id === state.simSceneId);
+      state.simVal = scObj ? scObj.defaultVal : 0;
+      render();
+      return;
+    }
+
+    if (target.closest('[data-sim-play]') && window.BIOMECH_SIM) {
+      window.BIOMECH_SIM.toggleAutoPlay(state, () => render());
+      return;
+    }
+
+    const simJumpM = target.closest('[data-sim-jump-muscle]');
+    if (simJumpM && window.REHAB_ENGINE) {
+      if (window.BIOMECH_SIM) { window.BIOMECH_SIM.stopAutoPlay(); state.simPlaying = false; }
+      const mid = simJumpM.dataset.simJumpMuscle;
+      const mObj = (window.REHAB_ENGINE.getAllMuscles() || []).find((x) => x.id === mid);
+      if (mObj) {
+        state.rehabTab = 'muscles';
+        state.rehabMuscleRegion = mObj.region;
+        state.rehabMuscleKw = '';
+        state.rehabFocusMuscleId = mObj.id;
+        state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
+        syncUrlHash();
+        render();
+        setTimeout(() => scrollToElementById(`muscle-card-${mObj.id}`), 80);
+      }
+      return;
+    }
+
+    const exRouteZoom = target.closest('[data-ex-route-zoom]');
+    if (exRouteZoom && window.MUSCLE_BODYMAP && window.REHAB_NEURO_DATA) {
+      const exObj = (window.REHAB_NEURO_DATA.exercises || []).find((x) => x.id === exRouteZoom.dataset.exRouteZoom);
+      if (exObj) {
+        openLightbox({
+          svgHtml: window.MUSCLE_BODYMAP.renderExerciseRouteSvg(exObj),
+          title: `${exObj.name} · 人形肌肉发力路线图解`,
+          caption: `靶肌：${String(exObj.targets || '').replace(/\*\*/g, '')} ｜ 剂量：${String(exObj.dosage || '').replace(/\*\*/g, '')}`
+        });
+      }
+      return;
+    }
 
     const rMreg = target.closest('[data-rehab-mreg]');
     if (rMreg) {
