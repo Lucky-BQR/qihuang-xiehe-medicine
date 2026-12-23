@@ -67,7 +67,7 @@
 
     // ---------- 子页签 1：全身 60 块核心肌肉图解（区域解剖彩图 × 右侧速选墙 × 一肌一专属中文 SVG 图解） ----------
     if (tab === 'muscles') {
-      const regId = state.rehabMuscleRegion || 'head-neck';
+      const regId = state.rehabMuscleRegion || 'all';
       const kw = (state.rehabMuscleKw || '').trim().toLowerCase();
       const focusId = state.rehabFocusMuscleId || '';
       const activeRegion = regions.find((r) => r.id === regId) || regions[0];
@@ -96,27 +96,27 @@
         <!-- 紧凑科普直通条：206骨骼 × 639全身肌说明 + 一键进拖拽模拟 -->
         <div class="rehab-anatomy-note">
           <div>
-            <strong>🦴 全身共有 206 块骨骼 ＋ 约 639 块骨骼肌</strong>
-            <span>下方精选决定 95% 体态与临床痛症的 <strong>60 组核心功能肌</strong>，每块配专属精准人形定位图；想看动作牵动哪些肌肉、查 206 骨骼与三维力线，点右侧立即体验！</span>
+            <strong>🦴 全身共有 206 块骨骼 ＋ 约 639 块骨骼肌（Netter 高清写实解剖 × 水平中文引线标注）</strong>
+            <span>下方精选决定 95% 体态与临床痛症的 <strong>60 组核心功能肌</strong>，支持全身正背面图鉴与 6 大部位局部高清解剖引线点选；点击「拖动模拟」可实时看动作牵动哪些肌肉！</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
             <button class="btn-primary btn-west" style="padding:7px 13px;font-size:12.6px;" data-rehab-tab="sim">🕹️ 拖动模拟肌肉牵动 →</button>
-            <button class="btn-outline" style="padding:7px 12px;font-size:12.6px;" data-rehab-sim-skel="1">🦴 206骨骼 & 力线总表</button>
+            <button class="btn-outline" style="padding:7px 12px;font-size:12.6px;" data-rehab-sim-skel="1">🦴 206骨骼 & 力线图谱</button>
           </div>
         </div>
 
-        <!-- 6 大身体区域选择器 + 全身 60 肌秒搜 -->
+        <!-- 6 大身体区域选择器 + 全身正背面肌肉双全图 -->
         <div class="rehab-region-bar">
+          <button class="rehab-region-pill ${regId === 'all' && !kw ? 'active' : ''}" data-rehab-mreg="all">
+            <strong>🧍 全身正背总图</strong>
+            <span>全部 ${muscles.length} 肌</span>
+          </button>
           ${regions.map((r) => `
             <button class="rehab-region-pill ${regId === r.id && !kw ? 'active' : ''}" data-rehab-mreg="${escHtml(r.id)}">
               <strong>${escHtml(r.shortName)}</strong>
               <span>${escHtml(r.countLabel)}</span>
             </button>
           `).join('')}
-          <button class="rehab-region-pill ${regId === 'all' && !kw ? 'active' : ''}" data-rehab-mreg="all">
-            <strong>全身总览</strong>
-            <span>全部 ${muscles.length} 肌</span>
-          </button>
         </div>
 
         <div class="filter-toolbar" style="margin-bottom:14px;">
@@ -124,7 +124,7 @@
             ${kw
               ? `跨全身 60 块肌肉匹配 <strong>${filtered.length}</strong> 块（关键词：“${escHtml(state.rehabMuscleKw)}”）`
               : (regId === 'all'
-                ? `当前浏览全身全部 <strong>${muscles.length}</strong> 块核心骨骼肌（本页展示 <strong>${shownMuscles.length}</strong> 块，每块均配专属中文解剖力线图解）`
+                ? `当前浏览 <strong>全身正背面写实肌肉 × 骨骼双全图</strong>（点击图上任意中文引线标签直达该肌详情，下方展示全部 <strong>${muscles.length}</strong> 块核心骨骼肌）`
                 : `<strong>${escHtml(activeRegion.name)}</strong>：${escHtml(activeRegion.summary)}`)}
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -133,7 +133,23 @@
           </div>
         </div>
 
-        <!-- 顶部双屏互动区：左本区高清 Netter/Sobotta 肌肉解剖彩图 × 右本区核心肌群速点卡片墙 -->
+        <!-- 全身正背面写实肌肉 × 骨骼双全图（对标经典医学图谱：纯白底 ＋ 20 条彩色水平中文引线，点标签秒跳肌卡！） -->
+        ${!kw && regId === 'all' && window.MUSCLE_BODYMAP && window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas ? `
+          <section class="meridian-overview-card" style="margin-bottom:18px;">
+            <div class="meridian-overview-head">
+              <div>
+                <h2 style="color:var(--accent);">🧍 全身正面 · 背面写实肌肉与骨骼双全图（点击中文标签直达详解）</h2>
+                <div style="font-size:13px;color:var(--text-muted);margin-top:3px;">左侧呈现浅层骨骼肌群，右侧对照 206 块骨骼与深层架构；点击两侧任意中文引线标签即刻定位到对应肌肉卡片！</div>
+              </div>
+              <button class="btn-outline" style="padding:5px 12px;font-size:12.2px;" data-rehab-atlas-zoom="fullbody">🔍 全屏放大总图</button>
+            </div>
+            <div class="netter-atlas-frame" style="margin-top:10px;">
+              ${window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas(focusId)}
+            </div>
+          </section>
+        ` : ''}
+
+        <!-- 顶部双屏互动区：左本区 Netter 高清写实解剖图（配图 1 同款水平中文引线可点选！）× 右本区核心肌群速点墙 -->
         ${!kw && regId !== 'all' ? `
           <section class="meridian-overview-card" style="margin-bottom:18px;">
             <div class="meridian-overview-head">
@@ -141,15 +157,20 @@
                 <h2 style="color:var(--accent);">${escHtml(activeRegion.name)}（共 ${regionMuscles.length} 块核心肌）</h2>
                 <div style="font-size:13.2px;color:var(--text-muted);margin-top:4px;">${escHtml(activeRegion.imageCaption)}</div>
               </div>
-              <span class="badge">点右墙任意肌名，下方瞬间置顶展开专属图解</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="btn-outline" style="padding:5px 11px;font-size:12px;" data-rehab-mreg="all">🧍 看全身正背双全图</button>
+                <button class="btn-outline" style="padding:5px 11px;font-size:12px;" data-rehab-atlas-zoom="${escHtml(activeRegion.id)}">🔍 放大引线大图</button>
+              </div>
             </div>
 
-            <div class="meridian-dual-visual">
-              <div class="meridian-real-photo-card" data-lightbox-img="${escHtml(activeRegion.image)}" data-lightbox-title="${escHtml(activeRegion.imageTitle)}" data-lightbox-caption="${escHtml(activeRegion.imageCaption)}">
-                <img src="${escHtml(activeRegion.image)}" alt="${escHtml(activeRegion.imageTitle)}" loading="lazy" />
+            <div class="meridian-dual-visual netter-region-dual">
+              <div class="netter-atlas-frame">
+                ${window.MUSCLE_BODYMAP && window.MUSCLE_BODYMAP.renderRegionAnnotatedAtlas
+                  ? window.MUSCLE_BODYMAP.renderRegionAnnotatedAtlas(activeRegion.id, regionMuscles, focusId)
+                  : `<img src="${escHtml(activeRegion.image)}" alt="${escHtml(activeRegion.imageTitle)}" loading="lazy" />`}
                 <div class="meridian-svg-hint">
-                  <span>🎨 Netter/Sobotta 级分层彩色肌肉解剖图（无乱字）</span>
-                  <span>🔍 点击全屏放大</span>
+                  <span>🎨 Netter 级写实解剖彩绘 ＋ 水平中文精准引线（直接点图上肌名定位）</span>
+                  <span style="cursor:pointer;" data-rehab-atlas-zoom="${escHtml(activeRegion.id)}">🔍 全屏放大</span>
                 </div>
               </div>
 
@@ -157,7 +178,7 @@
                 <div class="meridian-keypts-head">
                   <div>
                     <strong>⚡ 本区 ${regionMuscles.length} 块核心肌肉速选定位墙</strong>
-                    <span>点击任意肌肉立刻置顶展开其起止点、神经支配与拉伸强化图解</span>
+                    <span>点图上引线或点下方肌名，立刻置顶展开局部高清解剖特写与康复方案</span>
                   </div>
                 </div>
                 <div class="rehab-muscle-wall">
@@ -181,7 +202,7 @@
           </section>
         ` : ''}
 
-        <!-- 一肌一图解紧凑双栏卡片（左 236px 精准骨骼人形高亮图 × 右零重复紧凑四格干货） -->
+        <!-- 一肌一图解紧凑双栏卡片（左 258px Netter 真实解剖局部放大特写 × 右零重复紧凑四格干货） -->
         <div class="rehab-muscle-cards">
           ${shownMuscles.length ? shownMuscles.map((m) => {
             const isTight = /易紧张|短缩|作恶者/.test(m.roleType || '');

@@ -1,7 +1,9 @@
-// 岐黄 · 协和 医学全科图文典藏 — 全身 60 块核心肌肉「精准人体骨骼轮廓人形高亮定位图」SVG 引擎
-// 每块肌肉自动匹配最直观的解剖视角（正面 / 背面 / 侧面 / 上肢 / 足底足弓），
-// 在带细腻骨骼参考线的人形轮廓上精准高亮该肌肉真实解剖形态、肌纤维走向、起止骨标点、激痛红心与牵涉痛热区！
+// 岐黄 · 协和 医学全科图文典藏 — Netter 级写实医学解剖彩绘 × 精准水平中文引线标注引擎（v3.20）
+// 全面替代简笔火柴人：基于 9 幅高精写实医学解剖彩图，1:1 复刻专业医学图谱的「真实肌纤维解剖底图 ＋ 水平细引线中文标注 ＋ 半透明分色高亮」
 (function () {
+  const W = 1000;
+  const H = 562.5; // 16:9 标准高精彩图坐标系（1344x756 & 1280x720 均为精准 16:9）
+
   function escHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -10,1019 +12,433 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ===================== 一、九套高精解剖局部人形 ＋ 骨骼参考线底图（统一 240×280 竖版紧凑坐标） =====================
-  const BASE_SILHOUETTES = {
-    head_front: {
-      viewLabel: '正面 · 头颈肩观',
-      svg: `
-        <!-- 人体外轮廓（正面头颈肩胸） -->
-        <path class="bm-skin" d="M120 22 C146 22 162 44 160 76 C159 94 154 110 144 121 C136 130 128 134 120 134 C112 134 104 130 96 121 C86 110 81 94 80 76 C78 44 94 22 120 22 Z"/>
-        <path class="bm-skin" d="M98 124 C98 148 96 168 88 178 C66 184 36 190 22 208 L18 268 L222 268 L218 208 C204 190 174 184 152 178 C144 168 142 148 142 124 Z"/>
-        <!-- 耳廓 -->
-        <path class="bm-skin" d="M80 76 C73 78 73 98 81 102"/>
-        <path class="bm-skin" d="M160 76 C167 78 167 98 159 102"/>
-        <!-- 淡色骨骼与面部解剖参考线 -->
-        <ellipse class="bm-bone-line" cx="103" cy="76" rx="10" ry="6"/>
-        <ellipse class="bm-bone-line" cx="137" cy="76" rx="10" ry="6"/>
-        <path class="bm-bone-line" d="M120 68 L120 94 M110 112 Q120 116 130 112"/>
-        <path class="bm-bone-line" d="M92 104 Q120 132 148 104"/>
-        <!-- 颈椎中轴、舌骨、锁骨与胸骨柄 -->
-        <line class="bm-bone-dash" x1="120" y1="134" x2="120" y2="254"/>
-        <path class="bm-bone-line" d="M111 148 Q120 152 129 148"/>
-        <path class="bm-bone-fill" d="M113 186 L127 186 L125 236 L115 236 Z"/>
-        <path class="bm-bone-line" d="M114 188 C94 180 68 184 42 192"/>
-        <path class="bm-bone-line" d="M126 188 C146 180 172 184 198 192"/>
-        <path class="bm-bone-dash" d="M80 218 Q120 226 160 218 M74 242 Q120 250 166 242"/>
-      `
-    },
-    head_back: {
-      viewLabel: '背面 · 头枕颈背观',
-      svg: `
-        <!-- 背面头枕颈肩背轮廓 -->
-        <path class="bm-skin" d="M120 22 C148 22 162 46 160 78 C159 98 151 114 142 124 L144 166 C168 176 202 184 218 206 L222 268 L18 268 L22 206 C38 184 72 176 96 166 L98 124 C89 114 81 98 80 78 C78 46 92 22 120 22 Z"/>
-        <!-- 枕骨下项线、颈胸椎棘突与左右肩胛骨 -->
-        <path class="bm-bone-line" d="M90 112 Q120 120 150 112"/>
-        <line class="bm-bone-line" x1="120" y1="114" x2="120" y2="262"/>
-        <g class="bm-bone-dots">
-          <circle cx="120" cy="126" r="2.2"/><circle cx="120" cy="140" r="2.2"/><circle cx="120" cy="154" r="2.2"/>
-          <circle cx="120" cy="168" r="2.4"/><circle cx="120" cy="184" r="2.8"/><circle cx="120" cy="202" r="2.5"/>
-          <circle cx="120" cy="222" r="2.5"/><circle cx="120" cy="242" r="2.5"/>
-        </g>
-        <!-- 左/右肩胛骨轮廓 -->
-        <path class="bm-bone-fill" d="M84 186 L46 196 L82 254 Z"/>
-        <path class="bm-bone-line" d="M83 204 L46 196"/>
-        <path class="bm-bone-fill" d="M156 186 L194 196 L158 254 Z"/>
-        <path class="bm-bone-line" d="M157 204 L194 196"/>
-      `
-    },
-    head_side: {
-      viewLabel: '侧面 · 头颌颈观',
-      svg: `
-        <!-- 右侧面头颌颈轮廓（面向右） -->
-        <path class="bm-skin" d="M106 24 C144 24 166 48 168 78 L174 96 L167 104 L170 118 L164 134 C162 146 148 152 138 152 L140 202 C164 210 182 224 186 268 L48 268 L52 214 C62 198 76 192 84 186 L86 138 C68 122 60 98 62 72 C64 42 82 24 106 24 Z"/>
-        <!-- 侧颅眼眶、颧弓、下颌骨、耳廓、颈椎参考 -->
-        <ellipse class="bm-bone-line" cx="152" cy="82" rx="7" ry="5"/>
-        <path class="bm-bone-line" d="M114 96 L152 94"/>
-        <path class="bm-bone-fill" d="M116 102 L124 138 L162 142 L156 128 L132 126 L126 100 Z"/>
-        <path class="bm-bone-line" d="M104 88 C98 92 98 110 106 112"/>
-        <path class="bm-bone-dash" d="M98 128 Q104 164 98 204 L94 260"/>
-        <path class="bm-bone-line" d="M118 210 L156 206"/>
-      `
-    },
-    torso_front: {
-      viewLabel: '正面 · 胸肩核心观',
-      svg: `
-        <!-- 正面头底+躯干+上臂+骨盆 -->
-        <path class="bm-skin" d="M104 12 L136 12 L138 38 C164 42 194 48 204 68 L214 196 L190 198 L178 96 L174 148 C172 174 176 198 180 226 L176 268 L128 268 L120 244 L112 268 L64 268 L60 226 C64 198 68 174 66 148 L62 96 L50 198 L26 196 L36 68 C46 48 76 42 102 38 Z"/>
-        <!-- 锁骨、胸骨、肋弓、腹白线、骨盆与髋 -->
-        <path class="bm-bone-line" d="M120 44 C96 38 72 42 48 52 M120 44 C144 38 168 42 192 52"/>
-        <path class="bm-bone-fill" d="M115 44 L125 44 L123 114 L117 114 Z"/>
-        <path class="bm-bone-dash" d="M76 68 Q120 74 164 68 M72 88 Q120 96 168 88 M72 110 Q120 122 168 110 M78 134 Q100 144 120 120 Q140 144 162 134"/>
-        <line class="bm-bone-dash" x1="120" y1="116" x2="120" y2="238"/>
-        <circle class="bm-bone-line" cx="120" cy="176" r="3"/>
-        <path class="bm-bone-fill" d="M68 202 C78 190 100 198 112 224 L128 224 C140 198 162 190 172 202 C176 222 164 242 142 246 L98 246 C76 242 64 222 68 202 Z"/>
-      `
-    },
-    torso_back: {
-      viewLabel: '背面 · 肩背腰脊观',
-      svg: `
-        <!-- 背面颈肩背腰臀轮廓 -->
-        <path class="bm-skin" d="M104 12 L136 12 L138 38 C164 42 194 48 204 68 L214 196 L190 198 L178 96 L172 152 C170 176 176 202 180 232 L176 268 L126 268 L120 250 L114 268 L64 268 L60 232 C64 202 70 176 68 152 L62 96 L50 198 L26 196 L36 68 C46 48 76 42 102 38 Z"/>
-        <!-- 脊柱纵线 + 椎体点 -->
-        <line class="bm-bone-line" x1="120" y1="18" x2="120" y2="246"/>
-        <g class="bm-bone-dots">
-          <circle cx="120" cy="40" r="2.2"/><circle cx="120" cy="60" r="2.2"/><circle cx="120" cy="80" r="2.2"/>
-          <circle cx="120" cy="100" r="2.2"/><circle cx="120" cy="120" r="2.2"/><circle cx="120" cy="142" r="2.4"/>
-          <circle cx="120" cy="164" r="2.6"/><circle cx="120" cy="186" r="2.8"/><circle cx="120" cy="206" r="2.8"/>
-        </g>
-        <!-- 左右肩胛骨 -->
-        <path class="bm-bone-fill" d="M88 54 L48 64 L86 122 Z"/>
-        <path class="bm-bone-line" d="M87 72 L48 64"/>
-        <path class="bm-bone-fill" d="M152 54 L192 64 L154 122 Z"/>
-        <path class="bm-bone-line" d="M153 72 L192 64"/>
-        <!-- 下肋弓、髂嵴与骶骨倒三角 -->
-        <path class="bm-bone-dash" d="M74 134 Q120 144 166 134"/>
-        <path class="bm-bone-line" d="M68 206 Q92 194 114 210 M172 206 Q148 194 126 210"/>
-        <path class="bm-bone-fill" d="M108 210 L132 210 L120 246 Z"/>
-      `
-    },
-    torso_side: {
-      viewLabel: '侧面 · 胸肋腋侧观',
-      svg: `
-        <!-- 侧面躯干（上举手臂以完整暴露腋下与肋壁） -->
-        <path class="bm-skin" d="M100 12 L134 12 L136 44 C156 54 168 84 166 128 C164 158 156 184 160 218 L158 268 L84 268 L80 214 C82 182 76 154 76 116 C76 76 86 52 100 44 Z"/>
-        <!-- 上举侧臂参考虚轮廓 -->
-        <path class="bm-bone-dash" d="M114 56 L138 14 M134 62 L156 20"/>
-        <!-- 侧肩胛骨、1-10 肋骨侧弧、腰椎与骨盆侧大转子 -->
-        <path class="bm-bone-fill" d="M84 62 L106 66 L90 126 Z"/>
-        <path class="bm-bone-dash" d="M90 74 Q130 78 158 70 M88 92 Q130 98 160 88 M88 110 Q130 116 158 106 M90 128 Q128 134 156 124 M92 146 Q126 152 152 142"/>
-        <path class="bm-bone-fill" d="M88 210 C110 194 146 200 152 224 C154 244 132 256 106 254 C88 250 82 228 88 210 Z"/>
-        <circle class="bm-bone-line" cx="118" cy="240" r="8"/>
-      `
-    },
-    arm_front: {
-      viewLabel: '正面 · 右上肢掌前观',
-      svg: `
-        <!-- 右上肢正面（掌心朝前，外侧/拇指在画面左，内侧/小指在画面右） -->
-        <path class="bm-skin" d="M92 20 C118 14 148 22 158 46 L146 130 C148 156 144 188 136 218 L146 236 L146 266 L138 266 L134 242 L130 270 L122 270 L122 242 L116 272 L108 272 L110 242 L102 266 L94 264 L100 236 L82 248 L76 240 L94 220 C88 188 86 154 94 128 L86 52 C86 36 88 24 92 20 Z"/>
-        <!-- 锁骨外端、肱骨、尺桡骨、腕骨与掌骨参考 -->
-        <path class="bm-bone-line" d="M126 24 L172 28"/>
-        <circle class="bm-bone-fill" cx="118" cy="44" r="11"/>
-        <line class="bm-bone-line" x1="118" y1="54" x2="118" y2="132"/>
-        <path class="bm-bone-line" d="M104 132 L134 132"/>
-        <line class="bm-bone-dash" x1="108" y1="134" x2="104" y2="218"/>
-        <line class="bm-bone-dash" x1="128" y1="134" x2="128" y2="218"/>
-        <rect class="bm-bone-fill" x="102" y="216" width="28" height="8" rx="3"/>
-      `
-    },
-    arm_back: {
-      viewLabel: '背面 · 右上肢手背观',
-      svg: `
-        <!-- 右上肢背面（手背朝外，外侧/拇指在画面右，内侧/尺侧在画面左） -->
-        <path class="bm-skin" d="M84 46 C94 22 124 14 150 20 C154 24 156 36 156 52 L148 128 C156 154 154 188 148 220 L166 240 L160 248 L142 236 L148 264 L140 266 L132 242 L134 272 L126 272 L120 242 L120 270 L112 270 L108 242 L104 266 L96 266 L96 236 L106 218 C98 188 94 156 96 130 Z"/>
-        <!-- 肩胛骨外缘、肱骨、鹰嘴、尺桡骨、伸肌支持带 -->
-        <path class="bm-bone-fill" d="M62 28 L104 34 L76 86 Z"/>
-        <circle class="bm-bone-fill" cx="122" cy="44" r="11"/>
-        <line class="bm-bone-line" x1="122" y1="54" x2="122" y2="132"/>
-        <circle class="bm-bone-fill" cx="122" cy="134" r="6"/>
-        <line class="bm-bone-dash" x1="114" y1="136" x2="112" y2="218"/>
-        <line class="bm-bone-dash" x1="132" y1="136" x2="138" y2="218"/>
-        <rect class="bm-bone-fill" x="108" y="216" width="30" height="8" rx="3"/>
-      `
-    },
-    hip_front: {
-      viewLabel: '正面 · 腰盆髋股观',
-      svg: `
-        <!-- 正面腰盆髋大腿膝 -->
-        <path class="bm-skin" d="M74 12 L166 12 C172 42 184 74 186 108 L178 240 L174 268 L134 268 L130 240 L124 126 L116 126 L110 240 L106 268 L66 268 L62 240 L54 108 C56 74 68 42 74 12 Z"/>
-        <!-- 腰椎、骨盆、股骨、髌骨 -->
-        <line class="bm-bone-line" x1="120" y1="14" x2="120" y2="86"/>
-        <path class="bm-bone-fill" d="M64 62 C78 44 102 52 112 88 L128 88 C138 52 162 44 176 62 C182 88 168 112 142 116 L98 116 C72 112 58 88 64 62 Z"/>
-        <circle class="bm-bone-fill" cx="82" cy="108" r="8"/>
-        <circle class="bm-bone-fill" cx="158" cy="108" r="8"/>
-        <line class="bm-bone-line" x1="82" y1="116" x2="86" y2="244"/>
-        <line class="bm-bone-line" x1="158" y1="116" x2="154" y2="244"/>
-        <ellipse class="bm-bone-fill" cx="86" cy="244" rx="9" ry="11"/>
-        <ellipse class="bm-bone-fill" cx="154" cy="244" rx="9" ry="11"/>
-      `
-    },
-    hip_back: {
-      viewLabel: '背面 · 臀髋大腿后观',
-      svg: `
-        <!-- 背面腰臀大腿腘窝 -->
-        <path class="bm-skin" d="M74 12 L166 12 C172 42 184 74 186 112 C186 132 182 144 178 152 L176 240 L174 268 L134 268 L132 240 L124 134 L116 134 L108 240 L106 268 L66 268 L64 240 L62 152 C58 144 54 132 54 112 C56 74 68 42 74 12 Z"/>
-        <!-- 脊柱、骶骨、髂嵴、大转子、坐骨结节与坐骨神经参考虚线 -->
-        <line class="bm-bone-line" x1="120" y1="14" x2="120" y2="112"/>
-        <path class="bm-bone-fill" d="M106 66 L134 66 L120 112 Z"/>
-        <path class="bm-bone-line" d="M64 64 Q90 48 110 66 M176 64 Q150 48 130 66"/>
-        <circle class="bm-bone-fill" cx="62" cy="112" r="7"/>
-        <circle class="bm-bone-fill" cx="178" cy="112" r="7"/>
-        <path class="bm-bone-dash" d="M62 118 L86 248 M178 118 L154 248"/>
-        <!-- 坐骨神经参考线（柔和金色虚线） -->
-        <path d="M132 94 C146 104 156 122 154 156 L154 252" fill="none" stroke="#eab308" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.72"/>
-      `
-    },
-    leg_front: {
-      viewLabel: '正面 · 膝小腿足背观',
-      svg: `
-        <!-- 双侧膝至足正面观 -->
-        <path class="bm-skin" d="M62 14 L108 14 L106 64 C112 96 106 154 98 220 L104 258 L64 264 L64 244 L72 220 C64 154 58 96 64 64 Z"/>
-        <path class="bm-skin" d="M132 14 L178 14 L176 64 C182 96 176 154 168 220 L176 244 L176 264 L136 258 L142 220 C134 154 128 96 134 64 Z"/>
-        <!-- 髌骨、胫骨前嵴与腓骨 -->
-        <ellipse class="bm-bone-fill" cx="85" cy="36" rx="9" ry="11"/>
-        <ellipse class="bm-bone-fill" cx="155" cy="36" rx="9" ry="11"/>
-        <line class="bm-bone-line" x1="88" y1="52" x2="90" y2="222"/>
-        <line class="bm-bone-dash" x1="72" y1="62" x2="74" y2="224"/>
-        <line class="bm-bone-line" x1="152" y1="52" x2="150" y2="222"/>
-        <line class="bm-bone-dash" x1="168" y1="62" x2="166" y2="224"/>
-      `
-    },
-    leg_back: {
-      viewLabel: '背面 · 腘窝小腿跟腱观',
-      svg: `
-        <!-- 双侧膝后至跟骨背面观 -->
-        <path class="bm-skin" d="M62 14 L108 14 L106 64 C114 96 108 154 98 224 L102 256 C94 264 76 264 70 256 L74 224 C64 154 58 96 64 64 Z"/>
-        <path class="bm-skin" d="M132 14 L178 14 L176 64 C182 96 176 154 166 224 L170 256 C164 264 146 264 138 256 L142 224 C132 154 126 96 134 64 Z"/>
-        <!-- 腘窝折线、胫腓骨与跟骨跟腱 -->
-        <path class="bm-bone-dash" d="M66 42 Q85 48 104 42 M136 42 Q155 48 174 42"/>
-        <line class="bm-bone-dash" x1="85" y1="50" x2="85" y2="242"/>
-        <line class="bm-bone-dash" x1="155" y1="50" x2="155" y2="242"/>
-        <ellipse class="bm-bone-fill" cx="85" cy="248" rx="9" ry="10"/>
-        <ellipse class="bm-bone-fill" cx="155" cy="248" rx="9" ry="10"/>
-      `
-    },
-    foot_plantar: {
-      viewLabel: '局部 · 足弓与足底观',
-      svg: `
-        <!-- 左半：足内侧纵弓侧视图 -->
-        <path class="bm-skin" d="M44 36 L74 36 L74 130 C76 146 92 172 118 192 C126 198 124 212 110 214 L34 214 C24 212 22 198 28 182 C36 164 42 146 44 130 Z"/>
-        <path class="bm-bone-fill" d="M40 184 C52 174 68 176 84 186 L108 198 L104 206 C82 196 62 192 40 202 Z"/>
-        <!-- 右半：足底仰视图 -->
-        <path class="bm-skin" d="M178 46 C198 46 212 68 210 102 C208 134 198 164 198 194 C198 222 192 242 176 244 C160 244 154 224 154 196 C154 166 146 134 148 98 C150 66 160 46 178 46 Z"/>
-        <g class="bm-bone-fill">
-          <ellipse cx="160" cy="54" rx="7" ry="10"/><ellipse cx="173" cy="50" rx="4.5" ry="8"/>
-          <ellipse cx="183" cy="53" rx="4" ry="7.5"/><ellipse cx="192" cy="59" rx="3.8" ry="7"/><ellipse cx="201" cy="68" rx="3.5" ry="6"/>
-        </g>
-        <ellipse class="bm-bone-dash" cx="176" cy="222" rx="14" ry="16"/>
-      `
-    }
+  const SHORT_PIN_NAME = {
+    'hand-intrinsics': '大鱼际/手内在肌',
+    'apl-epb': '拇长展/拇短伸肌',
+    'supra-infrahyoids': '舌骨上下肌群',
+    'vastus-lateralis-intermedius': '股外侧/股中间肌',
+    'semitendinosus-semimembranosus': '半腱/半膜肌',
+    'flexor-digitorum-hallucis-longus': '趾长/拇长屈肌',
+    'extensor-digitorum-hallucis-longus': '趾长/拇长伸肌',
+    'plantar-intrinsics-fascia': '足底筋膜/内在肌',
+    'fibularis-longus-brevis': '腓骨长短肌',
+    'brachialis-coracobrachialis': '肱肌/喙肱肌',
+    'teres-minor-major': '小圆/大圆肌'
   };
 
-  // ===================== 二、全部 60 块核心肌肉精准解剖人形高亮坐标配置 =====================
-  // view: 使用哪套底图；shapes: 肌肉高亮路径数组；fibers: 肌纤维走向细线；
-  // tp: [x,y] 激痛点精准红心；refer: 牵涉痛半透明热区（[cx,cy,rx,ry] 数组）；anchor: [ox,oy,ix,iy] 起止骨标微点
-  const MUSCLE_MAPS = {
-    // -------- 1. 头颈与颞下颌（9 块） --------
-    'scm': {
-      view: 'head_front',
-      shapes: [
-        'M116 188 C108 162 96 130 82 96 C88 92 94 94 98 102 C108 134 114 160 121 186 Z',
-        'M100 185 C96 158 92 128 84 96 C90 96 95 102 98 112 C104 142 106 164 108 184 Z'
-      ],
-      fibers: ['M114 182 L88 100', 'M105 182 L90 108'],
-      tp: [101, 144],
-      refer: [[102, 74, 16, 11], [116, 48, 22, 12], [82, 92, 10, 12]]
-    },
-    'scalenes': {
-      view: 'head_front',
-      shapes: [
-        'M140 134 L158 176 L146 180 L134 138 Z',
-        'M142 142 L168 178 L158 182 L138 148 Z'
-      ],
-      fibers: ['M138 138 L154 176', 'M142 146 L163 178'],
-      tp: [148, 160],
-      refer: [[176, 198, 20, 14], [198, 232, 16, 22]]
-    },
-    'suboccipitals': {
-      view: 'head_back',
-      shapes: [
-        'M100 112 L118 114 L118 134 L104 128 Z',
-        'M140 112 L122 114 L122 134 L136 128 Z'
-      ],
-      fibers: ['M104 115 L116 128', 'M136 115 L124 128'],
-      tp: [109, 120],
-      refer: [[120, 86, 36, 16], [96, 62, 18, 14]]
-    },
-    'deep-neck-flexors': {
-      view: 'head_front',
-      shapes: [
-        'M114 122 L126 122 L128 186 L112 186 Z'
-      ],
-      fibers: ['M117 126 L117 182', 'M123 126 L123 182'],
-      tp: [120, 152],
-      refer: [[120, 154, 14, 24]]
-    },
-    'splenius': {
-      view: 'head_back',
-      shapes: [
-        'M120 184 L118 146 L94 112 L106 110 L122 142 L124 184 Z',
-        'M120 184 L122 146 L146 112 L134 110 L118 142 L116 184 Z'
-      ],
-      fibers: ['M120 176 L101 114', 'M120 176 L139 114'],
-      tp: [108, 138],
-      refer: [[120, 42, 22, 16], [100, 126, 14, 16]]
-    },
-    'levator-scapulae': {
-      view: 'head_back',
-      shapes: [
-        'M128 128 C142 146 154 166 160 188 L148 190 C142 168 134 150 124 132 Z'
-      ],
-      fibers: ['M127 132 L154 186', 'M131 134 L158 184'],
-      tp: [148, 174],
-      refer: [[154, 194, 18, 16], [156, 224, 12, 20]]
-    },
-    'masseter': {
-      view: 'head_side',
-      shapes: [
-        'M124 96 L148 96 L142 136 L120 138 Z'
-      ],
-      fibers: ['M128 98 L124 136', 'M136 98 L132 135', 'M144 98 L140 134'],
-      tp: [134, 118],
-      refer: [[152, 84, 14, 12], [154, 126, 14, 12], [108, 102, 10, 12]]
-    },
-    'temporalis': {
-      view: 'head_side',
-      shapes: [
-        'M92 66 C108 42 140 44 150 74 C146 88 138 98 134 108 L122 104 C118 90 100 84 92 66 Z'
-      ],
-      fibers: ['M102 64 L126 102', 'M120 52 L129 102', 'M140 60 L132 102'],
-      tp: [126, 74],
-      refer: [[148, 68, 18, 14], [148, 108, 14, 10]]
-    },
-    'supra-infrahyoids': {
-      view: 'head_front',
-      shapes: [
-        'M104 124 L136 124 L128 150 L112 150 Z',
-        'M112 150 L128 150 L126 186 L114 186 Z'
-      ],
-      fibers: ['M114 128 L118 148', 'M126 128 L122 148', 'M120 152 L120 184'],
-      tp: [120, 140],
-      refer: [[120, 136, 18, 14], [102, 118, 10, 10]]
-    },
+  function shortLabel(name, id) {
+    if (id && SHORT_PIN_NAME[id]) return SHORT_PIN_NAME[id];
+    return String(name || '').replace(/（.*?）/g, '').trim();
+  }
 
-    // -------- 2. 肩胸、肩袖与上背（12 块） --------
-    'upper-trapezius': {
-      view: 'head_back',
-      shapes: [
-        'M120 112 L106 116 C92 146 72 174 42 192 L50 202 C78 190 104 186 120 184 Z',
-        'M120 112 L134 116 C148 146 168 174 198 192 L190 202 C162 190 136 186 120 184 Z'
-      ],
-      fibers: ['M114 124 L54 192', 'M126 124 L186 192'],
-      tp: [82, 174],
-      refer: [[86, 98, 16, 22], [96, 62, 18, 14]]
-    },
-    'mid-lower-trapezius': {
-      view: 'torso_back',
-      shapes: [
-        'M120 56 L186 64 L156 84 L120 148 L84 84 L54 64 Z'
-      ],
-      fibers: ['M120 64 L178 66', 'M120 136 L158 76', 'M120 136 L82 76'],
-      tp: [142, 92],
-      refer: [[148, 86, 20, 18], [120, 44, 16, 14]]
-    },
-    'rhomboids': {
-      view: 'torso_back',
-      shapes: [
-        'M120 46 L152 62 L154 118 L120 96 Z',
-        'M120 46 L88 62 L86 118 L120 96 Z'
-      ],
-      fibers: ['M122 54 L150 70', 'M122 72 L152 92', 'M122 88 L152 110'],
-      tp: [138, 84],
-      refer: [[142, 88, 16, 28]]
-    },
-    'serratus-anterior': {
-      view: 'torso_side',
-      shapes: [
-        'M92 78 L142 74 L132 84 L148 92 L134 102 L150 112 L134 122 L146 134 L126 140 L90 124 Z'
-      ],
-      fibers: ['M94 84 L138 78', 'M94 98 L144 96', 'M94 114 L144 114', 'M94 126 L140 132'],
-      tp: [122, 108],
-      refer: [[136, 118, 22, 22], [96, 118, 14, 18]]
-    },
-    'pectoralis-major': {
-      view: 'torso_front',
-      shapes: [
-        'M122 48 C142 46 166 50 184 68 C176 82 174 96 170 110 C152 116 132 114 122 108 Z',
-        'M118 48 C98 46 74 50 56 68 C64 82 66 96 70 110 C88 116 108 114 118 108 Z'
-      ],
-      fibers: ['M126 56 L178 68', 'M126 78 L178 72', 'M126 102 L176 76'],
-      tp: [152, 82],
-      refer: [[148, 88, 24, 20], [190, 114, 12, 24]]
-    },
-    'pectoralis-minor': {
-      view: 'torso_front',
-      shapes: [
-        'M172 56 L144 94 L154 116 L166 118 L180 62 Z'
-      ],
-      fibers: ['M175 60 L148 94', 'M177 62 L158 112'],
-      tp: [164, 84],
-      refer: [[182, 72, 18, 16], [194, 126, 12, 34]]
-    },
-    'latissimus-dorsi': {
-      view: 'torso_back',
-      shapes: [
-        'M120 112 C142 104 166 94 186 76 L190 88 C176 116 168 152 162 198 L120 218 Z',
-        'M120 112 C98 104 74 94 54 76 L50 88 C64 116 72 152 78 198 L120 218 Z'
-      ],
-      fibers: ['M126 124 L184 82', 'M126 160 L178 92', 'M132 198 L170 108'],
-      tp: [164, 118],
-      refer: [[164, 114, 18, 24], [198, 136, 12, 32]]
-    },
-    'deltoid': {
-      view: 'torso_front',
-      shapes: [
-        'M176 48 C196 50 208 66 206 96 L192 108 L180 86 Z',
-        'M64 48 C44 50 32 66 34 96 L48 108 L60 86 Z'
-      ],
-      fibers: ['M184 54 L194 102', 'M198 62 L195 102'],
-      tp: [194, 78],
-      refer: [[196, 86, 16, 26]]
-    },
-    'supraspinatus': {
-      view: 'torso_back',
-      shapes: [
-        'M154 56 L192 60 L190 70 L154 68 Z'
-      ],
-      fibers: ['M156 62 L188 64'],
-      tp: [170, 62],
-      refer: [[194, 82, 16, 22], [198, 138, 12, 16]]
-    },
-    'infraspinatus': {
-      view: 'torso_back',
-      shapes: [
-        'M156 74 L192 70 L194 82 L156 118 Z'
-      ],
-      fibers: ['M158 84 L190 74', 'M158 102 L190 78'],
-      tp: [172, 90],
-      refer: [[196, 76, 16, 20], [202, 122, 12, 26]]
-    },
-    'teres-minor-major': {
-      view: 'torso_back',
-      shapes: [
-        'M162 110 L196 82 L198 92 L166 122 Z',
-        'M156 116 L194 94 L194 106 L158 126 Z'
-      ],
-      fibers: ['M164 114 L194 88', 'M160 120 L192 100'],
-      tp: [178, 102],
-      refer: [[198, 90, 14, 18]]
-    },
-    'subscapularis': {
-      view: 'torso_front',
-      shapes: [
-        'M156 66 L186 64 L184 108 L158 102 Z'
-      ],
-      fibers: ['M160 74 L184 70', 'M160 90 L182 78'],
-      tp: [174, 84],
-      refer: [[186, 86, 16, 18], [200, 186, 12, 14]]
-    },
-
-    // -------- 3. 上臂、前臂与手腕（9 块） --------
-    'biceps-brachii': {
-      view: 'arm_front',
-      shapes: [
-        'M108 50 C122 46 132 54 134 78 C134 106 128 124 118 134 C106 124 100 104 102 78 C102 60 104 52 108 50 Z'
-      ],
-      fibers: ['M114 56 L114 128', 'M124 56 L122 128'],
-      tp: [118, 92],
-      refer: [[118, 48, 16, 14], [116, 134, 14, 12]]
-    },
-    'brachialis-coracobrachialis': {
-      view: 'arm_front',
-      shapes: [
-        'M104 94 L132 94 L128 140 L106 140 Z',
-        'M126 44 L142 52 L134 92 L124 90 Z'
-      ],
-      fibers: ['M112 98 L112 136', 'M122 98 L122 136'],
-      tp: [118, 118],
-      refer: [[88, 236, 14, 14], [118, 132, 16, 12]]
-    },
-    'triceps-brachii': {
-      view: 'arm_back',
-      shapes: [
-        'M106 54 C122 46 140 54 142 84 C140 110 132 128 122 136 C110 128 102 108 102 82 Z'
-      ],
-      fibers: ['M114 58 L120 130', 'M130 58 L124 130'],
-      tp: [122, 92],
-      refer: [[122, 136, 16, 14], [108, 198, 12, 24]]
-    },
-    'brachioradialis': {
-      view: 'arm_front',
-      shapes: [
-        'M96 112 C90 136 88 166 96 214 L106 214 C104 170 106 142 106 116 Z'
-      ],
-      fibers: ['M100 120 L98 208'],
-      tp: [98, 150],
-      refer: [[96, 134, 12, 12], [90, 230, 14, 14]]
-    },
-    'pronator-teres': {
-      view: 'arm_front',
-      shapes: [
-        'M134 132 L138 144 L102 174 L98 162 Z'
-      ],
-      fibers: ['M134 138 L102 168'],
-      tp: [118, 154],
-      refer: [[102, 214, 16, 16]]
-    },
-    'wrist-extensors': {
-      view: 'arm_back',
-      shapes: [
-        'M136 132 C148 152 148 184 140 218 L124 218 C126 184 124 156 126 134 Z'
-      ],
-      fibers: ['M134 138 L134 214', 'M140 146 L138 214'],
-      tp: [136, 156],
-      refer: [[142, 134, 14, 14], [130, 238, 18, 16]]
-    },
-    'wrist-flexors': {
-      view: 'arm_front',
-      shapes: [
-        'M134 132 C142 154 140 186 132 218 L114 218 C114 184 118 154 124 134 Z'
-      ],
-      fibers: ['M130 138 L126 214', 'M124 142 L120 214'],
-      tp: [128, 162],
-      refer: [[134, 134, 14, 14], [124, 224, 16, 14]]
-    },
-    'apl-epb': {
-      view: 'arm_back',
-      shapes: [
-        'M128 176 L146 214 L158 238 L148 242 L134 216 L122 182 Z'
-      ],
-      fibers: ['M128 182 L152 236'],
-      tp: [142, 214],
-      refer: [[154, 234, 16, 16]]
-    },
-    'hand-intrinsics': {
-      view: 'arm_front',
-      shapes: [
-        'M94 222 C104 220 112 228 110 242 C102 246 92 242 90 232 Z',
-        'M112 226 L134 226 L134 244 L112 244 Z'
-      ],
-      fibers: ['M98 226 L104 238', 'M118 228 L118 242', 'M128 228 L128 242'],
-      tp: [100, 234],
-      refer: [[88, 240, 14, 14], [120, 258, 18, 12]]
-    },
-
-    // -------- 4. 核心腹壁、膈肌与脊柱深层（9 块） --------
-    'diaphragm': {
-      view: 'torso_front',
-      shapes: [
-        'M72 128 C88 104 110 108 120 116 C130 108 152 104 168 128 C150 120 132 124 120 130 C108 124 90 120 72 128 Z'
-      ],
-      fibers: ['M84 122 Q104 110 120 122', 'M120 122 Q136 110 156 122'],
-      tp: [100, 118],
-      refer: [[120, 130, 38, 12], [66, 52, 14, 12]]
-    },
-    'transversus-abdominis': {
-      view: 'torso_front',
-      shapes: [
-        'M72 138 L168 138 L166 204 L74 204 Z'
-      ],
-      fibers: ['M76 150 L164 150', 'M76 166 L164 166', 'M76 182 L164 182', 'M76 196 L164 196'],
-      tp: [96, 174],
-      refer: [[120, 174, 44, 24]]
-    },
-    'rectus-abdominis': {
-      view: 'torso_front',
-      shapes: [
-        'M100 124 L117 124 L117 236 L104 236 Z',
-        'M123 124 L140 124 L136 236 L123 236 Z'
-      ],
-      fibers: ['M102 146 L116 146', 'M103 170 L116 170', 'M104 194 L116 194', 'M124 146 L138 146', 'M124 170 L137 170', 'M124 194 L136 194'],
-      tp: [110, 188],
-      refer: [[120, 134, 28, 14], [120, 224, 26, 14]]
-    },
-    'external-oblique': {
-      view: 'torso_front',
-      shapes: [
-        'M70 122 L98 138 L100 208 L74 194 Z',
-        'M170 122 L142 138 L140 208 L166 194 Z'
-      ],
-      fibers: ['M74 134 L96 154', 'M74 158 L96 178', 'M166 134 L144 154', 'M166 158 L144 178'],
-      tp: [154, 158],
-      refer: [[148, 214, 18, 16], [154, 138, 18, 14]]
-    },
-    'internal-oblique': {
-      view: 'torso_front',
-      shapes: [
-        'M74 198 L100 144 L102 214 L78 212 Z',
-        'M166 198 L140 144 L138 214 L162 212 Z'
-      ],
-      fibers: ['M78 198 L98 164', 'M82 208 L100 184', 'M162 198 L142 164', 'M158 208 L140 184'],
-      tp: [150, 192],
-      refer: [[138, 224, 20, 14]]
-    },
-    'quadratus-lumborum': {
-      view: 'torso_back',
-      shapes: [
-        'M126 142 L156 142 L162 204 L126 204 Z'
-      ],
-      fibers: ['M134 146 L136 200', 'M148 146 L154 200', 'M130 156 L156 196'],
-      tp: [144, 174],
-      refer: [[142, 222, 20, 18], [168, 232, 14, 16]]
-    },
-    'erector-spinae': {
-      view: 'torso_back',
-      shapes: [
-        'M100 54 L116 54 L116 218 L94 218 Z',
-        'M124 54 L140 54 L146 218 L124 218 Z'
-      ],
-      fibers: ['M106 60 L104 212', 'M134 60 L136 212'],
-      tp: [134, 168],
-      refer: [[136, 228, 22, 18], [134, 136, 18, 22]]
-    },
-    'lumbar-multifidus': {
-      view: 'torso_back',
-      shapes: [
-        'M110 146 L119 146 L119 234 L106 234 Z',
-        'M121 146 L130 146 L134 234 L121 234 Z'
-      ],
-      fibers: ['M118 154 L110 170', 'M118 176 L110 194', 'M122 154 L130 170', 'M122 176 L130 194'],
-      tp: [126, 196],
-      refer: [[120, 214, 18, 22]]
-    },
-    'pelvic-floor': {
-      view: 'torso_front',
-      shapes: [
-        'M92 232 C106 248 134 248 148 232 C136 240 104 240 92 232 Z'
-      ],
-      fibers: ['M98 236 Q120 245 142 236'],
-      tp: [120, 240],
-      refer: [[120, 242, 24, 12]]
-    },
-
-    // -------- 5. 骨盆、髋臀与大腿（12 块） --------
-    'iliopsoas': {
-      view: 'hip_front',
-      shapes: [
-        'M124 20 L138 22 L152 104 L144 128 L134 126 L136 96 L124 44 Z',
-        'M142 64 C156 60 168 68 170 86 L152 114 L140 94 Z'
-      ],
-      fibers: ['M130 28 L142 122', 'M158 72 L148 112'],
-      tp: [146, 92],
-      refer: [[148, 126, 16, 18], [120, 44, 16, 26]]
-    },
-    'gluteus-maximus': {
-      view: 'hip_back',
-      shapes: [
-        'M122 72 C148 68 174 82 182 112 C180 134 168 148 146 150 C130 148 122 134 122 112 Z',
-        'M118 72 C92 68 66 82 58 112 C60 134 72 148 94 150 C110 148 118 134 118 112 Z'
-      ],
-      fibers: ['M126 84 L174 116', 'M126 108 L170 134', 'M114 84 L66 116'],
-      tp: [150, 114],
-      refer: [[150, 124, 24, 22]]
-    },
-    'gluteus-medius': {
-      view: 'hip_back',
-      shapes: [
-        'M134 62 C156 58 174 68 182 92 L176 112 L154 96 Z'
-      ],
-      fibers: ['M144 66 L176 106', 'M162 68 L176 106'],
-      tp: [160, 82],
-      refer: [[154, 102, 24, 24], [126, 78, 18, 16]]
-    },
-    'gluteus-minimus': {
-      view: 'hip_back',
-      shapes: [
-        'M146 78 C162 76 174 84 178 104 L172 112 L154 98 Z'
-      ],
-      fibers: ['M152 84 L174 106'],
-      tp: [164, 92],
-      refer: [[166, 148, 16, 44], [164, 218, 14, 34]]
-    },
-    'piriformis-deep-rotators': {
-      view: 'hip_back',
-      shapes: [
-        'M126 88 L176 104 L174 114 L126 104 Z'
-      ],
-      fibers: ['M130 94 L172 108', 'M130 100 L172 110'],
-      tp: [152, 101],
-      refer: [[156, 122, 20, 18], [156, 184, 16, 48]]
-    },
-    'tfl-itb': {
-      view: 'hip_front',
-      shapes: [
-        'M168 68 L182 76 L186 124 L174 128 Z',
-        'M176 124 L184 124 L174 244 L166 244 Z'
-      ],
-      fibers: ['M176 76 L180 122', 'M180 128 L170 240'],
-      tp: [178, 98],
-      refer: [[176, 168, 12, 46], [170, 242, 12, 12]]
-    },
-    'rectus-femoris': {
-      view: 'hip_front',
-      shapes: [
-        'M154 92 C164 118 166 176 160 232 L148 232 C142 176 144 118 154 92 Z'
-      ],
-      fibers: ['M154 104 L154 226', 'M154 134 L161 154', 'M154 134 L147 154'],
-      tp: [154, 142],
-      refer: [[154, 244, 16, 16]]
-    },
-    'vastus-medialis-obliquus': {
-      view: 'hip_front',
-      shapes: [
-        'M138 166 C146 184 148 214 148 238 C136 236 128 220 130 194 Z'
-      ],
-      fibers: ['M134 190 L146 216', 'M133 210 L146 232'],
-      tp: [138, 214],
-      refer: [[142, 244, 14, 14]]
-    },
-    'vastus-lateralis-intermedius': {
-      view: 'hip_front',
-      shapes: [
-        'M166 116 C178 140 178 194 170 238 L158 236 C162 192 162 146 160 118 Z'
-      ],
-      fibers: ['M168 128 L166 230', 'M173 148 L168 230'],
-      tp: [168, 182],
-      refer: [[170, 206, 14, 38]]
-    },
-    'biceps-femoris': {
-      view: 'hip_back',
-      shapes: [
-        'M142 126 C158 144 172 184 170 242 L158 242 C154 192 146 156 136 132 Z'
-      ],
-      fibers: ['M142 136 L164 236', 'M152 152 L166 236'],
-      tp: [158, 186],
-      refer: [[158, 244, 16, 14], [156, 198, 14, 34]]
-    },
-    'semitendinosus-semimembranosus': {
-      view: 'hip_back',
-      shapes: [
-        'M138 126 C146 154 148 198 144 242 L132 242 C130 196 130 154 132 128 Z'
-      ],
-      fibers: ['M136 136 L138 236', 'M142 144 L142 236'],
-      tp: [138, 184],
-      refer: [[138, 144, 16, 18], [138, 244, 14, 14]]
-    },
-    'hip-adductors': {
-      view: 'hip_front',
-      shapes: [
-        'M124 114 L144 128 L142 222 L130 222 L124 146 Z'
-      ],
-      fibers: ['M126 122 L140 162', 'M126 134 L138 214'],
-      tp: [134, 162],
-      refer: [[132, 122, 16, 16], [138, 236, 14, 14]]
-    },
-
-    // -------- 6. 小腿与足踝足底内在肌（9 块） --------
-    'gastrocnemius': {
-      view: 'leg_back',
-      shapes: [
-        'M138 56 C148 54 154 74 154 114 L148 164 L136 126 C132 96 132 66 138 56 Z',
-        'M172 56 C162 54 156 74 156 114 L162 164 L174 126 C178 96 178 66 172 56 Z',
-        'M150 156 L160 156 L159 242 L151 242 Z'
-      ],
-      fibers: ['M144 68 L150 144', 'M166 68 L160 144', 'M155 162 L155 238'],
-      tp: [144, 96],
-      refer: [[154, 246, 16, 14], [154, 118, 20, 32]]
-    },
-    'soleus': {
-      view: 'leg_back',
-      shapes: [
-        'M136 86 C148 76 162 76 174 86 C176 126 170 168 160 206 L150 206 C140 168 134 126 136 86 Z',
-        'M151 200 L159 200 L159 244 L151 244 Z'
-      ],
-      fibers: ['M144 96 L153 196', 'M166 96 L157 196'],
-      tp: [155, 168],
-      refer: [[155, 248, 16, 16]]
-    },
-    'tibialis-anterior': {
-      view: 'leg_front',
-      shapes: [
-        'M156 64 C166 78 168 132 160 190 L146 238 L142 234 L152 184 C152 134 152 84 156 64 Z'
-      ],
-      fibers: ['M160 76 L156 184'],
-      tp: [160, 108],
-      refer: [[148, 228, 14, 14], [142, 256, 12, 10]]
-    },
-    'tibialis-posterior': {
-      view: 'leg_back',
-      shapes: [
-        'M146 78 L162 78 L156 186 L142 232 L136 228 L146 182 Z'
-      ],
-      fibers: ['M154 84 L150 184', 'M148 186 L140 226'],
-      tp: [152, 134],
-      refer: [[140, 234, 14, 14], [154, 252, 16, 12]]
-    },
-    'fibularis-longus-brevis': {
-      view: 'leg_front',
-      shapes: [
-        'M168 68 C176 94 176 152 170 220 L162 224 L164 154 C164 108 164 82 168 68 Z'
-      ],
-      fibers: ['M170 78 L168 216'],
-      tp: [170, 108],
-      refer: [[168, 224, 14, 16]]
-    },
-    'popliteus': {
-      view: 'leg_back',
-      shapes: [
-        'M168 38 L172 48 L144 68 L140 56 Z'
-      ],
-      fibers: ['M168 44 L144 60'],
-      tp: [156, 54],
-      refer: [[155, 48, 18, 14]]
-    },
-    'flexor-digitorum-hallucis-longus': {
-      view: 'leg_back',
-      shapes: [
-        'M140 112 L152 112 L148 202 L140 236 L136 232 L140 198 Z',
-        'M158 120 L168 120 L162 206 L144 238 L140 234 L154 202 Z'
-      ],
-      fibers: ['M146 118 L144 200', 'M162 126 L156 202'],
-      tp: [154, 166],
-      refer: [[154, 254, 18, 12]]
-    },
-    'extensor-digitorum-hallucis-longus': {
-      view: 'leg_front',
-      shapes: [
-        'M162 78 L170 82 L166 198 L168 254 L144 256 L156 198 Z'
-      ],
-      fibers: ['M165 88 L162 198', 'M160 202 L150 250', 'M164 202 L164 250'],
-      tp: [164, 134],
-      refer: [[156, 246, 18, 14]]
-    },
-    'plantar-intrinsics-fascia': {
-      view: 'foot_plantar',
-      shapes: [
-        'M36 206 C62 196 86 196 112 208 L108 214 C84 206 60 206 36 213 Z',
-        'M176 214 L156 96 L168 92 L182 96 L196 102 L184 214 Z'
-      ],
-      fibers: ['M42 208 Q74 202 106 210', 'M176 210 L162 98', 'M178 210 L176 96', 'M180 210 L190 104'],
-      tp: [176, 168],
-      refer: [[72, 206, 24, 10], [176, 214, 18, 18], [176, 118, 22, 20]]
-    }
+  const REGION_IMG = {
+    'head-neck': './assets/images/rehab-muscles-head-neck.jpg',
+    'shoulder-back': './assets/images/rehab-muscles-shoulder-back.jpg',
+    'arm-forearm': './assets/images/rehab-muscles-arm-forearm.jpg',
+    'core-spine': './assets/images/rehab-muscles-core-spine.jpg',
+    'hip-thigh': './assets/images/rehab-muscles-hip-thigh.jpg',
+    'leg-foot': './assets/images/rehab-muscles-leg-foot.jpg'
   };
 
-  function renderBodyMapSvg(m) {
-    const cfg = MUSCLE_MAPS[m.id] || MUSCLE_MAPS['scm'];
-    const base = BASE_SILHOUETTES[cfg.view] || BASE_SILHOUETTES.torso_front;
-    const isTight = /易紧张|短缩|作恶者|代偿/.test(m.roleType || '');
-    const gradId = `bmGrad_${escHtml(m.id)}`;
-    const c1 = isTight ? '#ef4444' : '#0284c7';
-    const c2 = isTight ? '#f97316' : '#14b8a6';
-    const referFill = isTight ? '#ef4444' : '#0ea5e9';
-    const tp = cfg.tp || [120, 120];
+  // ===================== 一、60 块核心骨骼肌在 Netter 高清彩图上的实测精准解剖坐标 =====================
+  // x, y: 肌腹中心百分比坐标 (0-100); tp: 激痛点百分比坐标; side: 引线出向 ('L'|'R'); ly: 区域全景图标签纵坐标(防碰撞)
+  // crop: [cx%, cy%, cw%, ch%] 单肌高倍特写裁切窗; img: 可选专属覆盖底图
+  const MUSCLE_PIN_MAP = {
+    // ---- 1. 头颈部（9肌 · rehab-muscles-head-neck.jpg）----
+    'scm': { x: 26.0, y: 61.0, tp: [24.8, 56.0], side: 'L', ly: 63, view: '头颈侧剖 · 浅层', crop: [6, 18, 40, 78], glow: [22, 60, -24] },
+    'scalenes': { x: 22.5, y: 67.5, tp: [22.2, 64.0], side: 'L', ly: 76, view: '颈外侧深层 · 臂丛孔', crop: [5, 26, 40, 70], glow: [18, 44, -14] },
+    'suboccipitals': { x: 75.5, y: 36.0, tp: [75.8, 36.0], side: 'R', ly: 22, view: '枕下深层 · 寰枢区', crop: [52, 6, 44, 72], glow: [26, 20, -18] },
+    'deep-neck-flexors': { x: 31.8, y: 65.5, tp: [31.5, 60.5], side: 'R', ly: 75, view: '颈前深层 · 椎前肌', crop: [10, 24, 38, 72], glow: [16, 44, 8] },
+    'splenius': { x: 69.5, y: 44.5, tp: [70.0, 42.5], side: 'L', ly: 43, view: '项背深层 · 夹肌群', crop: [52, 8, 44, 76], glow: [20, 42, -16] },
+    'levator-scapulae': { x: 78.6, y: 51.5, tp: [79.2, 57.5], side: 'R', ly: 50, view: '颈肩背深剖 · 肩胛上角', crop: [54, 14, 42, 78], glow: [16, 52, -12] },
+    'masseter': { x: 31.6, y: 45.0, tp: [31.2, 43.0], side: 'R', ly: 46, view: '颌面侧剖 · 咀嚼主力', crop: [10, 8, 36, 62], glow: [24, 32, 16] },
+    'temporalis': { x: 27.5, y: 25.0, tp: [28.0, 24.0], side: 'L', ly: 20, view: '颞窝扇形 · 太阳穴', crop: [10, 6, 36, 60], glow: [44, 34, -10] },
+    'supra-infrahyoids': { x: 34.5, y: 56.5, tp: [34.2, 55.0], side: 'R', ly: 60, view: '下颌底 · 舌骨上下', crop: [12, 20, 36, 68], glow: [22, 26, 12] },
+
+    // ---- 2. 肩胸肩袖与上背（12肌 · rehab-muscles-shoulder-back.jpg + 肩袖特写）----
+    'upper-trapezius': { x: 68.5, y: 30.0, tp: [66.2, 31.0], side: 'L', ly: 20, view: '项背浅层 · 上斜方', crop: [50, 8, 46, 80], glow: [34, 24, -22] },
+    'mid-lower-trapezius': { x: 70.5, y: 52.0, tp: [69.5, 47.0], side: 'L', ly: 50, view: '上中背浅层 · 稳肩胛', crop: [50, 14, 46, 82], glow: [26, 56, -10] },
+    'rhomboids': { x: 77.2, y: 44.5, tp: [77.0, 45.0], side: 'R', ly: 22, view: '上背深层剥离 · 菱形肌', crop: [52, 14, 44, 78], glow: [24, 34, 22] },
+    'serratus-anterior': { x: 37.5, y: 67.5, tp: [37.0, 66.0], side: 'R', ly: 76, view: '胸外侧肋壁 · 锯齿肌', crop: [8, 18, 42, 78], glow: [24, 44, 28] },
+    'pectoralis-major': { x: 34.5, y: 47.0, tp: [35.0, 45.0], side: 'R', ly: 48, view: '胸前浅层 · 扇形胸大肌', crop: [8, 16, 42, 78], glow: [52, 46, -6] },
+    'pectoralis-minor': { x: 16.5, y: 48.0, tp: [15.5, 44.0], side: 'L', ly: 46, view: '胸前深层剥离 · 喙突三束', crop: [2, 16, 42, 78], glow: [28, 44, 24] },
+    'latissimus-dorsi': { x: 64.5, y: 70.0, tp: [64.0, 65.0], side: 'L', ly: 74, view: '下背阔肌 · 胸腰拉索', crop: [50, 18, 46, 80], glow: [42, 54, -18] },
+    'deltoid': { x: 42.5, y: 42.0, tp: [43.0, 41.0], side: 'R', ly: 32, view: '肩头立体三束 · 三角肌', crop: [10, 16, 40, 76], glow: [34, 46, 12] },
+    'supraspinatus': { x: 83.2, y: 38.5, tp: [83.0, 38.5], side: 'R', ly: 36, view: '肩袖深剖 · 冈上窝', crop: [56, 14, 42, 76], glow: [34, 18, -10] },
+    'infraspinatus': { x: 84.5, y: 48.0, tp: [84.5, 48.0], side: 'R', ly: 50, view: '肩袖深剖 · 冈下窝', crop: [56, 16, 42, 76], glow: [40, 30, -14] },
+    'teres-minor-major': { x: 85.8, y: 56.2, tp: [85.5, 56.0], side: 'R', ly: 66, view: '肩袖下缘 · 大小圆肌', crop: [56, 18, 42, 76], glow: [36, 20, -24] },
+    'subscapularis': { x: 60.5, y: 50.5, tp: [58.0, 48.0], side: 'R', ly: 80, view: '肩胛前面深剖 · 肩袖前壁', img: './assets/images/west-sports-joint-rehab.jpg', crop: [36, 16, 40, 72], glow: [54, 46, 18], regionFallback: [15.0, 40.5] },
+
+    // ---- 3. 上臂、前臂与手腕（9肌 · rehab-muscles-arm-forearm.jpg）----
+    'biceps-brachii': { x: 24.0, y: 32.0, tp: [24.0, 33.5], side: 'L', ly: 26, view: '上臂前面 · 长短双头', crop: [8, 4, 30, 90], glow: [22, 52, 10] },
+    'brachialis-coracobrachialis': { x: 25.8, y: 41.0, tp: [25.8, 41.0], side: 'R', ly: 36, view: '上臂前深层 · 纯屈肘', crop: [8, 6, 30, 88], glow: [20, 38, 10] },
+    'triceps-brachii': { x: 48.6, y: 31.0, tp: [48.6, 30.0], side: 'R', ly: 24, view: '上臂后面 · 三头与鹰嘴', crop: [38, 4, 26, 92], glow: [24, 58, -4] },
+    'brachioradialis': { x: 19.5, y: 52.0, tp: [19.5, 50.0], side: 'L', ly: 48, view: '前臂外前缘 · 肱桡肌', crop: [8, 12, 30, 86], glow: [18, 46, 14] },
+    'pronator-teres': { x: 23.5, y: 49.0, tp: [23.5, 49.0], side: 'R', ly: 50, view: '肘窝斜束 · 正中神经通道', crop: [8, 14, 30, 84], glow: [22, 24, 32] },
+    'wrist-extensors': { x: 52.4, y: 56.0, tp: [51.5, 51.0], side: 'R', ly: 52, view: '前臂背侧 · 网球肘核心', crop: [38, 12, 26, 86], glow: [20, 56, -8] },
+    'wrist-flexors': { x: 22.2, y: 56.5, tp: [23.2, 52.5], side: 'L', ly: 63, view: '前臂掌侧 · 高尔夫肘核心', crop: [8, 14, 30, 84], glow: [20, 52, 16] },
+    'apl-epb': { x: 54.4, y: 67.5, tp: [54.4, 69.0], side: 'R', ly: 72, view: '腕背桡侧 · 鼻烟壶腱鞘', crop: [39, 32, 24, 64], glow: [18, 34, -12] },
+    'hand-intrinsics': { x: 15.6, y: 77.0, tp: [15.6, 76.5], side: 'L', ly: 82, view: '手掌面 · 大鱼际与骨间肌', crop: [7, 46, 26, 52], glow: [28, 30, -14] },
+
+    // ---- 4. 核心腹壁、膈肌与脊柱（9肌 · rehab-muscles-core-spine.jpg）----
+    'diaphragm': { x: 30.5, y: 29.0, tp: [30.5, 30.0], side: 'R', ly: 20, view: '胸腹深剖 · 穹顶呼吸主肌', crop: [6, 4, 42, 86], glow: [42, 26, 12] },
+    'transversus-abdominis': { x: 36.5, y: 44.0, tp: [36.5, 44.0], side: 'R', ly: 42, view: '腹壁最深层 · 天然束腰', crop: [6, 8, 42, 86], glow: [36, 44, 0] },
+    'rectus-abdominis': { x: 22.5, y: 42.0, tp: [22.5, 40.0], side: 'L', ly: 32, view: '腹前浅层 · 腹直肌与白线', crop: [6, 8, 42, 86], glow: [26, 74, 0] },
+    'external-oblique': { x: 14.5, y: 44.0, tp: [14.5, 43.0], side: 'L', ly: 50, view: '腹外侧浅层 · 斜向拉索', crop: [6, 8, 42, 86], glow: [28, 62, 16] },
+    'internal-oblique': { x: 16.5, y: 56.5, tp: [16.5, 55.0], side: 'L', ly: 66, view: '腹外侧中层 · 对角抗旋', crop: [6, 12, 42, 84], glow: [28, 48, -18] },
+    'quadratus-lumborum': { x: 82.5, y: 47.5, tp: [82.0, 46.5], side: 'R', ly: 46, view: '腰背深层 · 肋骨至髂嵴', crop: [53, 8, 42, 86], glow: [28, 44, -8] },
+    'erector-spinae': { x: 79.8, y: 31.5, tp: [79.0, 40.5], side: 'R', ly: 24, view: '脊柱旁深层 · 纵行肌柱', crop: [53, 4, 42, 88], glow: [24, 72, -4] },
+    'lumbar-multifidus': { x: 76.0, y: 50.0, tp: [76.5, 54.0], side: 'R', ly: 66, view: '贴椎体最深层 · 节段锁稳', crop: [53, 14, 42, 82], glow: [20, 56, 0] },
+    'pelvic-floor': { x: 28.5, y: 76.0, tp: [28.5, 76.0], side: 'R', ly: 80, view: '骨盆底深层 · 核心底托', crop: [8, 36, 40, 62], glow: [40, 22, 0] },
+
+    // ---- 5. 骨盆、髋臀与大腿（12肌 · rehab-muscles-hip-thigh.jpg）----
+    'iliopsoas': { x: 19.5, y: 19.0, tp: [20.0, 22.0], side: 'L', ly: 16, view: '骨盆前深层 · 屈髋引擎', crop: [7, 2, 40, 88], glow: [24, 52, 16] },
+    'gluteus-maximus': { x: 66.5, y: 31.0, tp: [66.0, 30.0], side: 'L', ly: 28, view: '臀后浅层 · 伸髋总引擎', crop: [54, 4, 40, 88], glow: [54, 52, -12] },
+    'gluteus-medius': { x: 84.0, y: 17.5, tp: [83.5, 18.0], side: 'R', ly: 14, view: '臀后深剖 · 稳盆总司令', crop: [55, 2, 40, 86], glow: [36, 26, -8] },
+    'gluteus-minimus': { x: 84.5, y: 25.0, tp: [84.5, 25.0], side: 'R', ly: 26, view: '臀深层 · 假坐骨痛源头', crop: [55, 2, 40, 86], glow: [34, 22, 10] },
+    'piriformis-deep-rotators': { x: 82.5, y: 31.0, tp: [82.0, 30.0], side: 'R', ly: 39, view: '臀深层 · 坐骨神经门户', crop: [56, 6, 38, 84], glow: [34, 20, 18] },
+    'tfl-itb': { x: 12.5, y: 36.0, tp: [12.5, 34.0], side: 'L', ly: 34, view: '髋外侧 · 阔筋膜与髂胫束', crop: [7, 6, 40, 88], glow: [18, 66, 4] },
+    'rectus-femoris': { x: 15.5, y: 56.0, tp: [15.5, 52.0], side: 'L', ly: 52, view: '大腿正前 · 双关节股直肌', crop: [7, 10, 40, 88], glow: [24, 68, 4] },
+    'vastus-medialis-obliquus': { x: 20.5, y: 71.0, tp: [20.5, 71.0], side: 'R', ly: 74, view: '膝内上方 · 稳髌水滴肌', crop: [7, 18, 40, 80], glow: [22, 34, 14] },
+    'vastus-lateralis-intermedius': { x: 12.6, y: 59.0, tp: [12.6, 58.0], side: 'L', ly: 68, view: '大腿前外侧 · 股外侧肌', crop: [7, 12, 40, 86], glow: [20, 62, 6] },
+    'biceps-femoris': { x: 62.5, y: 58.0, tp: [62.5, 58.0], side: 'L', ly: 62, view: '大腿后外侧 · 股二头肌', crop: [54, 12, 40, 86], glow: [22, 66, 6] },
+    'semitendinosus-semimembranosus': { x: 69.0, y: 58.0, tp: [69.0, 57.0], side: 'R', ly: 62, view: '大腿后内侧 · 半腱半膜', crop: [54, 12, 40, 86], glow: [22, 66, -4] },
+    'hip-adductors': { x: 21.5, y: 47.0, tp: [21.5, 45.0], side: 'R', ly: 48, view: '大腿内侧 · 髋内收肌群', crop: [7, 8, 40, 88], glow: [26, 56, -12] },
+
+    // ---- 6. 小腿、足踝与足底（9肌 · rehab-muscles-leg-foot.jpg）----
+    'gastrocnemius': { x: 47.5, y: 38.0, tp: [47.5, 36.0], side: 'L', ly: 34, view: '小腿后浅层 · 双头腓肠肌', crop: [37, 4, 26, 92], glow: [26, 56, 4] },
+    'soleus': { x: 52.6, y: 47.0, tp: [52.6, 49.0], side: 'R', ly: 48, view: '小腿后深开窗 · 比目鱼肌', crop: [37, 6, 26, 90], glow: [24, 52, -4] },
+    'tibialis-anterior': { x: 18.0, y: 44.0, tp: [18.0, 41.0], side: 'R', ly: 42, view: '小腿前外侧 · 勾脚主力', crop: [6, 4, 30, 92], glow: [18, 60, 4] },
+    'tibialis-posterior': { x: 74.5, y: 35.0, tp: [72.0, 26.0], side: 'R', ly: 22, view: '足内侧深层 · 足弓悬吊索', crop: [62, 6, 36, 52], glow: [36, 20, 18] },
+    'fibularis-longus-brevis': { x: 13.0, y: 40.0, tp: [13.0, 35.0], side: 'L', ly: 34, view: '小腿外侧 · 防崴脚拉索', crop: [6, 4, 30, 92], glow: [16, 62, 4] },
+    'popliteus': { x: 51.5, y: 22.0, tp: [51.5, 23.0], side: 'R', ly: 18, view: '膝后腘窝深层 · 解锁钥匙', crop: [37, 4, 26, 68], glow: [24, 18, -22] },
+    'flexor-digitorum-hallucis-longus': { x: 77.5, y: 41.0, tp: [75.0, 39.0], side: 'R', ly: 42, view: '足内侧纵弓 · 屈趾长肌腱', crop: [62, 8, 36, 50], glow: [44, 16, 8] },
+    'extensor-digitorum-hallucis-longus': { x: 20.5, y: 76.0, tp: [16.5, 52.0], side: 'L', ly: 76, view: '足背伸趾肌腱 · 伸肌支持带', crop: [6, 26, 32, 72], glow: [32, 32, 26] },
+    'plantar-intrinsics-fascia': { x: 79.0, y: 72.0, tp: [75.0, 73.0], side: 'R', ly: 78, view: '足底解剖 · 筋膜与内在肌', crop: [62, 52, 36, 42], glow: [62, 28, -4] }
+  };
+
+  // ===================== 二、全身正背面写实 3D 肌肉 × 骨骼双全图标注清单（对标用户参考图 2 & 图 3）=====================
+  const FULLBODY_PINS = [
+    // 左侧：正面浅层肌肉（x 标注在左侧 18–190 留白区）
+    { id: 'masseter', label: '面肌 / 咬肌', px: 30.8, py: 12.0, side: 'L', ly: 10.5, color: '#dc2626' },
+    { id: 'scm', label: '胸锁乳突肌', px: 31.6, py: 18.8, side: 'L', ly: 17.5, color: '#ea580c' },
+    { id: 'deltoid', label: '三角肌', px: 26.6, py: 23.0, side: 'L', ly: 24.5, color: '#059669' },
+    { id: 'pectoralis-major', label: '胸大肌', px: 30.0, py: 26.5, side: 'L', ly: 31.5, color: '#dc2626' },
+    { id: 'biceps-brachii', label: '肱二头肌', px: 26.2, py: 32.5, side: 'L', ly: 38.5, color: '#7c3aed' },
+    { id: 'rectus-abdominis', label: '腹直肌', px: 31.8, py: 36.2, side: 'L', ly: 45.5, color: '#0284c7' },
+    { id: 'external-oblique', label: '腹外斜肌', px: 29.0, py: 38.2, side: 'L', ly: 52.5, color: '#0f766e' },
+    { id: 'hip-adductors', label: '大腿内收肌', px: 32.0, py: 55.5, side: 'L', ly: 60.5, color: '#b45309' },
+    { id: 'rectus-femoris', label: '股四头肌', px: 29.6, py: 58.0, side: 'L', ly: 68.5, color: '#d97706' },
+    { id: 'tibialis-anterior', label: '胫骨前肌', px: 29.3, py: 78.5, side: 'L', ly: 79.0, color: '#0284c7' },
+    // 右侧：背面肌肉与核心后链（x 标注在右侧 810–982 留白区）
+    { id: 'suboccipitals', label: '枕下肌 / 颈椎', px: 67.2, py: 16.5, side: 'R', ly: 11.0, color: '#0f766e' },
+    { id: 'upper-trapezius', label: '斜方肌', px: 64.8, py: 22.5, side: 'R', ly: 19.0, color: '#dc2626' },
+    { id: 'infraspinatus', label: '冈下肌 / 肩袖', px: 63.2, py: 26.5, side: 'R', ly: 27.0, color: '#ea580c' },
+    { id: 'triceps-brachii', label: '肱三头肌', px: 60.0, py: 33.5, side: 'R', ly: 35.0, color: '#7c3aed' },
+    { id: 'latissimus-dorsi', label: '背阔肌', px: 64.0, py: 34.5, side: 'R', ly: 43.0, color: '#0284c7' },
+    { id: 'erector-spinae', label: '胸腰筋膜 / 竖脊肌', px: 67.2, py: 40.0, side: 'R', ly: 51.0, color: '#0f766e' },
+    { id: 'gluteus-maximus', label: '臀大肌', px: 64.5, py: 50.0, side: 'R', ly: 59.0, color: '#059669' },
+    { id: 'biceps-femoris', label: '腘绳肌群', px: 64.4, py: 62.5, side: 'R', ly: 68.0, color: '#7c3aed' },
+    { id: 'gastrocnemius', label: '小腿三头肌', px: 63.8, py: 76.5, side: 'R', ly: 77.5, color: '#dc2626' },
+    { id: 'plantar-intrinsics-fascia', label: '跟腱 / 足底链', px: 64.2, py: 87.0, side: 'R', ly: 86.5, color: '#b45309' }
+  ];
+
+  // ===================== 三、渲染 1：全身正背面写实肌肉 × 206 骨骼交互总图（对标参考图 2 & 图 3）=====================
+  function renderFullBodyInteractiveAtlas(focusId) {
+    const callouts = FULLBODY_PINS.map((p) => {
+      const tx = (p.px / 100) * W;
+      const ty = (p.py / 100) * H;
+      const isLeft = p.side === 'L';
+      const labelY = (p.ly / 100) * H;
+      const elbowX = isLeft ? 196 : 804;
+      const textX = isLeft ? 188 : 812;
+      const anchor = isLeft ? 'end' : 'start';
+      const isAct = focusId === p.id;
+      const c = p.color || '#dc2626';
+
+      return `
+        <g class="netter-pin ${isAct ? 'is-active' : ''}" data-sim-jump-muscle="${escHtml(p.id)}" role="button" tabindex="0">
+          <!-- 半透明柔和肌群聚焦晕 -->
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${isAct ? 20 : 12}" fill="${c}" opacity="${isAct ? 0.32 : 0.16}"/>
+          <!-- 精准利落医学引线 -->
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${elbowX},${labelY.toFixed(1)} ${isLeft ? elbowX - 4 : elbowX + 4},${labelY.toFixed(1)}" fill="none" stroke="${isAct ? c : '#334155'}" stroke-width="${isAct ? 2.1 : 1.2}" opacity="${isAct ? 1 : 0.78}"/>
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${isAct ? 4.8 : 3.6}" fill="${c}" stroke="#ffffff" stroke-width="1.6"/>
+          <!-- 清晰中文大标签（点击直达肌肉详解） -->
+          <rect x="${isLeft ? (textX - p.label.length * 14 - 16) : (textX - 4)}" y="${(labelY - 12.5).toFixed(1)}" width="${p.label.length * 14 + 20}" height="24" rx="12" fill="${isAct ? c : 'rgba(255,255,255,0.92)'}" stroke="${isAct ? c : 'rgba(148,163,184,0.45)'}" stroke-width="1"/>
+          <text x="${isLeft ? (textX - 6) : (textX + 6)}" y="${(labelY + 4.2).toFixed(1)}" text-anchor="${anchor}" fill="${isAct ? '#ffffff' : c}" font-size="13.2" font-weight="800">${escHtml(p.label)}</text>
+        </g>
+      `;
+    }).join('');
 
     return `
-      <svg class="muscle-bodymap-svg" viewBox="0 0 240 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escHtml(m.name)}人体解剖位置高亮定位图">
-        <defs>
-          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${c1}" stop-opacity="0.92"/>
-            <stop offset="100%" stop-color="${c2}" stop-opacity="0.88"/>
-          </linearGradient>
-          <filter id="bmBlur_${escHtml(m.id)}" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="4"/>
-          </filter>
-        </defs>
-
-        <!-- 画板柔和底框 -->
-        <rect x="2" y="2" width="236" height="292" rx="14" class="bm-bg"/>
-
-        <!-- 顶部极简视角徽章 -->
-        <rect x="10" y="10" width="114" height="20" rx="10" class="bm-view-pill"/>
-        <text x="67" y="23.5" text-anchor="middle" class="bm-view-txt">${escHtml(base.viewLabel)}</text>
-
-        <rect x="172" y="10" width="58" height="20" rx="10" class="bm-tag-pill ${isTight ? 'is-tight' : 'is-weak'}"/>
-        <text x="201" y="23.5" text-anchor="middle" class="bm-tag-txt ${isTight ? 'is-tight' : 'is-weak'}">${isTight ? '易紧缩' : '易薄弱'}</text>
-
-        <!-- 人体骨骼轮廓底图（垂直微偏留出顶/底图例） -->
-        <g transform="translate(0, 12)">
-          ${base.svg}
-
-          <!-- 牵涉痛扩散热区（柔和半透明脉冲区） -->
-          ${(cfg.refer || []).map(([cx, cy, rx, ry]) => `
-            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${referFill}" opacity="0.22" filter="url(#bmBlur_${escHtml(m.id)})"/>
-            <ellipse cx="${cx}" cy="${cy}" rx="${Math.max(4, rx * 0.52)}" ry="${Math.max(4, ry * 0.52)}" fill="none" stroke="${referFill}" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.55"/>
-          `).join('')}
-
-          <!-- 真实解剖形态高亮肌肉 -->
-          ${(cfg.shapes || []).map((d) => `
-            <path d="${d}" fill="url(#${gradId})" stroke="${isTight ? '#991b1b' : '#0369a1'}" stroke-width="1.3" stroke-linejoin="round"/>
-          `).join('')}
-
-          <!-- 肌肉纤维走向纹理 -->
-          ${(cfg.fibers || []).map((d) => `
-            <path d="${d}" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="1.1" stroke-linecap="round"/>
-          `).join('')}
-
-          <!-- 激痛点精准靶心红标 -->
-          <circle cx="${tp[0]}" cy="${tp[1]}" r="8.5" fill="${c1}" opacity="0.24"/>
-          <circle cx="${tp[0]}" cy="${tp[1]}" r="5" fill="#fef08a" stroke="#991b1b" stroke-width="1.8"/>
-          <text x="${tp[0]}" y="${tp[1] + 2.8}" text-anchor="middle" fill="#991b1b" font-size="7.8" font-weight="900">✕</text>
-        </g>
-
-        <!-- 底部极简图例条（绝不重复大段文字） -->
-        <line x1="14" y1="274" x2="226" y2="274" class="bm-divider"/>
-        <circle cx="24" cy="284" r="4" fill="${c1}"/>
-        <text x="32" y="287.5" class="bm-legend-txt">高亮肌束位置</text>
-        <circle cx="116" cy="284" r="4" fill="#fef08a" stroke="#991b1b" stroke-width="1.3"/>
-        <text x="124" y="287.5" class="bm-legend-txt">激痛点/牵涉热区</text>
+      <svg class="netter-atlas-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+        <image href="./assets/images/west-anatomy-musculoskeletal.jpg" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+        <!-- 中央骨骼解剖辅助标牌 -->
+        <rect x="444" y="14" width="112" height="24" rx="12" fill="rgba(15,118,110,0.1)" stroke="rgba(15,118,110,0.35)"/>
+        <text x="500" y="30" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="800">正面 · 背面双全图</text>
+        <text x="330" y="548" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">前面观：浅层肌群（左）× 骨骼架构（右）</text>
+        <text x="672" y="548" text-anchor="middle" fill="#475569" font-size="12" font-weight="700">后面观：后链肌群（左）× 脊柱肩骨（右）</text>
+        ${callouts}
       </svg>
     `;
   }
 
-  // ===================== 三、为全身 40 招康复动作生成「人形肌肉发力路线图解」 =====================
-  // 智能匹配动作对应的骨骼人形视角、目标发力肌群高亮路径与清晰力学箭头（红=向心发力 / 蓝=双向拉伸 / 金=神经双向滑动）
-  function resolveExerciseMuscles(ex) {
-    const txt = [ex.name, ex.targets, ex.indications].join(' ');
-    const ids = [];
-    const rules = [
-      [/深层颈屈|收下巴|CCFT/, 'deep-neck-flexors'],
-      [/胸锁乳突/, 'scm'],
-      [/斜角肌/, 'scalenes'],
-      [/枕下/, 'suboccipitals'],
-      [/肩胛提肌/, 'levator-scapulae'],
-      [/上斜方/, 'upper-trapezius'],
-      [/中下斜方|YTW|墙面天使|靠墙天使|胸椎翻书|穿针/, 'mid-lower-trapezius'],
-      [/菱形/, 'rhomboids'],
-      [/前锯|墙滑|俯卧撑/, 'serratus-anterior'],
-      [/胸小肌/, 'pectoralis-minor'],
-      [/胸大肌|门框开胸/, 'pectoralis-major'],
-      [/冈上/, 'supraspinatus'],
-      [/冈下|小圆|外旋|肩袖/, 'infraspinatus'],
-      [/肩胛下/, 'subscapularis'],
-      [/背阔/, 'latissimus-dorsi'],
-      [/三角肌/, 'deltoid'],
-      [/肱二头/, 'biceps-brachii'],
-      [/肱三头/, 'triceps-brachii'],
-      [/旋前圆/, 'pronator-teres'],
-      [/网球肘|伸腕|Tyler|前臂伸/, 'wrist-extensors'],
-      [/高尔夫|屈腕|前臂屈/, 'wrist-flexors'],
-      [/妈妈手|拇/, 'apl-epb'],
-      [/手内在|握力/, 'hand-intrinsics'],
-      [/膈肌|DNS|吹气球|PRI|呼吸/, 'diaphragm'],
-      [/腹横|死虫|鸟狗|平板|卷腹|McGill|核心/, 'transversus-abdominis'],
-      [/腹外斜|腹斜|侧桥|帕洛夫/, 'external-oblique'],
-      [/腰方/, 'quadratus-lumborum'],
-      [/竖脊|麦肯基|眼镜蛇|猫牛/, 'erector-spinae'],
-      [/多裂/, 'lumbar-multifidus'],
-      [/盆底/, 'pelvic-floor'],
-      [/髂腰|托马斯|弓步/, 'iliopsoas'],
-      [/臀大|臀桥|硬拉/, 'gluteus-maximus'],
-      [/臀中|蚌式|螃蟹|骨盆提降|侧卧外展/, 'gluteus-medius'],
-      [/梨状|4字|穿针/, 'piriformis-deep-rotators'],
-      [/髂胫束|阔筋膜/, 'tfl-itb'],
-      [/VMO|股内侧|终末伸膝|TKE/, 'vastus-medialis-obliquus'],
-      [/股四头|靠墙静蹲|股直肌/, 'rectus-femoris'],
-      [/腘绳|北欧|股二头/, 'biceps-femoris'],
-      [/内收|哥本哈根/, 'hip-adductors'],
-      [/腓肠|提踵/, 'gastrocnemius'],
-      [/比目鱼/, 'soleus'],
-      [/胫骨前|勾脚/, 'tibialis-anterior'],
-      [/胫骨后|夹球/, 'tibialis-posterior'],
-      [/腓骨|外翻|平衡/, 'fibularis-longus-brevis'],
-      [/短足|足底|足趾|抓毛巾/, 'plantar-intrinsics-fascia']
-    ];
-    for (const [rx, mid] of rules) {
-      if (rx.test(txt) && !ids.includes(mid)) ids.push(mid);
-      if (ids.length >= 2) break;
+  // ===================== 四、渲染 2：6 大区域 Netter 高清解剖引线标注大图（1:1 对标参考图 1！）=====================
+  function renderRegionAnnotatedAtlas(regionId, regionMuscles, focusMuscleId) {
+    const imgSrc = REGION_IMG[regionId] || REGION_IMG['head-neck'];
+    const list = (regionMuscles || []).filter((m) => MUSCLE_PIN_MAP[m.id]);
+
+    // 针对 2 列或 3 列布局计算最干净的外部/边栏锚点，避免引线交叉压字
+    const pinsHtml = list.map((m) => {
+      const p = MUSCLE_PIN_MAP[m.id];
+      // 肩胛下肌专用图在大图里用胸前深层 fallback 位置指向肩胛下窝
+      const px = p.regionFallback ? p.regionFallback[0] : p.x;
+      const py = p.regionFallback ? p.regionFallback[1] : p.y;
+      const tx = (px / 100) * W;
+      const ty = (py / 100) * H;
+      const isLeft = p.side === 'L';
+      const ly = ((p.ly || py) / 100) * H;
+      const lbl = shortLabel(m.name, m.id);
+      const isAct = focusMuscleId === m.id;
+      const isTight = /紧张|短缩|过劳|高张|代偿/.test(m.roleType || '');
+      const accent = isAct ? '#dc2626' : (isTight ? '#b91c1c' : '#0369a1');
+
+      // 根据区域分图位置把标签停靠在最干净的留白边（左图停左缘/中缝，右图停中缝/右缘）
+      let lx;
+      if (regionId === 'arm-forearm') {
+        lx = px < 36 ? (isLeft ? 88 : 340) : (isLeft ? 395 : 640);
+      } else if (regionId === 'leg-foot') {
+        lx = px < 35 ? (isLeft ? 82 : 340) : (px < 60 ? (isLeft ? 372 : 616) : 978);
+      } else {
+        lx = px < 50 ? (isLeft ? 102 : 478) : (isLeft ? 522 : 982);
+      }
+      const goLeft = lx < tx;
+      const padW = Math.min(148, Math.max(76, lbl.length * 12.8 + 20));
+      const boxX = goLeft ? Math.max(4, lx - padW) : Math.min(W - padW - 4, lx);
+      const lineEndX = goLeft ? boxX + padW : boxX;
+
+      return `
+        <g class="netter-pin ${isAct ? 'is-active' : ''}" data-rehab-focus="${escHtml(m.id)}" role="button" tabindex="0">
+          ${isAct ? `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="22" fill="#ef4444" opacity="0.28"/>` : ''}
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${(tx + (lineEndX - tx) * 0.45).toFixed(1)},${ly.toFixed(1)} ${lineEndX.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="${isAct ? '#dc2626' : '#334155'}" stroke-width="${isAct ? 2.2 : 1.15}" opacity="${isAct ? 1 : 0.78}"/>
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${isAct ? 5.2 : 3.5}" fill="${accent}" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="${boxX.toFixed(1)}" y="${(ly - 11.5).toFixed(1)}" width="${padW.toFixed(1)}" height="22" rx="11" fill="${isAct ? '#dc2626' : 'rgba(255,255,255,0.93)'}" stroke="${isAct ? '#dc2626' : 'rgba(100,116,139,0.45)'}" stroke-width="${isAct ? 1.4 : 1}"/>
+          <text x="${(boxX + padW / 2).toFixed(1)}" y="${(ly + 3.6).toFixed(1)}" text-anchor="middle" fill="${isAct ? '#ffffff' : '#0f172a'}" font-size="11.6" font-weight="800">${escHtml(lbl)}</text>
+        </g>
+      `;
+    }).join('');
+
+    return `
+      <svg class="netter-atlas-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="#fcfbf7"/>
+        <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+        ${pinsHtml}
+      </svg>
+    `;
+  }
+
+  // ===================== 五、渲染 3：60 块单肌卡片左侧「Netter 真实解剖局部特写放大镜」（彻底替代火柴人！）=====================
+  function renderBodyMapSvg(m) {
+    const p = MUSCLE_PIN_MAP[m.id] || { x: 50, y: 50, tp: [50, 50], view: '解剖定位', crop: [10, 10, 80, 80], glow: [28, 36, 0] };
+    const imgSrc = p.img || REGION_IMG[m.region] || REGION_IMG['head-neck'];
+    const isTight = /紧张|短缩|过劳|高张|代偿/.test(m.roleType || '');
+    const mainColor = isTight ? '#dc2626' : '#0284c7';
+    const lbl = shortLabel(m.name, m.id);
+
+    // 计算高倍特写裁切框（保持 250×300 的精致竖构图比例 5:6）
+    const [cxPct, cyPct, cwPct, chPct] = p.crop || [10, 10, 40, 80];
+    const vx = (cxPct / 100) * W;
+    const vy = (cyPct / 100) * H;
+    const vw = (cwPct / 100) * W;
+    const vh = (chPct / 100) * H;
+
+    const mx = (p.x / 100) * W;
+    const my = (p.y / 100) * H;
+    const tpx = ((p.tp ? p.tp[0] : p.x) / 100) * W;
+    const tpy = ((p.tp ? p.tp[1] : p.y) / 100) * H;
+    const [grx, gry, grot] = p.glow || [26, 36, 0];
+
+    // 自动把中文肌名引线标签摆放在特写窗内不遮挡肌腹的干净角落
+    const putRight = (mx - vx) < vw * 0.52;
+    const tagW = Math.min(vw * 0.52, Math.max(vw * 0.34, lbl.length * (vw * 0.042) + vw * 0.08));
+    const tagH = vw * 0.095;
+    const tagX = putRight ? (vx + vw - tagW - vw * 0.03) : (vx + vw * 0.03);
+    const tagY = Math.max(vy + vh * 0.12, Math.min(vy + vh - vh * 0.22, my - tagH * 0.5));
+    const lineEndX = putRight ? tagX : (tagX + tagW);
+    const lineEndY = tagY + tagH * 0.5;
+    const fSize = (vw * 0.041).toFixed(1);
+    const tpR = (vw * 0.024).toFixed(1);
+
+    return `
+      <div class="netter-card-figure">
+        <div class="netter-fig-head">
+          <span class="nf-view-tag">${escHtml(p.view || '解剖特写')}</span>
+          <span class="nf-role-tag ${isTight ? 'is-tight' : 'is-weak'}">${isTight ? '易紧张' : '易无力'}</span>
+        </div>
+        <svg class="netter-zoom-svg" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="mglow_${escHtml(m.id)}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${mainColor}" stop-opacity="0.46"/>
+              <stop offset="65%" stop-color="${mainColor}" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="${mainColor}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#fcfbf7"/>
+          <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+
+          <!-- 柔和通透的解剖分色聚焦光晕（保留底层真实 Netter 肌纤维纹理！） -->
+          <g transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${grot})">
+            <ellipse cx="0" cy="0" rx="${(grx * 1.15).toFixed(1)}" ry="${(gry * 1.15).toFixed(1)}" fill="url(#mglow_${escHtml(m.id)})"/>
+            <ellipse cx="0" cy="0" rx="${(grx * 0.62).toFixed(1)}" ry="${(gry * 0.62).toFixed(1)}" fill="none" stroke="${mainColor}" stroke-width="${(vw * 0.006).toFixed(1)}" stroke-dasharray="${(vw * 0.016).toFixed(1)} ${(vw * 0.01).toFixed(1)}" opacity="0.88"/>
+          </g>
+
+          <!-- 激痛点精准红心标记 -->
+          <circle cx="${tpx.toFixed(1)}" cy="${tpy.toFixed(1)}" r="${(tpR * 1.45).toFixed(1)}" fill="#f59e0b" opacity="0.34"/>
+          <circle cx="${tpx.toFixed(1)}" cy="${tpy.toFixed(1)}" r="${(tpR * 0.78).toFixed(1)}" fill="#dc2626" stroke="#ffffff" stroke-width="${(vw * 0.005).toFixed(1)}"/>
+
+          <!-- 图 1 同款利落带圆点水平引线 ＋ 清晰中文肌名标签 -->
+          <polyline points="${mx.toFixed(1)},${my.toFixed(1)} ${(mx + (lineEndX - mx) * 0.45).toFixed(1)},${lineEndY.toFixed(1)} ${lineEndX.toFixed(1)},${lineEndY.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="${(vw * 0.013).toFixed(1)}" opacity="0.9"/>
+          <polyline points="${mx.toFixed(1)},${my.toFixed(1)} ${(mx + (lineEndX - mx) * 0.45).toFixed(1)},${lineEndY.toFixed(1)} ${lineEndX.toFixed(1)},${lineEndY.toFixed(1)}" fill="none" stroke="${mainColor}" stroke-width="${(vw * 0.007).toFixed(1)}"/>
+          <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${(vw * 0.014).toFixed(1)}" fill="${mainColor}" stroke="#ffffff" stroke-width="${(vw * 0.005).toFixed(1)}"/>
+          <rect x="${tagX.toFixed(1)}" y="${tagY.toFixed(1)}" width="${tagW.toFixed(1)}" height="${tagH.toFixed(1)}" rx="${(tagH * 0.5).toFixed(1)}" fill="${mainColor}" stroke="#ffffff" stroke-width="${(vw * 0.005).toFixed(1)}"/>
+          <text x="${(tagX + tagW / 2).toFixed(1)}" y="${(tagY + tagH * 0.67).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="${fSize}" font-weight="900">${escHtml(lbl)}</text>
+        </svg>
+        <div class="netter-fig-foot">
+          <span><i style="background:${mainColor}"></i> 靶肌高光</span>
+          <span><i style="background:#f59e0b"></i> 激痛点</span>
+          <span class="nf-zoom-tip">🔍 点击放大</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===================== 六、渲染 4：40 招康复动作「Netter 真实肌肉特写 × 力学矢量路线图」（彻底替代简笔火柴人！）=====================
+  function matchExerciseMuscle(ex) {
+    const txt = `${ex.name || ''} ${ex.targets || ''} ${ex.id || ''}`;
+    if (/正中神经|尺神经|桡神经|腕管|屈肌腱/.test(txt)) {
+      return { img: './assets/images/rehab-muscles-arm-forearm.jpg', crop: [63, 4, 30, 92], x: 78, y: 48, mode: 'nerve', label: '上肢周围神经滑行路径', ang: 78 };
     }
-    if (!ids.length) {
-      const regFallback = {
-        'head-neck': 'deep-neck-flexors',
-        'shoulder-back': 'mid-lower-trapezius',
-        'arm-forearm': 'wrist-extensors',
-        'core-spine': 'transversus-abdominis',
-        'hip-thigh': 'gluteus-medius',
-        'leg-foot': 'plantar-intrinsics-fascia'
-      };
-      ids.push(regFallback[ex.region] || 'transversus-abdominis');
+    if (/坐骨神经/.test(txt)) {
+      return { img: './assets/images/rehab-muscles-hip-thigh.jpg', crop: [68, 12, 26, 84], x: 81.5, y: 45, mode: 'nerve', label: '坐骨神经滑行路径', ang: 86 };
     }
-    return ids;
+    if (/深层颈屈肌|收下巴|前庭|VOR|等长抗阻稳颈/.test(txt)) return { mid: 'deep-neck-flexors', mode: 'contract', ang: 90 };
+    if (/枕下/.test(txt)) return { mid: 'suboccipitals', mode: 'stretch', ang: 0 };
+    if (/斜角肌|肩胛提肌/.test(txt)) return { mid: 'levator-scapulae', mode: 'stretch', ang: 72 };
+    if (/颞下颌|Rocabado/.test(txt)) return { mid: 'masseter', mode: 'activate', ang: 80 };
+    if (/胸小肌|开胸|门框/.test(txt)) return { mid: 'pectoralis-minor', mode: 'stretch', ang: 32 };
+    if (/翻书|胸椎/.test(txt)) return { mid: 'mid-lower-trapezius', mode: 'stretch', ang: 15 };
+    if (/靠墙天使|Y-T-W-L/.test(txt)) return { mid: 'mid-lower-trapezius', mode: 'contract', ang: 25 };
+    if (/前锯肌/.test(txt)) return { mid: 'serratus-anterior', mode: 'contract', ang: -35 };
+    if (/外旋|睡眠者|肩袖/.test(txt)) return { mid: 'infraspinatus', mode: 'contract', ang: -15 };
+    if (/伸肌离心|网球肘|Tyler Twist(?!.*Reverse)/.test(txt)) return { mid: 'wrist-extensors', mode: 'contract', ang: 82 };
+    if (/屈肌离心|高尔夫|Reverse Tyler/.test(txt)) return { mid: 'wrist-flexors', mode: 'contract', ang: 78 };
+    if (/旋前|旋后|铁锤/.test(txt)) return { mid: 'pronator-teres', mode: 'contract', ang: 28 };
+    if (/前臂屈伸肌群/.test(txt)) return { mid: 'wrist-flexors', mode: 'stretch', ang: 80 };
+    if (/膈肌|DNS|90-90|呼吸|吹气球|PRI/.test(txt)) return { mid: 'diaphragm', mode: 'activate', ang: 0 };
+    if (/死虫|腹横肌|卷腹|Curl-Up/.test(txt)) return { mid: 'transversus-abdominis', mode: 'contract', ang: 0 };
+    if (/侧桥|腰方肌/.test(txt)) return { mid: 'quadratus-lumborum', mode: 'contract', ang: 85 };
+    if (/鸟狗|多裂肌/.test(txt)) return { mid: 'lumbar-multifidus', mode: 'contract', ang: 88 };
+    if (/麦肯基|McKenzie/.test(txt)) return { mid: 'erector-spinae', mode: 'stretch', ang: 90 };
+    if (/托马斯|髂腰肌/.test(txt)) return { mid: 'iliopsoas', mode: 'stretch', ang: 76 };
+    if (/臀桥|单腿罗马尼亚|RDL/.test(txt)) return { mid: 'gluteus-maximus', mode: 'contract', ang: -28 };
+    if (/蚌式|螃蟹走|侧步/.test(txt)) return { mid: 'gluteus-medius', mode: 'contract', ang: -12 };
+    if (/北欧|腘绳肌/.test(txt)) return { mid: 'biceps-femoris', mode: 'contract', ang: 86 };
+    if (/踝背屈|跟腱|小腿/.test(txt)) return { mid: 'soleus', mode: ex.category === 'stretch' ? 'stretch' : 'contract', ang: 88 };
+    if (/靠墙微蹲|TKE|伸膝/.test(txt)) return { mid: 'vastus-medialis-obliquus', mode: 'contract', ang: 72 };
+    if (/提踵|Alfredson/.test(txt)) return { mid: 'gastrocnemius', mode: 'contract', ang: 88 };
+    if (/短足|足弓/.test(txt)) return { mid: 'plantar-intrinsics-fascia', mode: 'contract', ang: 0 };
+    if (/足趾瑜伽|脚趾/.test(txt)) return { mid: 'extensor-digitorum-hallucis-longus', mode: 'activate', ang: 40 };
+    if (/单腿渐进平衡/.test(txt)) return { mid: 'fibularis-longus-brevis', mode: 'activate', ang: 88 };
+    // 兜底按部位
+    const fallback = { 'head-neck': 'scm', 'shoulder-back': 'infraspinatus', 'arm-forearm': 'wrist-extensors', 'core-spine': 'transversus-abdominis', 'hip-thigh': 'gluteus-medius', 'leg-foot': 'tibialis-anterior' };
+    return { mid: fallback[ex.region] || 'gluteus-medius', mode: ex.category === 'stretch' ? 'stretch' : 'contract', ang: 0 };
   }
 
   function renderExerciseRouteSvg(ex) {
-    const mIds = resolveExerciseMuscles(ex);
-    const primaryCfg = MUSCLE_MAPS[mIds[0]] || MUSCLE_MAPS['transversus-abdominis'];
-    const base = BASE_SILHOUETTES[primaryCfg.view] || BASE_SILHOUETTES.torso_front;
-    const isStretch = ex.category === 'stretch';
-    const isNeuro = ex.category === 'neuro';
-    const mainColor = isStretch ? '#0284c7' : (isNeuro ? '#d97706' : '#0f766e');
-    const secColor = isStretch ? '#38bdf8' : (isNeuro ? '#f59e0b' : '#14b8a6');
-    const arrowLabel = isStretch ? '双向牵伸路线' : (isNeuro ? '神经滑动路线' : '收缩发力路线');
-    const uid = escHtml(ex.id || 'ex');
+    const cfg = matchExerciseMuscle(ex);
+    const pin = cfg.mid ? MUSCLE_PIN_MAP[cfg.mid] : null;
+    const imgSrc = cfg.img || (pin && (pin.img || REGION_IMG[ex.region])) || REGION_IMG[ex.region] || REGION_IMG['core-spine'];
+    const [cxPct, cyPct, cwPct, chPct] = cfg.crop || (pin && pin.crop) || [10, 10, 42, 82];
+    const px = cfg.x !== undefined ? cfg.x : (pin ? pin.x : 50);
+    const py = cfg.y !== undefined ? cfg.y : (pin ? pin.y : 50);
+    const mode = cfg.mode || (ex.category === 'stretch' ? 'stretch' : (ex.category === 'neuro' ? 'nerve' : 'contract'));
 
-    // 取主肌激痛点/中心作为力学箭头起止基准
-    const tp = primaryCfg.tp || [120, 130];
-    const ax1 = Math.max(24, tp[0] - 28);
-    const ax2 = Math.min(216, tp[0] + 28);
-    const ay1 = Math.max(36, tp[1] - 22);
-    const ay2 = Math.min(248, tp[1] + 22);
+    const vx = (cxPct / 100) * W;
+    const vy = (cyPct / 100) * H;
+    const vw = (cwPct / 100) * W;
+    const vh = (chPct / 100) * H;
+    const mx = (px / 100) * W;
+    const my = (py / 100) * H;
 
-    // 筛选同视角下的多块高亮肌群
-    const sameViewCfgs = mIds.map((id) => MUSCLE_MAPS[id]).filter((c) => c && c.view === primaryCfg.view);
+    const isStretch = mode === 'stretch';
+    const isNerve = mode === 'nerve';
+    const col = isNerve ? '#d97706' : (isStretch ? '#0284c7' : '#dc2626');
+    const badge = isNerve ? '神经滑行路径' : (isStretch ? '双向牵伸方向' : '靶肌收缩发力');
+    const rad = ((cfg.ang || 0) * Math.PI) / 180;
+    const span = vw * 0.24;
+    const dx = Math.cos(rad) * span;
+    const dy = Math.sin(rad) * span;
+    const sw = (vw * 0.015).toFixed(1);
+    const uid = `er_${escHtml(ex.id || 'x')}`;
+
+    // 绘制清晰的收缩汇聚双箭 / 双向拉长虚线双箭 / 神经双端滑动箭
+    let vectorMarkup = '';
+    if (isStretch || isNerve) {
+      vectorMarkup = `
+        <line x1="${(mx - dx).toFixed(1)}" y1="${(my - dy).toFixed(1)}" x2="${(mx + dx).toFixed(1)}" y2="${(my + dy).toFixed(1)}"
+              stroke="#ffffff" stroke-width="${(vw * 0.026).toFixed(1)}" stroke-linecap="round" opacity="0.88"/>
+        <line x1="${(mx - dx).toFixed(1)}" y1="${(my - dy).toFixed(1)}" x2="${(mx + dx).toFixed(1)}" y2="${(my + dy).toFixed(1)}"
+              stroke="${col}" stroke-width="${sw}" stroke-dasharray="${(vw * 0.022).toFixed(1)} ${(vw * 0.014).toFixed(1)}"
+              marker-start="url(#${uid}_arrS)" marker-end="url(#${uid}_arrE)"/>
+      `;
+    } else {
+      // 收缩汇聚：两端向肌腹中心汇聚发力
+      vectorMarkup = `
+        <line x1="${(mx - dx * 1.15).toFixed(1)}" y1="${(my - dy * 1.15).toFixed(1)}" x2="${(mx - dx * 0.25).toFixed(1)}" y2="${(my - dy * 0.25).toFixed(1)}"
+              stroke="#ffffff" stroke-width="${(vw * 0.026).toFixed(1)}" stroke-linecap="round" opacity="0.88"/>
+        <line x1="${(mx - dx * 1.15).toFixed(1)}" y1="${(my - dy * 1.15).toFixed(1)}" x2="${(mx - dx * 0.25).toFixed(1)}" y2="${(my - dy * 0.25).toFixed(1)}"
+              stroke="${col}" stroke-width="${sw}" marker-end="url(#${uid}_arrE)"/>
+        <line x1="${(mx + dx * 1.15).toFixed(1)}" y1="${(my + dy * 1.15).toFixed(1)}" x2="${(mx + dx * 0.25).toFixed(1)}" y2="${(my + dy * 0.25).toFixed(1)}"
+              stroke="#ffffff" stroke-width="${(vw * 0.026).toFixed(1)}" stroke-linecap="round" opacity="0.88"/>
+        <line x1="${(mx + dx * 1.15).toFixed(1)}" y1="${(my + dy * 1.15).toFixed(1)}" x2="${(mx + dx * 0.25).toFixed(1)}" y2="${(my + dy * 0.25).toFixed(1)}"
+              stroke="${col}" stroke-width="${sw}" marker-end="url(#${uid}_arrE)"/>
+      `;
+    }
 
     return `
-      <svg class="ex-route-svg" viewBox="0 0 240 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escHtml(ex.name)}肌肉发力路线图解">
-        <defs>
-          <linearGradient id="exGrad_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${mainColor}" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="${secColor}" stop-opacity="0.82"/>
-          </linearGradient>
-          <marker id="exArr_${uid}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="${isStretch ? '#0284c7' : (isNeuro ? '#d97706' : '#ef4444')}"/>
-          </marker>
-        </defs>
-
-        <rect x="2" y="2" width="236" height="274" rx="13" class="bm-bg"/>
-        <rect x="10" y="9" width="114" height="19" rx="9.5" class="bm-view-pill"/>
-        <text x="67" y="22" text-anchor="middle" class="bm-view-txt">${escHtml(base.viewLabel)}</text>
-
-        <rect x="130" y="9" width="100" height="19" rx="9.5" fill="${mainColor}" opacity="0.16"/>
-        <text x="180" y="22" text-anchor="middle" fill="${mainColor}" font-size="9.5" font-weight="800">${arrowLabel}</text>
-
-        <g transform="translate(0, 6)">
-          ${base.svg}
-
-          <!-- 高亮目标靶肌群 -->
-          ${sameViewCfgs.map((c) => (c.shapes || []).map((d) => `
-            <path d="${d}" fill="url(#exGrad_${uid})" stroke="${mainColor}" stroke-width="1.3" stroke-linejoin="round"/>
-          `).join('') + (c.fibers || []).map((d) => `
-            <path d="${d}" fill="none" stroke="rgba(255,255,255,0.62)" stroke-width="1.1" stroke-linecap="round"/>
-          `).join('')).join('')}
-
-          <!-- 清晰的肌肉力学发力 / 牵伸 / 神经滑行路线箭头 -->
-          ${isStretch ? `
-            <line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="#0284c7" stroke-width="2.6" stroke-dasharray="4 2.5" marker-start="url(#exArr_${uid})" marker-end="url(#exArr_${uid})"/>
-          ` : (isNeuro ? `
-            <path d="M${ax1} ${ay1} Q${tp[0] + 16} ${tp[1]} ${ax2} ${ay2}" fill="none" stroke="#d97706" stroke-width="2.8" stroke-dasharray="5 2.5" marker-start="url(#exArr_${uid})" marker-end="url(#exArr_${uid})"/>
-          ` : `
-            <line x1="${ax1}" y1="${ay1}" x2="${tp[0] - 4}" y2="${tp[1] - 3}" stroke="#ef4444" stroke-width="2.5" marker-end="url(#exArr_${uid})"/>
-            <line x1="${ax2}" y1="${ay2}" x2="${tp[0] + 4}" y2="${tp[1] + 3}" stroke="#ef4444" stroke-width="2.5" marker-end="url(#exArr_${uid})"/>
-            <circle cx="${tp[0]}" cy="${tp[1]}" r="5.5" fill="#fef08a" stroke="#dc2626" stroke-width="1.8"/>
-          `)}
-        </g>
-
-        <line x1="14" y1="256" x2="226" y2="256" class="bm-divider"/>
-        <circle cx="24" cy="266" r="4" fill="${mainColor}"/>
-        <text x="32" y="269.5" class="bm-legend-txt">主练靶肌群</text>
-        <line x1="112" y1="266" x2="128" y2="266" stroke="${isStretch ? '#0284c7' : (isNeuro ? '#d97706' : '#ef4444')}" stroke-width="2.4"/>
-        <text x="134" y="269.5" class="bm-legend-txt">${isStretch ? '拉开方向' : (isNeuro ? '滑行方向' : '发力汇聚')}</text>
-      </svg>
+      <div class="netter-ex-figure">
+        <div class="netter-ex-badge" style="background:${col};">${badge}</div>
+        <svg class="netter-ex-svg" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="${uid}_arrE" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="${col}"/>
+            </marker>
+            <marker id="${uid}_arrS" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto">
+              <path d="M 10 1 L 1 5 L 10 9 z" fill="${col}"/>
+            </marker>
+            <radialGradient id="${uid}_g" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${col}" stop-opacity="0.44"/>
+              <stop offset="100%" stop-color="${col}" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="#fcfbf7"/>
+          <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+          <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${(vw * 0.19).toFixed(1)}" fill="url(#${uid}_g)"/>
+          <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${(vw * 0.024).toFixed(1)}" fill="${col}" stroke="#ffffff" stroke-width="${(vw * 0.008).toFixed(1)}"/>
+          ${vectorMarkup}
+        </svg>
+        <div class="netter-ex-foot">🔍 点图放大靶肌路线</div>
+      </div>
     `;
   }
 
   window.MUSCLE_BODYMAP = {
+    MUSCLE_PIN_MAP,
+    FULLBODY_PINS,
+    renderFullBodyInteractiveAtlas,
+    renderRegionAnnotatedAtlas,
     renderBodyMapSvg,
-    renderExerciseRouteSvg,
-    MUSCLE_MAPS
+    renderExerciseRouteSvg
   };
 })();

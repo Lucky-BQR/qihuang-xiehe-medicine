@@ -183,7 +183,7 @@
     guideTab: 'map', // 'map' | 'routes' | 'tips' | 'faq'
     guideRole: 'family', // 'family' | 'tcm' | 'west' | 'urgent'
     rehabTab: 'muscles', // 'muscles' | 'exercises' | 'neuro' | 'central' | 'schools'
-    rehabMuscleRegion: 'head-neck',
+    rehabMuscleRegion: 'all',
     rehabMuscleKw: '',
     rehabFocusMuscleId: '',
     rehabExRegion: 'all',
@@ -3818,6 +3818,28 @@
       state.pages = { ...(state.pages || {}), rehabMuscles: 1 };
       render();
       setTimeout(() => scrollToElementById(`muscle-card-${state.rehabFocusMuscleId}`), 60);
+      return;
+    }
+
+    const rAtlasZoom = target.closest('[data-rehab-atlas-zoom]');
+    if (rAtlasZoom && window.MUSCLE_BODYMAP && window.REHAB_ENGINE) {
+      const aid = rAtlasZoom.dataset.rehabAtlasZoom;
+      if (aid === 'fullbody') {
+        openLightbox({
+          svgHtml: window.MUSCLE_BODYMAP.renderFullBodyInteractiveAtlas(state.rehabFocusMuscleId || ''),
+          title: '全身正面 · 背面写实肌肉与 206 块骨骼双全图',
+          caption: '纯白底高清 Netter 级解剖彩绘 ＋ 20 条彩色水平中文引线标注'
+        });
+      } else {
+        const regs = window.REHAB_ENGINE.getAllRegions() || [];
+        const rObj = regs.find((x) => x.id === aid);
+        const rMus = (window.REHAB_ENGINE.getAllMuscles() || []).filter((x) => x.region === aid);
+        openLightbox({
+          svgHtml: window.MUSCLE_BODYMAP.renderRegionAnnotatedAtlas(aid, rMus, state.rehabFocusMuscleId || ''),
+          title: `${rObj ? rObj.name : '局部肌肉解剖'} · Netter 高清中文引线标注图`,
+          caption: rObj ? rObj.imageCaption : ''
+        });
+      }
       return;
     }
 

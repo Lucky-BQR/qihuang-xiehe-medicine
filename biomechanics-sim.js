@@ -1,7 +1,9 @@
-// 岐黄 · 协和 医学全科图文典藏 — 🕹️ 可拖动「关节动作 × 206骨骼力线 × 实时肌肉牵动」生物力学交互实验室
-// 支持：鼠标/手指在人形画布直接拖拽 ＋ 丝滑滑块控制 ＋ 一键自动循环演示
-// 实时高亮：🔴 主动发力肌（随角度强度变化）｜ 🟡 协同稳定肌 ｜ 🔵 被拉长/离心拮抗肌 ｜ 🟢 重力铅垂力线与实时生物力学指标
+// 岐黄 · 协和 医学全科图文典藏 — 🕹️ Netter 写实解剖底图 × 实时肌肉分色高亮与力学交互实验室（v3.20）
+// 全面淘汰简笔火柴人：基于 9 幅 Netter 级写实解剖彩图 ＋ 医疗级电子量角器 ＋ 水平中文引线实时分色高亮（红=主动发力 / 琥珀=协同稳定 / 蓝=离心拉长）
 (function () {
+  const W = 1000;
+  const H = 562.5;
+
   function escHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -16,6 +18,112 @@
 
   function deg2rad(d) {
     return (d * Math.PI) / 180;
+  }
+
+  // ===================== 公共高颜值渲染积木：真实 Netter 底图 ＋ 实时分色肌肉高亮引线 ＋ 医疗级电子量角器 =====================
+  // pins: [{ id, label, valText, px, py, lx, ly, role: 'prime'|'stab'|'stretch', intensity: 0..1, rx, ry, rot }]
+  function renderNetterSimSvg(cfg) {
+    const { imgSrc, pins = [], hudTitle, hudSub, hudAlert, goniometer, extraSvg = '', dragAxis = 'x' } = cfg;
+
+    const ROLE_COL = {
+      prime: { fill: '#ef4444', stroke: '#dc2626', bg: 'rgba(254,242,242,0.95)', txt: '#991b1b', dot: '#dc2626' },
+      stab: { fill: '#f59e0b', stroke: '#d97706', bg: 'rgba(255,251,235,0.95)', txt: '#92400e', dot: '#d97706' },
+      stretch: { fill: '#38bdf8', stroke: '#0284c7', bg: 'rgba(240,249,255,0.95)', txt: '#075985', dot: '#0284c7' }
+    };
+
+    const defs = pins.map((p, idx) => {
+      const c = (ROLE_COL[p.role] || ROLE_COL.prime).fill;
+      const op = (0.18 + clamp(p.intensity ?? 0.7, 0.1, 1) * 0.42).toFixed(2);
+      return `
+        <radialGradient id="sgl_${idx}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${c}" stop-opacity="${op}"/>
+          <stop offset="65%" stop-color="${c}" stop-opacity="${(Number(op) * 0.36).toFixed(2)}"/>
+          <stop offset="100%" stop-color="${c}" stop-opacity="0"/>
+        </radialGradient>
+      `;
+    }).join('');
+
+    const pinMarkup = pins.map((p, idx) => {
+      const rc = ROLE_COL[p.role] || ROLE_COL.prime;
+      const inten = clamp(p.intensity ?? 0.75, 0.15, 1);
+      const tx = (p.px / 100) * W;
+      const ty = (p.py / 100) * H;
+      const rx = (p.rx || 36) * (0.78 + inten * 0.44);
+      const ry = (p.ry || 46) * (0.78 + inten * 0.44);
+      const rot = p.rot || 0;
+      const ly = (p.ly / 100) * H;
+      const fullTxt = p.valText ? `${p.label} · ${p.valText}` : p.label;
+      const boxW = Math.min(220, Math.max(94, fullTxt.length * 11.4 + 22));
+      const boxH = 26;
+      const targetLx = (p.lx / 100) * W;
+      const goLeft = targetLx < tx;
+      const boxX = goLeft ? Math.max(10, targetLx - boxW) : Math.min(W - boxW - 10, targetLx);
+      const lineEndX = goLeft ? boxX + boxW : boxX;
+      const midX = tx + (lineEndX - tx) * 0.46;
+
+      return `
+        <g class="netter-sim-pin" data-sim-jump-muscle="${escHtml(p.id || '')}" role="button" tabindex="0">
+          <!-- 半透明分色肌肉发力热区（对标参考图 3 柔和着色，不盖掉底层肌纤维！） -->
+          <g transform="translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${rot})">
+            <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#sgl_${idx})"/>
+            <ellipse cx="0" cy="0" rx="${(rx * 0.56).toFixed(1)}" ry="${(ry * 0.56).toFixed(1)}" fill="none" stroke="${rc.stroke}" stroke-width="${(1.1 + inten * 1.4).toFixed(1)}" stroke-dasharray="${p.role === 'stretch' ? '5 3' : ''}" opacity="${(0.45 + inten * 0.5).toFixed(2)}"/>
+          </g>
+          <!-- 白色描边 + 彩色利落水平细引线（对标图 1/3） -->
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${midX.toFixed(1)},${ly.toFixed(1)} ${lineEndX.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="3.6" opacity="0.9"/>
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${midX.toFixed(1)},${ly.toFixed(1)} ${lineEndX.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="${rc.stroke}" stroke-width="${(1.4 + inten * 1.0).toFixed(1)}"/>
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${(4.2 + inten * 2.2).toFixed(1)}" fill="${rc.dot}" stroke="#ffffff" stroke-width="2"/>
+          <!-- 清晰中文标签胶囊 -->
+          <rect x="${boxX.toFixed(1)}" y="${(ly - boxH / 2).toFixed(1)}" width="${boxW.toFixed(1)}" height="${boxH}" rx="13" fill="${rc.bg}" stroke="${rc.stroke}" stroke-width="${(1.1 + inten * 0.7).toFixed(1)}"/>
+          <circle cx="${(boxX + 11).toFixed(1)}" cy="${ly.toFixed(1)}" r="3.8" fill="${rc.dot}"/>
+          <text x="${(boxX + 19).toFixed(1)}" y="${(ly + 4.2).toFixed(1)}" fill="${rc.txt}" font-size="12" font-weight="800">${escHtml(fullTxt)}</text>
+        </g>
+      `;
+    }).join('');
+
+    // 医疗级半透明电子关节量角器仪表盘（Goniometer，替代丑陋火柴棍，精确动态旋转呈现当前关节角度！）
+    let dialHtml = '';
+    if (goniometer) {
+      const { cx = 900, cy = 472, r = 56, angleDeg = 0, minDeg = 0, maxDeg = 180, displayVal = '', subLabel = '', warn = false } = goniometer;
+      const pct = clamp((angleDeg - minDeg) / Math.max(1, maxDeg - minDeg), 0, 1);
+      const startA = -210;
+      const endA = 30;
+      const curA = startA + pct * (endA - startA);
+      const arcPt = (aDeg, rad) => [cx + Math.cos(deg2rad(aDeg)) * rad, cy + Math.sin(deg2rad(aDeg)) * rad];
+      const [sx, sy] = arcPt(startA, r - 9);
+      const [ex, ey] = arcPt(endA, r - 9);
+      const [px, py] = arcPt(curA, r - 9);
+      const [nx, ny] = arcPt(curA, r - 18);
+      const largeArc = (curA - startA) > 180 ? 1 : 0;
+      const col = warn ? '#dc2626' : '#0f766e';
+
+      dialHtml = `
+        <g class="sim-goniometer">
+          <circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="rgba(255,255,255,0.92)" stroke="${warn ? '#f59e0b' : '#cbd5e1'}" stroke-width="1.8"/>
+          <path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r - 9} ${r - 9} 0 1 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+          ${pct > 0.01 ? `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r - 9} ${r - 9} 0 ${largeArc} 1 ${px.toFixed(1)} ${py.toFixed(1)}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` : ''}
+          <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="${col}"/>
+          <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="${col}" font-size="16" font-weight="900">${escHtml(displayVal)}</text>
+          <text x="${cx}" y="${cy + 34}" text-anchor="middle" fill="#475569" font-size="10.2" font-weight="700">${escHtml(subLabel)}</text>
+        </g>
+      `;
+    }
+
+    return `
+      <svg class="sim-svg netter-sim-svg" viewBox="0 0 ${W} ${H}" data-sim-drag="${dragAxis}" xmlns="http://www.w3.org/2000/svg">
+        <defs>${defs}</defs>
+        <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="#fcfbf7"/>
+        <image href="${imgSrc}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+        ${extraSvg}
+        ${pinMarkup}
+        ${dialHtml}
+        <!-- 顶部左上方清爽数据标牌（随副标题字数自适应宽度，绝不超框） -->
+        <rect x="14" y="12" width="${Math.min(540, Math.max(332, Math.max((hudTitle || '').length * 16.5, (hudSub || '').length * 12.2, (hudAlert || '').length * 12.2) + 34)).toFixed(0)}" height="${hudAlert ? 74 : 52}" rx="12" fill="rgba(255,255,255,0.93)" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="26" y="34" fill="#0f172a" font-size="16" font-weight="900">${escHtml(hudTitle)}</text>
+        <text x="26" y="53" fill="#475569" font-size="11.8" font-weight="700">${escHtml(hudSub)}</text>
+        ${hudAlert ? `<text x="26" y="74" fill="#dc2626" font-size="11.6" font-weight="800">${escHtml(hudAlert)}</text>` : ''}
+      </svg>
+    `;
   }
 
   // ===================== 一、206 块全身骨骼 × 639 块全身骨骼肌权威解剖构成总览 =====================
@@ -49,37 +157,27 @@
     ]
   };
 
-  // ===================== 二、8 大全身经典动作实时模拟器定义 =====================
+  // ===================== 二、8 大全身经典动作（Netter 写实彩图实时肌肉高亮版）=====================
   const SCENES = [
     {
       id: 'shoulder_abd',
       icon: '🙋',
-      name: '抬臂上举（肩肱节律）',
+      name: '抬臂上举（肩肱 2:1 节律）',
       short: '抬臂上举',
       min: 0,
       max: 180,
       defaultVal: 115,
       unit: '°',
-      dragHint: '拖动下方滑块或直接上下拖拽画面中的右手腕，观察 0°→180° 抬臂时肌肉与肩胛骨联动！',
+      dragHint: '拖动下方滑块或左右拖拽解剖图，观察 0°→180° 抬臂时肩袖、三角肌、前锯肌与背阔/胸肌实时联动高亮！',
       compute(val) {
         const a = clamp(val, 0, 180);
-        // 肩肱节律 2:1：前 30° 以盂肱关节为主，30° 后每抬 3° 中盂肱占 2°、肩胛骨上回旋占 1°
         const scapRot = a <= 30 ? a * 0.1 : Math.min(60, 3 + (a - 30) * 0.38);
         const ghAngle = a - scapRot;
         const inPainArc = a >= 60 && a <= 120;
-
-        // 坐标计算（正面躯干整体微右移留足左上 HUD 空间，肩关节枢纽 216,104）
-        const sx = 216, sy = 104;
-        const rad = deg2rad(90 - a); // 0° 向下(+90°), 90° 水平向右(0°), 180° 向上(-90°)
-        const ex = sx + Math.cos(rad) * 76;
-        const ey = sy + Math.sin(rad) * 76;
-        const wx = ex + Math.cos(rad - 0.08) * 68;
-        const wy = ey + Math.sin(rad - 0.08) * 68;
-
-        const supraspinatusLoad = a <= 45 ? 95 : Math.max(45, 95 - (a - 45) * 0.35);
-        const deltoidLoad = clamp(a * 1.1, 15, 100);
-        const serratusLoad = a < 30 ? 20 : clamp(20 + (a - 30) * 0.65, 20, 100);
-        const stretchLoad = clamp((a / 180) * 100, 5, 100);
+        const supraLoad = Math.round(a <= 45 ? 95 : Math.max(45, 95 - (a - 45) * 0.35));
+        const deltLoad = Math.round(clamp(a * 1.05, 15, 100));
+        const serrLoad = Math.round(a < 30 ? 20 : clamp(20 + (a - 30) * 0.65, 20, 100));
+        const stretchLoad = Math.round(clamp((a / 180) * 100, 5, 100));
 
         const phase = a < 20
           ? '启动期（0°–20°）：冈上肌率先启动外展，并将肱骨头向内下拉稳定在肩盂中心'
@@ -89,58 +187,23 @@
               ? '高举疼痛弧过渡（90°–140°）：前锯肌 ＋ 上/下斜方肌形成黄金力偶驱动肩胛骨大幅上旋'
               : '完全过顶终末期（140°–180°）：需胸椎微伸展配合，背阔肌与胸大肌被拉至最长！'));
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="y" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 角度参照弧线 -->
-            <path d="M ${sx} ${sy + 72} A 72 72 0 0 0 ${sx} ${sy - 72}" fill="none" class="sim-guide-arc"/>
-            <!-- 疼痛弧 60°-120° 淡橙警告扇形 -->
-            <path d="M ${sx} ${sy} L ${sx + 62} ${sy + 36} A 72 72 0 0 0 ${sx + 62} ${sy - 36} Z" fill="${inPainArc ? 'rgba(245,158,11,0.22)' : 'rgba(245,158,11,0.07)'}"/>
-            <text x="${sx + 76}" y="${sy + 26}" class="sim-mini-txt" fill="#d97706">60°–120° 敏感弧</text>
-
-            <!-- 正面人体骨骼轮廓（固定中轴 x=158） -->
-            <circle cx="158" cy="50" r="22" class="sim-bone-fill"/>
-            <line x1="158" y1="72" x2="158" y2="256" class="sim-bone-line"/>
-            <path d="M116 94 Q158 84 214 98" fill="none" class="sim-bone-thick"/>
-            <path d="M120 104 L196 104 L188 208 L128 208 Z" class="sim-torso-fill"/>
-            <path d="M124 208 C138 226 178 226 192 208 L188 254 L128 254 Z" class="sim-bone-fill"/>
-            <!-- 左臂自然垂落参照 -->
-            <line x1="112" y1="104" x2="100" y2="228" class="sim-bone-thick"/>
-
-            <!-- 动态旋转肩胛骨（展示真实肩肱 2:1 上回旋！） -->
-            <g transform="rotate(${-scapRot.toFixed(1)}, 186, 118)">
-              <path d="M176 102 L210 106 L184 158 Z" class="sim-scapula"/>
-            </g>
-
-            <!-- 🔵 被拉长拮抗肌：背阔肌 & 胸大肌（随抬臂角度拉伸变长发光） -->
-            <path d="M170 196 Q200 158 ${(sx + ex * 0.45) / 1.45} ${(sy + ey * 0.45) / 1.45}" fill="none" stroke="#38bdf8" stroke-width="${(2.5 + stretchLoad * 0.04).toFixed(1)}" stroke-dasharray="5 3" opacity="${(0.35 + stretchLoad * 0.006).toFixed(2)}"/>
-            <path d="M164 118 Q192 112 ${(sx + ex * 0.4) / 1.4} ${(sy + ey * 0.4) / 1.4}" fill="none" stroke="#0284c7" stroke-width="${(2 + stretchLoad * 0.035).toFixed(1)}" stroke-dasharray="4 3" opacity="${(0.3 + stretchLoad * 0.006).toFixed(2)}"/>
-
-            <!-- 🟡 协同稳定肌：前锯肌 & 上下斜方肌力偶 -->
-            <path d="M160 76 L204 98" fill="none" stroke="#eab308" stroke-width="${(2.2 + serratusLoad * 0.035).toFixed(1)}" stroke-linecap="round" opacity="${(0.3 + serratusLoad * 0.007).toFixed(2)}"/>
-            <path d="M186 148 Q206 144 210 124" fill="none" stroke="#f59e0b" stroke-width="${(2.5 + serratusLoad * 0.04).toFixed(1)}" stroke-linecap="round" opacity="${(0.35 + serratusLoad * 0.0065).toFixed(2)}"/>
-
-            <!-- 动态右臂骨骼（肱骨 + 尺桡骨） -->
-            <line x1="${sx}" y1="${sy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${wx.toFixed(1)}" y2="${wy.toFixed(1)}" class="sim-bone-active"/>
-
-            <!-- 🔴 主动发力肌：冈上肌 + 三角肌中束（实时发光加粗！） -->
-            <path d="M180 100 Q202 92 ${(sx + ex * 0.25) / 1.25} ${(sy + ey * 0.25) / 1.25}" fill="none" stroke="#ef4444" stroke-width="${(2.8 + supraspinatusLoad * 0.035).toFixed(1)}" stroke-linecap="round"/>
-            <path d="M${sx - 4} ${sy - 8} Q${((sx + ex) / 2 + 6).toFixed(1)} ${((sy + ey) / 2 - 10).toFixed(1)} ${(sx + (ex - sx) * 0.56).toFixed(1)} ${(sy + (ey - sy) * 0.56).toFixed(1)}" fill="none" stroke="#f97316" stroke-width="${(3 + deltoidLoad * 0.055).toFixed(1)}" stroke-linecap="round"/>
-
-            <!-- 关节枢纽 & 可拖拽手腕手柄 -->
-            <circle cx="${sx}" cy="${sy}" r="6.5" class="sim-joint"/>
-            <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" class="sim-joint"/>
-            <circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="10" class="sim-drag-handle"/>
-            <text x="${wx.toFixed(1)}" y="${(wy + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇅</text>
-
-            <!-- 实时数据 HUD（清爽左侧独立区，零压人头） -->
-            <text x="16" y="28" class="sim-hud-title">总外展：${a}°</text>
-            <text x="16" y="46" class="sim-hud-sub">盂肱关节 ${Math.round(ghAngle)}°</text>
-            <text x="16" y="62" class="sim-hud-sub">肩胛上旋 ${Math.round(scapRot)}°</text>
-            ${inPainArc ? `<rect x="14" y="266" width="124" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b"/><text x="76" y="280.5" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="800">⚠ 肩峰撞击敏感弧</text>` : ''}
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-shoulder-back.jpg',
+          hudTitle: `抬臂外展：${a}°`,
+          hudSub: `盂肱关节 ${Math.round(ghAngle)}° ＋ 肩胛骨上旋 ${Math.round(scapRot)}°`,
+          hudAlert: inPainArc ? '⚠ 当前处于 60°–120° 肩峰下撞击敏感弧！' : '',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: 0, maxDeg: 180, displayVal: `${a}°`, subLabel: `肩胛+${Math.round(scapRot)}°`, warn: inPainArc },
+          pins: [
+            { id: 'deltoid', label: '三角肌中束', valText: `${deltLoad}%`, px: 42.5, py: 42.0, lx: 49, ly: 24, role: 'prime', intensity: deltLoad / 100, rx: 38, ry: 50, rot: 12 },
+            { id: 'supraspinatus', label: '冈上肌启动', valText: `${supraLoad}%`, px: 83.2, py: 38.5, lx: 80, ly: 16, role: 'prime', intensity: supraLoad / 100, rx: 36, ry: 20, rot: -10 },
+            { id: 'serratus-anterior', label: '前锯肌上旋', valText: `${serrLoad}%`, px: 37.5, py: 67.5, lx: 48, ly: 76, role: 'prime', intensity: serrLoad / 100, rx: 28, ry: 44, rot: 22 },
+            { id: 'upper-trapezius', label: '上斜方肌力偶', valText: `${serrLoad}%`, px: 68.5, py: 30.0, lx: 52, ly: 16, role: 'stab', intensity: serrLoad / 100, rx: 34, ry: 24, rot: -20 },
+            { id: 'infraspinatus', label: '冈下肌下压稳定', valText: '护肩袖', px: 84.5, py: 48.0, lx: 81, ly: 32, role: 'stab', intensity: 0.72, rx: 40, ry: 30, rot: -14 },
+            { id: 'pectoralis-minor', label: '胸小肌被拉长', valText: `${stretchLoad}%`, px: 16.5, py: 48.0, lx: 12, ly: 48, role: 'stretch', intensity: stretchLoad / 100, rx: 30, ry: 44, rot: 22 },
+            { id: 'pectoralis-major', label: '胸大肌拉伸', valText: `${stretchLoad}%`, px: 34.5, py: 47.0, lx: 48, ly: 56, role: 'stretch', intensity: stretchLoad / 100, rx: 50, ry: 44, rot: -6 },
+            { id: 'latissimus-dorsi', label: '背阔肌拉伸', valText: `${stretchLoad}%`, px: 64.5, py: 70.0, lx: 50, ly: 86, role: 'stretch', intensity: stretchLoad / 100, rx: 44, ry: 54, rot: -18 }
+          ]
+        });
 
         return {
           svg,
@@ -148,8 +211,8 @@
           metrics: [
             { label: '当前抬臂角度', value: `${a}°`, tone: inPainArc ? 'warn' : 'ok' },
             { label: '肩胛骨上回旋', value: `${Math.round(scapRot)}°`, tone: 'info' },
-            { label: '三角肌发力比', value: `${Math.round(deltoidLoad)}%`, tone: 'hot' },
-            { label: '背阔/胸肌拉伸度', value: `${Math.round(stretchLoad)}%`, tone: 'cool' }
+            { label: '三角肌发力比', value: `${deltLoad}%`, tone: 'hot' },
+            { label: '背阔/胸肌拉伸度', value: `${stretchLoad}%`, tone: 'cool' }
           ],
           prime: [
             { id: 'supraspinatus', name: '冈上肌（0–30°启动核心）' },
@@ -174,76 +237,36 @@
     {
       id: 'neck_phone',
       icon: '📱',
-      name: '低头刷手机（颈椎力线）',
+      name: '低头刷手机（颈椎 5→27kg 负重）',
       short: '低头颈椎',
       min: 0,
       max: 60,
       defaultVal: 45,
       unit: '°',
-      dragHint: '拖动滑块看头颅从 0° 中立低头至 60° 时，重力铅垂线偏移与颈后肌承受负荷暴增至 27 kg！',
+      dragHint: '拖动滑块看头颅从 0° 中立低头至 60° 时，真实头颈肌群如何陷入 27.2 kg 过载拉扯！',
       compute(val) {
         const a = clamp(val, 0, 60);
-        // 经典 Hansraj 生物力学模型：0°=5kg, 15°=12kg, 30°=18kg, 45°=22kg, 60°=27kg
         const loadKg = (5 + a * 0.37).toFixed(1);
-        const rad = deg2rad(a);
-        const cx = 195, cy = 164; // C7-T1 颈胸交界枢纽
-        const neckLen = 58;
-        const hx = cx + Math.sin(rad) * neckLen;
-        const hy = cy - Math.cos(rad) * neckLen;
-        const headCx = hx + Math.sin(rad + 0.15) * 28;
-        const headCy = hy - Math.cos(rad + 0.15) * 28;
         const danger = a >= 30;
         const strainPct = Math.round((a / 60) * 100);
+        const inten = clamp(0.2 + (a / 60) * 0.8, 0.2, 1);
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="x" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 理想侧面重力铅垂线（耳屏→肩峰垂直参考线） -->
-            <line x1="${cx}" y1="26" x2="${cx}" y2="274" stroke="#10b981" stroke-width="1.6" stroke-dasharray="5 4"/>
-            <text x="${cx + 8}" y="38" text-anchor="start" fill="#10b981" font-size="10.5" font-weight="700">理想重力铅垂线</text>
-
-            <!-- 固定侧面胸廓与胸椎 -->
-            <path d="M160 166 C188 156 226 168 234 218 L230 278 L158 278 Z" class="sim-torso-fill"/>
-            <path d="M188 164 Q176 218 184 274" fill="none" class="sim-bone-thick"/>
-            <circle cx="${cx}" cy="${cy}" r="7" fill="${danger ? '#ef4444' : '#0f766e'}"/>
-            <text x="${cx - 14}" y="${cy + 18}" text-anchor="end" class="sim-mini-txt">C7 富贵包受力点</text>
-
-            <!-- 实际头颅重心铅垂线 & 偏移力臂（置顶于胸廓之上，确保标注完整清晰） -->
-            <line x1="${headCx.toFixed(1)}" y1="${headCy.toFixed(1)}" x2="${headCx.toFixed(1)}" y2="262" stroke="${danger ? '#ef4444' : '#f59e0b'}" stroke-width="1.6" stroke-dasharray="3 3"/>
-            ${a > 4 ? `
-              <line x1="${cx}" y1="246" x2="${headCx.toFixed(1)}" y2="246" stroke="#ef4444" stroke-width="2.4"/>
-              <text x="${(headCx + 6).toFixed(1)}" y="250" text-anchor="start" fill="#dc2626" font-size="10.5" font-weight="800">偏移 +${Math.round(a * 0.18)} cm</text>
-            ` : ''}
-
-            <!-- 颈椎动态前倾弧 -->
-            <path d="M${cx} ${cy} Q${((cx + hx) / 2 + a * 0.14).toFixed(1)} ${((cy + hy) / 2).toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" fill="none" class="sim-bone-active"/>
-
-            <!-- 🔴 颈后拉长过载肌群（上斜方肌/头夹肌/肩胛提肌/枕下肌群拼命死拉防掉头！） -->
-            <path d="M174 224 Q174 178 ${(hx - 14).toFixed(1)} ${(hy + 4).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="${(2.6 + strainPct * 0.055).toFixed(1)}" stroke-linecap="round"/>
-
-            <!-- 🔵 颈前缩短紧张肌（胸锁乳突肌 + 胸小肌） -->
-            <path d="M216 176 L${(hx + 8).toFixed(1)} ${(hy + 6).toFixed(1)}" fill="none" stroke="#38bdf8" stroke-width="${(2 + strainPct * 0.03).toFixed(1)}" stroke-dasharray="4 3"/>
-
-            <!-- 动态前倾头颅 -->
-            <g transform="translate(${headCx.toFixed(1)}, ${headCy.toFixed(1)}) rotate(${a})">
-              <ellipse cx="0" cy="0" rx="28" ry="33" class="sim-bone-fill"/>
-              <path d="M24 -6 L33 4 L26 12" fill="none" class="sim-bone-line"/>
-              <circle cx="14" cy="-6" r="3" fill="#64748b"/>
-              <circle cx="-4" cy="4" r="4" fill="#0f766e"/>
-            </g>
-
-            <!-- 手机示意（低头大于 15° 出现） -->
-            ${a >= 15 ? `
-              <rect x="296" y="196" width="12" height="32" rx="3" transform="rotate(-24 302 212)" fill="#334155"/>
-              <line x1="${(headCx + 24).toFixed(1)}" y1="${(headCy + 6).toFixed(1)}" x2="296" y2="204" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
-            ` : ''}
-
-            <!-- 实时负荷警示 HUD -->
-            <text x="18" y="28" class="sim-hud-title">低头角度：${a}°</text>
-            <text x="18" y="48" fill="${danger ? '#dc2626' : '#0f766e'}" font-size="15" font-weight="900">颈椎实时负重：${loadKg} kg</text>
-            <text x="18" y="66" class="sim-hud-sub">${a < 15 ? '✅ 理想力线，肌群能耗最低' : (a < 35 ? '🟡 颈后肌开始离心加班酸僵' : '🚨 相当于脖子上挂 4–5 颗保龄球！')}</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-head-neck.jpg',
+          hudTitle: `低头角度：${a}° · 颈椎负重 ${loadKg} kg`,
+          hudSub: a < 15 ? '✅ 理想耳肩铅垂力线，颈后肌群最省力' : `头颅力臂前移约 +${Math.round(a * 0.18)} cm · 颈后肌过劳度 ${strainPct}%`,
+          hudAlert: danger ? '🚨 相当于脖子上持续挂 4–5 颗保龄球，易生富贵包！' : '',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: 0, maxDeg: 60, displayVal: `${loadKg}kg`, subLabel: `低头 ${a}°`, warn: danger },
+          pins: [
+            { id: 'suboccipitals', label: '枕下肌群代偿仰头', valText: `${strainPct}%`, px: 75.5, py: 36.0, lx: 79, ly: 16, role: 'prime', intensity: inten, rx: 32, ry: 22, rot: -16 },
+            { id: 'levator-scapulae', label: '肩胛提肌离心过劳', valText: `${strainPct}%`, px: 78.6, py: 51.5, lx: 80, ly: 42, role: 'prime', intensity: inten, rx: 22, ry: 52, rot: -12 },
+            { id: 'splenius', label: '头夹肌死拉防掉头', valText: `${loadKg}kg`, px: 69.5, py: 44.5, lx: 50, ly: 34, role: 'prime', intensity: inten, rx: 26, ry: 44, rot: -16 },
+            { id: 'upper-trapezius', label: '上斜方肌僵硬酸紧', valText: `${strainPct}%`, px: 64.5, py: 61.0, lx: 49, ly: 66, role: 'prime', intensity: inten, rx: 40, ry: 34, rot: -24 },
+            { id: 'deep-neck-flexors', label: '深层颈屈肌失活休眠', valText: a > 20 ? '需唤醒' : '托举稳', px: 31.8, py: 65.5, lx: 47, ly: 82, role: 'stab', intensity: a > 20 ? 0.85 : 0.45, rx: 20, ry: 44, rot: 8 },
+            { id: 'scm', label: '胸锁乳突肌前侧短缩', valText: '探颈主凶', px: 26.0, py: 61.0, lx: 12, ly: 62, role: 'stretch', intensity: inten, rx: 24, ry: 60, rot: -24 },
+            { id: 'scalenes', label: '斜角肌卡压臂丛风险', valText: '防手麻', px: 22.5, py: 67.5, lx: 12, ly: 82, role: 'stretch', intensity: inten * 0.85, rx: 22, ry: 42, rot: -14 }
+          ]
+        });
 
         return {
           svg,
@@ -276,71 +299,35 @@
     {
       id: 'squat_chain',
       icon: '🦵',
-      name: '深蹲下肢动力链',
+      name: '深蹲下肢动力链（股四头 × 臀肌）',
       short: '深蹲力链',
       min: 0,
       max: 110,
       defaultVal: 75,
       unit: '°',
-      dragHint: '拖动屈膝深度（0° 直立 → 110° 深蹲），观察重心铅垂线始终锚定足中，股四头、臀大肌与核心协同！',
+      dragHint: '拖动屈膝深度（0°→110°），在真实下肢解剖图上观察股四头肌、VMO、臀大肌与臀中肌如何协同发力！',
       compute(val) {
         const depth = clamp(val, 0, 110);
         const t = depth / 110;
-        // 侧面右向深蹲动力学模型（脚踝锚定 215, 252）
-        const ax = 218, ay = 252;
-        const shinAng = deg2rad(88 - t * 24); // 胫骨前倾（踝背屈）
-        const kx = ax + Math.cos(shinAng) * 76;
-        const ky = ay - Math.sin(shinAng) * 76;
-        const thighAng = deg2rad(92 + t * 92); // 大腿向后下方折叠
-        const hx = kx + Math.cos(thighAng) * 78;
-        const hy = ky - Math.sin(thighAng) * 78;
-        const trunkAng = deg2rad(88 - t * 34); // 躯干挺直前倾与胫骨平行！
-        const sx = hx + Math.cos(trunkAng) * 84;
-        const sy = hy - Math.sin(trunkAng) * 84;
         const quadLoad = Math.round(15 + t * 85);
         const gluteLoad = Math.round(10 + Math.pow(t, 1.15) * 90);
         const ankleDorsi = Math.round(t * 26);
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="y" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 地面线 & 足中重心铅垂线（深蹲核心力线！） -->
-            <line x1="80" y1="264" x2="350" y2="264" class="sim-bone-line"/>
-            <line x1="${ax + 12}" y1="24" x2="${ax + 12}" y2="266" stroke="#10b981" stroke-width="1.6" stroke-dasharray="5 4"/>
-            <text x="${ax + 18}" y="38" fill="#10b981" font-size="10.5" font-weight="700">重心铅垂线（锚定足中）</text>
-
-            <!-- 足底骨架 -->
-            <path d="M${ax - 12} 262 L${ax + 44} 262 L${ax + 34} 250 L${ax} 250 Z" class="sim-bone-fill"/>
-
-            <!-- 🔵 被拉长离心控制肌：臀大肌后弧 + 比目鱼肌/跟腱 -->
-            <path d="M${(hx - 14).toFixed(1)} ${(hy - 4).toFixed(1)} Q${((hx + kx) / 2 - 14).toFixed(1)} ${((hy + ky) / 2 + 10).toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}" fill="none" stroke="#38bdf8" stroke-width="${(2.5 + t * 3.5).toFixed(1)}" stroke-dasharray="5 3"/>
-            <path d="M${(kx - 8).toFixed(1)} ${(ky + 8).toFixed(1)} L${ax - 6} ${ay}" fill="none" stroke="#0284c7" stroke-width="${(2 + t * 3).toFixed(1)}" stroke-dasharray="4 3"/>
-
-            <!-- 🟡 稳定核心筒（腹横肌/多裂肌锁稳腰椎不塌不弓） -->
-            <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#eab308" stroke-width="11" stroke-linecap="round" opacity="0.28"/>
-
-            <!-- 动态下肢与脊柱骨骼 -->
-            <line x1="${ax}" y1="${ay}" x2="${kx.toFixed(1)}" y2="${ky.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${kx.toFixed(1)}" y1="${ky.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" class="sim-bone-active"/>
-            <circle cx="${(sx + Math.cos(trunkAng) * 20).toFixed(1)}" cy="${(sy - Math.sin(trunkAng) * 20).toFixed(1)}" r="15" class="sim-bone-fill"/>
-            <!-- 前伸平衡手臂 -->
-            <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(sx + 56).toFixed(1)}" y2="${(sy + 8).toFixed(1)}" class="sim-bone-thick"/>
-
-            <!-- 🔴 主动发力肌：股四头肌前侧 + 臀大肌伸髋引擎 -->
-            <path d="M${(hx + 6).toFixed(1)} ${(hy - 4).toFixed(1)} Q${((hx + kx) / 2 + 12).toFixed(1)} ${((hy + ky) / 2 - 12).toFixed(1)} ${(kx + 4).toFixed(1)} ${(ky - 4).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="${(3 + quadLoad * 0.05).toFixed(1)}" stroke-linecap="round"/>
-            <path d="M${(hx - 10).toFixed(1)} ${(hy - 12).toFixed(1)} Q${(hx - 18).toFixed(1)} ${(hy + 8).toFixed(1)} ${((hx + kx) / 2 - 4).toFixed(1)} ${((hy + ky) / 2 + 6).toFixed(1)}" fill="none" stroke="#f97316" stroke-width="${(3 + gluteLoad * 0.05).toFixed(1)}" stroke-linecap="round"/>
-
-            <!-- 关节枢纽 & 髋部拖拽点 -->
-            <circle cx="${ax}" cy="${ay}" r="5.5" class="sim-joint"/>
-            <circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="6" class="sim-joint"/>
-            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="9.5" class="sim-drag-handle"/>
-            <text x="${hx.toFixed(1)}" y="${(hy + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇅</text>
-
-            <text x="18" y="28" class="sim-hud-title">屈膝深度：${depth}°</text>
-            <text x="18" y="46" class="sim-hud-sub">踝背屈 ${ankleDorsi}° · 躯干与小腿平行</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-hip-thigh.jpg',
+          hudTitle: `深蹲屈膝深度：${depth}°`,
+          hudSub: `股四头肌 ${quadLoad}% · 臀大肌 ${gluteLoad}% · 需踝背屈 ${ankleDorsi}°`,
+          hudAlert: ankleDorsi > 20 ? '💡 深度需 ≥20° 踝背屈，脚踝卡死会导致腰椎代偿圆背！' : '',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: depth, minDeg: 0, maxDeg: 110, displayVal: `${depth}°`, subLabel: `臀募集 ${gluteLoad}%`, warn: false },
+          pins: [
+            { id: 'rectus-femoris', label: '股四头肌控降伸膝', valText: `${quadLoad}%`, px: 15.5, py: 56.0, lx: 11, ly: 52, role: 'prime', intensity: quadLoad / 100, rx: 32, ry: 76, rot: 4 },
+            { id: 'vastus-medialis-obliquus', label: '股内侧斜肌 VMO', valText: '稳髌骨', px: 20.5, py: 71.0, lx: 46, ly: 76, role: 'prime', intensity: quadLoad / 100, rx: 24, ry: 34, rot: 14 },
+            { id: 'gluteus-maximus', label: '臀大肌伸髋引擎', valText: `${gluteLoad}%`, px: 66.5, py: 31.0, lx: 50, ly: 32, role: 'prime', intensity: gluteLoad / 100, rx: 56, ry: 54, rot: -12 },
+            { id: 'gluteus-medius', label: '臀中肌防膝内扣', valText: '外旋锁膝', px: 84.0, py: 17.5, lx: 80, ly: 16, role: 'stab', intensity: 0.45 + t * 0.55, rx: 38, ry: 28, rot: -8 },
+            { id: 'hip-adductors', label: '内收肌协同伸髋', valText: `${Math.round(25 + t * 65)}%`, px: 21.5, py: 47.0, lx: 46, ly: 48, role: 'stab', intensity: 0.35 + t * 0.5, rx: 28, ry: 56, rot: -12 },
+            { id: 'biceps-femoris', label: '腘绳肌协同拉长', valText: '后链稳膝', px: 62.5, py: 58.0, lx: 50, ly: 66, role: 'stretch', intensity: 0.3 + t * 0.65, rx: 26, ry: 68, rot: 6 }
+          ]
+        });
 
         return {
           svg,
@@ -373,63 +360,35 @@
     {
       id: 'hip_hinge',
       icon: '🙇',
-      name: '弯腰护脊（髋铰链力学）',
+      name: '弯腰护脊（髋铰链 vs 弓腰腰压）',
       short: '弯腰护脊',
       min: 0,
       max: 85,
       defaultVal: 55,
       unit: '°',
-      dragHint: '拖动躯干前屈角（0°→85°），实时对比髋铰链直背发力如何让臀腿扛起负荷、保护 L4/L5 椎间盘！',
+      dragHint: '拖动躯干前倾角度（0°→85°），观察直背髋铰链如何用竖脊肌、多裂肌、腹横肌与臀大肌守住 L4/L5 椎间盘！',
       compute(val) {
         const a = clamp(val, 0, 85);
         const t = a / 85;
-        const ax = 200, ay = 252;
-        const kx = ax + 8;
-        const ky = ay - 76;
-        const hx = kx - 12 - t * 34; // 屁股主动向后推！
-        const hy = ky - 74 + t * 14;
-        const rad = deg2rad(90 - a);
-        const sx = hx + Math.cos(rad) * 86;
-        const sy = hy - Math.sin(rad) * 86;
-        const discGood = Math.round(100 + t * 55); // 髋铰链直背可控内压
-        const discBad = Math.round(100 + t * 165); // 对比：弓腰直腿弯腰飙至 265%！
+        const discGood = Math.round(100 + t * 55);
+        const discBad = Math.round(100 + t * 165);
         const hamStretch = Math.round(15 + t * 85);
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="y" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <line x1="70" y1="264" x2="350" y2="264" class="sim-bone-line"/>
-            <!-- 髋部后推方向绿色引导箭 -->
-            <line x1="${(hx - 14).toFixed(1)}" y1="${hy.toFixed(1)}" x2="${(hx - 48).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#10b981" stroke-width="2.2" stroke-dasharray="3 3"/>
-            <text x="${(hx - 52).toFixed(1)}" y="${(hy + 4).toFixed(1)}" text-anchor="end" fill="#10b981" font-size="10.5" font-weight="800">← 屈髋向后推臀</text>
-
-            <!-- 🔵 腘绳肌 & 臀大肌离心拉长蓄能（后表链！） -->
-            <path d="M${(hx - 6).toFixed(1)} ${(hy + 8).toFixed(1)} L${(kx - 10).toFixed(1)} ${ky}" fill="none" stroke="#38bdf8" stroke-width="${(3 + t * 4.5).toFixed(1)}" stroke-dasharray="5 3"/>
-
-            <!-- 🟡 脊柱中立木棍参照线（头-胸-骶三点一线！） -->
-            <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${(sx + Math.cos(rad) * 26).toFixed(1)}" y2="${(sy - Math.sin(rad) * 26).toFixed(1)}" stroke="#10b981" stroke-width="2" stroke-dasharray="4 3"/>
-
-            <!-- 动态骨骼 -->
-            <line x1="${ax}" y1="${ay}" x2="${kx}" y2="${ky}" class="sim-bone-active"/>
-            <line x1="${kx}" y1="${ky}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" class="sim-bone-active"/>
-            <circle cx="${(sx + Math.cos(rad) * 20).toFixed(1)}" cy="${(sy - Math.sin(rad) * 20).toFixed(1)}" r="15" class="sim-bone-fill"/>
-            <!-- 下垂搬物手臂紧贴大腿前侧 -->
-            <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${Math.min(242, sy + 92).toFixed(1)}" class="sim-bone-thick"/>
-            <rect x="${(sx - 6).toFixed(1)}" y="${Math.min(238, sy + 88).toFixed(1)}" width="24" height="20" rx="4" fill="#0284c7" opacity="0.85"/>
-
-            <!-- 🔴 主动发力：竖脊肌等长保护 + 臀大肌后链推起 -->
-            <path d="M${(hx - 4).toFixed(1)} ${(hy - 8).toFixed(1)} L${(sx - 4).toFixed(1)} ${(sy - 8).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="${(3 + t * 4).toFixed(1)}" stroke-linecap="round"/>
-
-            <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6.5" class="sim-joint"/>
-            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9.5" class="sim-drag-handle"/>
-            <text x="${sx.toFixed(1)}" y="${(sy + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇅</text>
-
-            <text x="18" y="28" class="sim-hud-title">髋铰链前倾：${a}°</text>
-            <text x="18" y="46" fill="#059669" font-size="12.5" font-weight="800">✅ 直背髋铰链腰压：${discGood}%</text>
-            <text x="18" y="64" fill="#dc2626" font-size="11.5" font-weight="700">❌ 若直腿弓腰弯背：飙升至 ${discBad}%！</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-core-spine.jpg',
+          hudTitle: `髋铰链前倾：${a}°`,
+          hudSub: `✅ 直背髋铰链腰压 ${discGood}%  vs  ❌ 若直腿弓腰飙至 ${discBad}%`,
+          hudAlert: t > 0.55 ? '🛡 核心铁律：向后推臀＋重物贴大腿，腰椎仅做中立等长承托！' : '',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: 0, maxDeg: 85, displayVal: `${discGood}%`, subLabel: `对比弓腰${discBad}%`, warn: t > 0.7 },
+          pins: [
+            { id: 'erector-spinae', label: '竖脊肌等长抗圆背', valText: `${Math.round(30 + t * 70)}%`, px: 79.8, py: 31.5, lx: 80, ly: 20, role: 'prime', intensity: 0.3 + t * 0.7, rx: 28, ry: 76, rot: -4 },
+            { id: 'lumbar-multifidus', label: '腰部多裂肌锁椎体', valText: '节段护盘', px: 76.0, py: 50.0, lx: 80, ly: 42, role: 'prime', intensity: 0.35 + t * 0.65, rx: 24, ry: 58, rot: 0 },
+            { id: 'gluteus-maximus', label: '臀大肌伸髋主力', valText: `${Math.round(20 + t * 80)}%`, px: 64.5, py: 72.0, lx: 50, ly: 76, role: 'prime', intensity: 0.25 + t * 0.75, rx: 56, ry: 58, rot: -12 },
+            { id: 'transversus-abdominis', label: '腹横肌 360° 腹内压', valText: '天然护腰', px: 36.5, py: 44.0, lx: 46, ly: 42, role: 'stab', intensity: 0.4 + t * 0.55, rx: 38, ry: 46, rot: 0 },
+            { id: 'diaphragm', label: '膈肌吸气增稳核心', valText: '圆柱盖顶', px: 30.5, py: 29.0, lx: 45, ly: 22, role: 'stab', intensity: 0.55, rx: 42, ry: 26, rot: 12 },
+            { id: 'quadratus-lumborum', label: '腰方肌双侧均衡', valText: '防单侧闪腰', px: 82.5, py: 47.5, lx: 81, ly: 64, role: 'stretch', intensity: 0.3 + t * 0.5, rx: 28, ry: 44, rot: -8 }
+          ]
+        });
 
         return {
           svg,
@@ -462,95 +421,89 @@
     {
       id: 'gait_cycle',
       icon: '🚶',
-      name: '正常步态周期（8 时相）',
+      name: '正常步态周期（全身肌肉接力）',
       short: '动态步态',
       min: 0,
       max: 100,
       defaultVal: 18,
       unit: '%',
-      dragHint: '拖动 0%→100% 步态周期滑块（或点自动播放），看每走一步到底是哪几块肌肉接力工作！',
+      dragHint: '拖动 0%→100% 步态周期（或点自动演示），在全身写实解剖图上实时看走每一步哪几块肌肉接力亮起！',
       compute(val) {
         const p = clamp(val, 0, 100);
         const rad = (p / 100) * Math.PI * 2;
-        const hx = 210, hy = 136;
-        // 右腿（实色主观测腿）与左腿（浅色对侧参考腿）正弦步态运动学近似
-        const rHip = Math.sin(rad + 0.9) * 26;
-        const rKnee = Math.max(0, -Math.cos(rad - 0.5) * 52 + 12);
-        const lHip = Math.sin(rad + 0.9 + Math.PI) * 26;
-        const lKnee = Math.max(0, -Math.cos(rad - 0.5 + Math.PI) * 52 + 12);
+        const rHip = Math.round(Math.sin(rad + 0.9) * 26);
+        const rKnee = Math.round(Math.max(0, -Math.cos(rad - 0.5) * 52 + 12));
 
-        const rkx = hx + Math.sin(deg2rad(rHip)) * 66;
-        const rky = hy + Math.cos(deg2rad(rHip)) * 66;
-        const rax = rkx + Math.sin(deg2rad(rHip - rKnee)) * 64;
-        const ray = rky + Math.cos(deg2rad(rHip - rKnee)) * 64;
-
-        const lkx = hx + Math.sin(deg2rad(lHip)) * 66;
-        const lky = hy + Math.cos(deg2rad(lHip)) * 66;
-        const lax = lkx + Math.sin(deg2rad(lHip - lKnee)) * 64;
-        const lay = lky + Math.cos(deg2rad(lHip - lKnee)) * 64;
-
-        let phaseName = '', phaseDesc = '', activePrime = [], activeStab = [], activeStretch = [];
+        let phaseName = '', phaseDesc = '', activePrime = [], activeStab = [], activeStretch = [], pins = [];
         if (p < 12) {
           phaseName = '① 初次触地 & 承重反应（0–12%）';
           phaseDesc = '右脚跟刚落地刹那：胫骨前肌离心防拍脚，股四头肌微屈缓震，臀中肌强力启动锁骨盆！';
           activePrime = [{ id: 'tibialis-anterior', name: '胫骨前肌（离心防拍脚）' }, { id: 'rectus-femoris', name: '股四头肌（微屈吸震）' }];
           activeStab = [{ id: 'gluteus-medius', name: '臀中肌（锁住对侧骨盆不下坠）' }, { id: 'gluteus-maximus', name: '臀大肌（防躯干前冲）' }];
           activeStretch = [{ id: 'gastrocnemius', name: '小腿三头肌（准备承重拉长）' }];
+          pins = [
+            { id: 'tibialis-anterior', label: '胫骨前肌离心防拍脚', valText: '峰值', px: 29.3, py: 78.5, lx: 18, ly: 78, role: 'prime', intensity: 1, rx: 18, ry: 44 },
+            { id: 'rectus-femoris', label: '股四头肌微屈吸震', valText: '主动', px: 29.6, py: 58.0, lx: 18, ly: 58, role: 'prime', intensity: 0.9, rx: 22, ry: 52 },
+            { id: 'gluteus-maximus', label: '臀大/中肌锁骨盆', valText: '稳定', px: 64.5, py: 50.0, lx: 80, ly: 48, role: 'stab', intensity: 0.85, rx: 32, ry: 34 },
+            { id: 'gastrocnemius', label: '小腿三头肌预拉长', valText: '缓冲', px: 63.8, py: 76.5, lx: 80, ly: 74, role: 'stretch', intensity: 0.65, rx: 22, ry: 40 }
+          ];
         } else if (p < 35) {
           phaseName = '② 支撑中期（12–35%）';
           phaseDesc = '单腿承重黄金期：臀中肌达全周期发力峰值稳住骨盆，比目鱼肌控制胫骨前移速度！';
           activePrime = [{ id: 'gluteus-medius', name: '臀中肌（单腿稳盆总司令）' }, { id: 'soleus', name: '比目鱼肌（控胫骨前倾）' }];
           activeStab = [{ id: 'tibialis-posterior', name: '胫骨后肌（托稳足弓不塌）' }, { id: 'transversus-abdominis', name: '腹横肌（躯干中立）' }];
           activeStretch = [{ id: 'iliopsoas', name: '髂腰肌（随伸髋开始拉长）' }];
+          pins = [
+            { id: 'gluteus-medius', label: '臀中肌单腿稳骨盆', valText: '全周期峰值', px: 64.5, py: 46.5, lx: 80, ly: 42, role: 'prime', intensity: 1, rx: 34, ry: 30 },
+            { id: 'soleus', label: '比目鱼肌控胫骨前倾', valText: '主力', px: 63.8, py: 79.0, lx: 80, ly: 74, role: 'prime', intensity: 0.92, rx: 22, ry: 42 },
+            { id: 'transversus-abdominis', label: '核心腹壁稳定躯干', valText: '中立', px: 31.8, py: 36.2, lx: 18, ly: 38, role: 'stab', intensity: 0.75, rx: 24, ry: 36 },
+            { id: 'iliopsoas', label: '髂腰肌随伸髋拉长', valText: '蓄能', px: 31.2, py: 49.0, lx: 18, ly: 56, role: 'stretch', intensity: 0.7, rx: 22, ry: 32 }
+          ];
         } else if (p < 62) {
           phaseName = '③ 支撑末期 & 蹬离推进（35–62%）';
           phaseDesc = '脚跟离地蹬地加速：腓肠肌与比目鱼肌爆发推进，足底绞盘机制锁紧足弓，髂腰肌拉满蓄势！';
           activePrime = [{ id: 'gastrocnemius', name: '腓肠肌（爆发蹬离地面）' }, { id: 'soleus', name: '比目鱼肌（强力跖屈推进）' }];
           activeStab = [{ id: 'plantar-intrinsics-fascia', name: '足底筋膜（大脚趾背伸锁足弓）' }, { id: 'gluteus-maximus', name: '臀大肌（完成髋伸展）' }];
           activeStretch = [{ id: 'iliopsoas', name: '髂腰肌（伸髋拉满准备弹回）' }];
+          pins = [
+            { id: 'gastrocnemius', label: '腓肠/比目鱼爆发蹬地', valText: '推进 100%', px: 63.8, py: 76.5, lx: 80, ly: 72, role: 'prime', intensity: 1, rx: 26, ry: 46 },
+            { id: 'plantar-intrinsics-fascia', label: '足底绞盘锁紧足弓', valText: '刚性杠杆', px: 64.2, py: 88.5, lx: 80, ly: 86, role: 'stab', intensity: 0.9, rx: 20, ry: 18 },
+            { id: 'gluteus-maximus', label: '臀大肌完成终末伸髋', valText: '协同', px: 64.5, py: 50.0, lx: 80, ly: 48, role: 'stab', intensity: 0.78, rx: 32, ry: 34 },
+            { id: 'iliopsoas', label: '髂腰肌拉至最长蓄势', valText: '弹性回弹', px: 31.2, py: 49.0, lx: 18, ly: 52, role: 'stretch', intensity: 0.95, rx: 24, ry: 34 }
+          ];
         } else if (p < 85) {
           phaseName = '④ 摆动初/中期（62–85%）';
           phaseDesc = '右腿离地向前摆动：髂腰肌屈髋提腿、胫骨前肌背屈勾脚防脚尖扫地拖行！';
           activePrime = [{ id: 'iliopsoas', name: '髂腰肌（核心屈髋提腿）' }, { id: 'tibialis-anterior', name: '胫骨前肌（勾脚尖防垂足拖地）' }];
           activeStab = [{ id: 'rectus-abdominis', name: '腹肌群（锚定骨盆防前倾）' }];
           activeStretch = [{ id: 'gluteus-maximus', name: '臀大肌（摆动前屈拉长）' }];
+          pins = [
+            { id: 'iliopsoas', label: '髂腰肌主动屈髋提腿', valText: '主力摆腿', px: 31.2, py: 49.0, lx: 18, ly: 50, role: 'prime', intensity: 1, rx: 24, ry: 36 },
+            { id: 'tibialis-anterior', label: '胫骨前肌勾脚防拖地', valText: '防垂足', px: 29.3, py: 78.5, lx: 18, ly: 78, role: 'prime', intensity: 0.92, rx: 18, ry: 44 },
+            { id: 'rectus-abdominis', label: '腹直肌锚定骨盆', valText: '稳核心', px: 31.8, py: 36.2, lx: 18, ly: 34, role: 'stab', intensity: 0.75, rx: 22, ry: 38 },
+            { id: 'gluteus-maximus', label: '臀大肌被动拉长', valText: '放松', px: 64.5, py: 50.0, lx: 80, ly: 50, role: 'stretch', intensity: 0.7, rx: 32, ry: 34 }
+          ];
         } else {
           phaseName = '⑤ 摆动末期减速（85–100%）';
           phaseDesc = '脚跟即将再次着地：腘绳肌强力离心刹车减速防膝过伸，股四头肌准备伸膝触地！';
           activePrime = [{ id: 'biceps-femoris', name: '腘绳肌（离心急刹车防拉伤）' }, { id: 'tibialis-anterior', name: '胫骨前肌（保持足跟先落地）' }];
           activeStab = [{ id: 'gluteus-maximus', name: '臀大肌（预激活准备承重）' }];
           activeStretch = [{ id: 'biceps-femoris', name: '腘绳肌（全步态最大拉伸位！）' }];
+          pins = [
+            { id: 'biceps-femoris', label: '腘绳肌离心急刹车', valText: '高发拉伤点', px: 64.4, py: 62.5, lx: 80, ly: 62, role: 'prime', intensity: 1, rx: 26, ry: 56 },
+            { id: 'tibialis-anterior', label: '胫骨前肌准备足跟落地', valText: '勾脚', px: 29.3, py: 78.5, lx: 18, ly: 78, role: 'prime', intensity: 0.85, rx: 18, ry: 44 },
+            { id: 'gluteus-maximus', label: '臀大肌预激活承重', valText: '备战', px: 64.5, py: 50.0, lx: 80, ly: 44, role: 'stab', intensity: 0.72, rx: 32, ry: 34 },
+            { id: 'rectus-femoris', label: '股四头肌伸膝就位', valText: '迎地', px: 29.6, py: 58.0, lx: 18, ly: 56, role: 'stab', intensity: 0.7, rx: 22, ry: 50 }
+          ];
         }
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="x" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <line x1="60" y1="268" x2="360" y2="268" class="sim-bone-line"/>
-            <!-- 躯干与头颅 -->
-            <circle cx="${hx + 2}" cy="46" r="16" class="sim-bone-fill"/>
-            <line x1="${hx}" y1="62" x2="${hx}" y2="${hy}" class="sim-bone-thick"/>
-            <!-- 对侧左腿（浅色参照） -->
-            <line x1="${hx}" y1="${hy}" x2="${lkx.toFixed(1)}" y2="${lky.toFixed(1)}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
-            <line x1="${lkx.toFixed(1)}" y1="${lky.toFixed(1)}" x2="${lax.toFixed(1)}" y2="${lay.toFixed(1)}" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" opacity="0.45"/>
-            <!-- 对侧摆臂 -->
-            <line x1="${hx}" y1="74" x2="${(hx - Math.sin(deg2rad(rHip)) * 46).toFixed(1)}" y2="${(74 + 54).toFixed(1)}" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
-            <!-- 主观测右腿骨骼 -->
-            <line x1="${hx}" y1="${hy}" x2="${rkx.toFixed(1)}" y2="${rky.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${rkx.toFixed(1)}" y1="${rky.toFixed(1)}" x2="${rax.toFixed(1)}" y2="${ray.toFixed(1)}" class="sim-bone-active"/>
-            <line x1="${rax.toFixed(1)}" y1="${ray.toFixed(1)}" x2="${(rax + 22).toFixed(1)}" y2="${(ray + 4).toFixed(1)}" class="sim-bone-active"/>
-            <!-- 高亮当前相主力肌 -->
-            <path d="M${hx} ${hy} L${rkx.toFixed(1)} ${rky.toFixed(1)}" stroke="${p < 35 || p >= 85 ? '#ef4444' : '#f97316'}" stroke-width="9" stroke-linecap="round" opacity="0.32"/>
-            <path d="M${rkx.toFixed(1)} ${rky.toFixed(1)} L${rax.toFixed(1)} ${ray.toFixed(1)}" stroke="${p >= 35 && p < 62 ? '#ef4444' : '#38bdf8'}" stroke-width="8" stroke-linecap="round" opacity="0.32"/>
-
-            <circle cx="${hx}" cy="${hy}" r="6.5" class="sim-joint"/>
-            <circle cx="${rkx.toFixed(1)}" cy="${rky.toFixed(1)}" r="5.5" class="sim-joint"/>
-            <circle cx="${rax.toFixed(1)}" cy="${ray.toFixed(1)}" r="9" class="sim-drag-handle"/>
-            <text x="${rax.toFixed(1)}" y="${(ray + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇄</text>
-
-            <text x="18" y="28" class="sim-hud-title">步态进度：${p}%</text>
-            <text x="18" y="46" class="sim-hud-sub">${p < 62 ? '支撑相（占 60%）' : '摆动相（占 40%）'}</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/west-anatomy-musculoskeletal.jpg',
+          hudTitle: `步态进度：${p}%（${p < 62 ? '支撑相 60%' : '摆动相 40%'}）`,
+          hudSub: phaseName,
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: p, minDeg: 0, maxDeg: 100, displayVal: `${p}%`, subLabel: p < 62 ? '支撑承重' : '离地摆动', warn: false },
+          pins
+        });
 
         return {
           svg,
@@ -558,8 +511,8 @@
           metrics: [
             { label: '当前周期进度', value: `${p}%`, tone: 'info' },
             { label: '所处大时相', value: p < 62 ? '支撑承重相' : '离地摆动相', tone: p < 62 ? 'ok' : 'warn' },
-            { label: '右髋屈伸角', value: `${Math.round(rHip)}°`, tone: 'hot' },
-            { label: '右膝屈曲角', value: `${Math.round(rKnee)}°`, tone: 'cool' }
+            { label: '右髋屈伸角', value: `${rHip}°`, tone: 'hot' },
+            { label: '右膝屈曲角', value: `${rKnee}°`, tone: 'cool' }
           ],
           prime: activePrime,
           stabilizers: activeStab,
@@ -572,55 +525,36 @@
     {
       id: 'elbow_curl',
       icon: '💪',
-      name: '屈肘弯举（主动 vs 拮抗）',
+      name: '屈肘弯举（主动 vs 拮抗交互抑制）',
       short: '屈肘拮抗',
       min: 0,
       max: 135,
       defaultVal: 90,
       unit: '°',
-      dragHint: '拖动屈肘角度（0° 伸直 → 135° 屈肘），直观观察神经“交互抑制”：肱二头缩短鼓起时，肱三头同步拉长放松！',
+      dragHint: '拖动屈肘角度（0°→135°），对照教科书级前后上臂解剖图，观察肱二头缩短鼓起时肱三头同步拉长！',
       compute(val) {
         const a = clamp(val, 0, 135);
         const t = a / 135;
-        const sx = 180, sy = 64;
-        const ex = 180, ey = 176;
-        const rad = deg2rad(90 - a);
-        const wx = ex + Math.cos(rad) * 102;
-        const wy = ey + Math.sin(rad) * 102;
-        // 90° 时前臂水平，重力力臂达到最大 100%！
         const torquePct = Math.round(Math.sin(deg2rad(a)) * 100);
-        const bulge = 12 + t * 14;
+        const isPeak = a >= 75 && a <= 105;
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="y" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 固定肱骨 -->
-            <circle cx="${sx}" cy="${sy}" r="14" class="sim-bone-fill"/>
-            <line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" class="sim-bone-active"/>
-            <!-- 动态尺桡骨 -->
-            <line x1="${ex}" y1="${ey}" x2="${wx.toFixed(1)}" y2="${wy.toFixed(1)}" class="sim-bone-active"/>
-            <!-- 哑铃负重与向下重力矢量箭 -->
-            <circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="12" fill="#334155"/>
-            <line x1="${wx.toFixed(1)}" y1="${(wy + 12).toFixed(1)}" x2="${wx.toFixed(1)}" y2="${(wy + 54).toFixed(1)}" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="4 3"/>
-
-            <!-- 🔴 主动肌：肱二头肌（随屈肘缩短变鼓变亮！） -->
-            <path d="M${sx + 8} ${sy + 14} Q${sx + 10 + bulge} ${(sy + ey) / 2} ${(ex + (wx - ex) * 0.24).toFixed(1)} ${(ey + (wy - ey) * 0.24).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="${(6 + t * 8).toFixed(1)}" stroke-linecap="round"/>
-
-            <!-- 🔵 拮抗肌：肱三头肌（神经交互抑制同步拉长变细！） -->
-            <path d="M${sx - 10} ${sy + 14} Q${sx - 18 + t * 5} ${(sy + ey) / 2} ${ex - 8} ${ey + 6}" fill="none" stroke="#38bdf8" stroke-width="${(8 - t * 4).toFixed(1)}" stroke-dasharray="5 3" stroke-linecap="round"/>
-
-            <circle cx="${ex}" cy="${ey}" r="7" class="sim-joint"/>
-            <circle cx="${wx.toFixed(1)}" cy="${wy.toFixed(1)}" r="9.5" class="sim-drag-handle"/>
-            <text x="${wx.toFixed(1)}" y="${(wy + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇅</text>
-
-            <text x="18" y="28" class="sim-hud-title">屈肘角度：${a}°</text>
-            <text x="18" y="46" class="sim-hud-sub">重力阻力矩：${torquePct}%（90°最大）</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-arm-forearm.jpg',
+          hudTitle: `屈肘角度：${a}° · 阻力力矩 ${torquePct}%`,
+          hudSub: isPeak ? '🔥 90° 峰值力矩区：前臂水平，肱二头肌承受 100% 最大机械张力！' : '神经交互抑制：主动肌收缩时，脊髓自动关低拮抗肌张力',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: 0, maxDeg: 135, displayVal: `${torquePct}%`, subLabel: `屈肘 ${a}°`, warn: isPeak },
+          pins: [
+            { id: 'biceps-brachii', label: '肱二头肌向心缩短', valText: `力矩 ${torquePct}%`, px: 24.0, py: 32.0, lx: 10, ly: 28, role: 'prime', intensity: clamp(0.25 + torquePct / 130, 0.25, 1), rx: 24, ry: 56, rot: 10 },
+            { id: 'brachialis-coracobrachialis', label: '肱肌纯屈肘主力', valText: `${Math.round(30 + t * 70)}%`, px: 25.8, py: 41.0, lx: 34, ly: 42, role: 'prime', intensity: 0.3 + t * 0.7, rx: 22, ry: 38, rot: 10 },
+            { id: 'brachioradialis', label: '肱桡肌中立位协同', valText: '协同稳定', px: 19.5, py: 52.0, lx: 10, ly: 54, role: 'stab', intensity: 0.5 + t * 0.4, rx: 18, ry: 46, rot: 14 },
+            { id: 'wrist-flexors', label: '屈腕肌锁稳手腕', valText: '防折腕', px: 22.2, py: 56.5, lx: 10, ly: 72, role: 'stab', intensity: 0.55, rx: 20, ry: 48, rot: 16 },
+            { id: 'triceps-brachii', label: '肱三头肌拮抗拉长', valText: `交互抑制 ${Math.round(t * 100)}%`, px: 48.6, py: 31.0, lx: 58, ly: 30, role: 'stretch', intensity: 0.25 + t * 0.75, rx: 26, ry: 60, rot: -4 }
+          ]
+        });
 
         return {
           svg,
-          phase: a < 30 ? '低角伸直位：肱二头肌处于拉长位、重力力臂最小；肱肌与肱桡肌协助启动屈肘。' : (a >= 75 && a <= 105 ? '90° 峰值力矩区：前臂水平与重力线垂直，肱二头肌承受 100% 最大机械张力！' : '顶峰收缩位：肱二头肌缩短鼓起至极限，脊髓同步向拮抗肌肱三头肌发送抑制信号使其放松！'),
+          phase: a < 30 ? '低角伸直位：肱二头肌处于拉长位、重力力臂最小；肱肌与肱桡肌协助启动屈肘。' : (isPeak ? '90° 峰值力矩区：前臂水平与重力线垂直，肱二头肌承受 100% 最大机械张力！' : '顶峰收缩位：肱二头肌缩短鼓起至极限，脊髓同步向拮抗肌肱三头肌发送抑制信号使其放松！'),
           metrics: [
             { label: '屈肘角度', value: `${a}°`, tone: 'info' },
             { label: '实时阻力力矩', value: `${torquePct}%`, tone: torquePct >= 85 ? 'hot' : 'ok' },
@@ -647,49 +581,40 @@
     {
       id: 'trunk_rot',
       icon: '🔄',
-      name: '躯干旋转（螺旋筋膜链）',
+      name: '躯干旋转（解剖列车螺旋链）',
       short: '螺旋旋转',
       min: -45,
       max: 45,
       defaultVal: 32,
       unit: '°',
-      dragHint: '左右拖动旋转角度（-45° 左转 ↔ +45° 右转），直观看到《解剖列车》螺旋线跨过腹白线对角发力！',
+      dragHint: '左右拖动旋转角（-45° 左转 ↔ +45° 右转），在核心解剖图上直观看到对角腹斜肌如何斜向拉动胸廓！',
       compute(val) {
         const a = clamp(val, -45, 45);
         const absA = Math.abs(a);
         const dirRight = a >= 0;
-        const shift = (a / 45) * 34;
         const diagPct = Math.round((absA / 45) * 100);
+        const inten = clamp(0.2 + (absA / 45) * 0.8, 0.2, 1);
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="x" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 骨盆相对稳固底座 -->
-            <path d="M158 214 C176 202 244 202 262 214 L256 260 L164 260 Z" class="sim-bone-fill"/>
-            <!-- 脊柱中轴 -->
-            <line x1="210" y1="54" x2="210" y2="250" class="sim-bone-line"/>
-            <!-- 动态旋转胸廓与肩带 -->
-            <path d="M${(148 + shift * 0.5).toFixed(1)} 94 L${(272 + shift * 0.5).toFixed(1)} 94 L${(252 + shift * 0.15).toFixed(1)} 206 L${(168 + shift * 0.15).toFixed(1)} 206 Z" class="sim-torso-fill"/>
-            <line x1="${(132 + shift).toFixed(1)}" y1="94" x2="${(288 + shift).toFixed(1)}" y2="94" class="sim-bone-active"/>
-            <circle cx="${(210 + shift * 0.45).toFixed(1)}" cy="54" r="20" class="sim-bone-fill"/>
+        // 在核心彩图上加绘一条优美的斜向螺旋链引导虚线，展示胸廓对角扭转传递力线
+        const spiralLine = dirRight
+          ? `<path d="M 152 200 Q 255 275 340 345" fill="none" stroke="#ef4444" stroke-width="${(2.4 + inten * 3).toFixed(1)}" stroke-dasharray="7 4" opacity="0.88"/>`
+          : `<path d="M 350 200 Q 255 275 162 345" fill="none" stroke="#ef4444" stroke-width="${(2.4 + inten * 3).toFixed(1)}" stroke-dasharray="7 4" opacity="0.88"/>`;
 
-            <!-- 🔴 对角螺旋主动肌：向左转=右腹外斜+左腹内斜；向右转=左腹外斜+右腹内斜！ -->
-            ${dirRight ? `
-              <path d="M${(166 + shift * 0.35).toFixed(1)} 130 L210 176 L248 218" fill="none" stroke="#ef4444" stroke-width="${(3 + diagPct * 0.05).toFixed(1)}" stroke-linecap="round"/>
-              <path d="M${(254 + shift * 0.35).toFixed(1)} 130 L210 176 L172 218" fill="none" stroke="#38bdf8" stroke-width="${(2.2 + diagPct * 0.03).toFixed(1)}" stroke-dasharray="5 3"/>
-            ` : `
-              <path d="M${(254 + shift * 0.35).toFixed(1)} 130 L210 176 L172 218" fill="none" stroke="#ef4444" stroke-width="${(3 + diagPct * 0.05).toFixed(1)}" stroke-linecap="round"/>
-              <path d="M${(166 + shift * 0.35).toFixed(1)} 130 L210 176 L248 218" fill="none" stroke="#38bdf8" stroke-width="${(2.2 + diagPct * 0.03).toFixed(1)}" stroke-dasharray="5 3"/>
-            `}
-
-            <circle cx="${(288 + shift).toFixed(1)}" cy="94" r="9.5" class="sim-drag-handle"/>
-            <text x="${(288 + shift).toFixed(1)}" y="97.5" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇄</text>
-
-            <text x="16" y="28" class="sim-hud-title">${a === 0 ? '躯干中立：0°' : (dirRight ? `躯干右旋：+${a}°` : `躯干左旋：${a}°`)}</text>
-            <text x="16" y="46" class="sim-hud-sub">胸椎贡献 ~80% 旋转</text>
-            <text x="16" y="61" class="sim-hud-sub">腰椎仅宜 ~10–15° 抗旋</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-core-spine.jpg',
+          hudTitle: a === 0 ? '躯干中立：0°' : (dirRight ? `躯干向右旋转：+${a}°` : `躯干向左旋转：${a}°`),
+          hudSub: `螺旋链发力比 ${diagPct}% · 胸椎贡献 ~80% 旋转，腰椎仅宜 ~13°`,
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: -45, maxDeg: 45, displayVal: `${a > 0 ? '+' : ''}${a}°`, subLabel: dirRight ? '右旋螺旋链' : '左旋螺旋链', warn: absA >= 38 },
+          extraSvg: spiralLine,
+          pins: [
+            { id: 'external-oblique', label: `${dirRight ? '左' : '右'}腹外斜肌对角拉旋`, valText: `${diagPct}%`, px: 14.5, py: 44.0, lx: 10, ly: 44, role: 'prime', intensity: inten, rx: 32, ry: 62, rot: 16 },
+            { id: 'internal-oblique', label: `${dirRight ? '右' : '左'}腹内斜肌协同`, valText: `${diagPct}%`, px: 16.5, py: 56.5, lx: 10, ly: 66, role: 'prime', intensity: inten * 0.9, rx: 30, ry: 48, rot: -18 },
+            { id: 'transversus-abdominis', label: '腹横肌深层束腰抗旋', valText: '护腰椎', px: 36.5, py: 44.0, lx: 47, ly: 42, role: 'stab', intensity: 0.78, rx: 38, ry: 46, rot: 0 },
+            { id: 'lumbar-multifidus', label: '多裂肌稳住小关节', valText: '防扭伤', px: 76.0, py: 50.0, lx: 80, ly: 52, role: 'stab', intensity: 0.75, rx: 22, ry: 56, rot: 0 },
+            { id: 'quadratus-lumborum', label: '对侧腰方肌离心制动', valText: `${diagPct}%`, px: 82.5, py: 47.5, lx: 80, ly: 28, role: 'stretch', intensity: inten, rx: 28, ry: 44, rot: -8 },
+            { id: 'gluteus-maximus', label: '臀大肌经胸腰筋膜传力', valText: '后功能链', px: 64.5, py: 72.0, lx: 50, ly: 76, role: 'prime', intensity: inten * 0.85, rx: 52, ry: 54, rot: -12 }
+          ]
+        });
 
         return {
           svg,
@@ -721,51 +646,33 @@
     {
       id: 'ankle_arch',
       icon: '🦶',
-      name: '勾脚踮脚（足弓绞盘）',
+      name: '勾脚踮脚（足弓绞盘 × 距骨凹凸律）',
       short: '足踝足弓',
       min: -20,
       max: 45,
       defaultVal: 28,
       unit: '°',
-      dragHint: '拖动脚踝从 -20° 勾脚背屈到 +45° 踮脚跖屈，看小腿三头肌/胫前肌切换与足弓绞盘拱起！',
+      dragHint: '拖动脚踝（-20° 勾脚背屈 ↔ +45° 踮脚跖屈），观察小腿前后肌群红蓝瞬间切换与足底绞盘拱起！',
       compute(val) {
         const a = clamp(val, -20, 45);
         const isPlantar = a >= 0;
         const pct = isPlantar ? Math.round((a / 45) * 100) : Math.round((Math.abs(a) / 20) * 100);
-        const ax = 185, ay = 192;
-        const rad = deg2rad(a);
-        const toeX = ax + Math.cos(rad) * 96;
-        const toeY = ay + Math.sin(rad) * 96 + 22;
-        const heelX = ax - Math.cos(rad) * 34;
-        const heelY = ay - Math.sin(rad) * 34 + 22;
+        const inten = clamp(0.25 + (pct / 100) * 0.75, 0.25, 1);
 
-        const svg = `
-          <svg class="sim-svg" viewBox="0 0 420 300" data-sim-drag="y" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="416" height="296" rx="16" class="sim-bg"/>
-            <!-- 固定小腿胫腓骨 -->
-            <line x1="${ax}" y1="34" x2="${ax}" y2="${ay}" class="sim-bone-active"/>
-            <line x1="${ax - 14}" y1="46" x2="${ax - 14}" y2="${ay + 4}" class="sim-bone-line"/>
-
-            <!-- 🔴/🔵 后侧：腓肠肌/比目鱼肌 + 跟腱 -->
-            <path d="M${ax - 22} 54 Q${ax - 44} 112 ${heelX.toFixed(1)} ${heelY.toFixed(1)}" fill="none" stroke="${isPlantar ? '#ef4444' : '#38bdf8'}" stroke-width="${(isPlantar ? 4 + pct * 0.05 : 3 + pct * 0.03).toFixed(1)}" stroke-dasharray="${isPlantar ? '' : '5 3'}" stroke-linecap="round"/>
-
-            <!-- 🔴/🔵 前侧：胫骨前肌 -->
-            <path d="M${ax + 12} 62 L${(ax + 16).toFixed(1)} ${(ay - 12).toFixed(1)} L${((ax + toeX) / 2).toFixed(1)} ${((ay + toeY) / 2).toFixed(1)}" fill="none" stroke="${!isPlantar ? '#ef4444' : '#38bdf8'}" stroke-width="${(!isPlantar ? 4 + pct * 0.05 : 2.5 + pct * 0.025).toFixed(1)}" stroke-dasharray="${!isPlantar ? '' : '5 3'}" stroke-linecap="round"/>
-
-            <!-- 动态足骨架与内侧纵弓曲线 -->
-            <path d="M${heelX.toFixed(1)} ${heelY.toFixed(1)} Q${((heelX + toeX) / 2 + 6).toFixed(1)} ${((heelY + toeY) / 2 - 14 - (isPlantar ? pct * 0.08 : 0)).toFixed(1)} ${toeX.toFixed(1)} ${toeY.toFixed(1)}" fill="none" class="sim-bone-active"/>
-            <!-- 🟡 足底筋膜绞盘弓弦 -->
-            <line x1="${heelX.toFixed(1)}" y1="${(heelY + 4).toFixed(1)}" x2="${toeX.toFixed(1)}" y2="${(toeY + 4).toFixed(1)}" stroke="#eab308" stroke-width="${(2.5 + (isPlantar ? pct * 0.03 : 0)).toFixed(1)}"/>
-
-            <circle cx="${ax}" cy="${ay}" r="7" class="sim-joint"/>
-            <circle cx="${toeX.toFixed(1)}" cy="${toeY.toFixed(1)}" r="9.5" class="sim-drag-handle"/>
-            <text x="${toeX.toFixed(1)}" y="${(toeY + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">⇅</text>
-
-            <text x="16" y="28" class="sim-hud-title">${isPlantar ? `踮脚跖屈：+${a}°` : `勾脚背屈：${a}°`}</text>
-            <text x="16" y="46" class="sim-hud-sub">${isPlantar ? '距骨前滑 · 拉起足弓' : '距骨后滑（凹凸定律）'}</text>
-            <text x="16" y="284" class="sim-hud-sub">${isPlantar ? '小腿三头肌 ＋ 胫后肌收紧推起足底绞盘' : '胫骨前肌主动拉起足背 · 温和牵伸跟腱'}</text>
-          </svg>
-        `;
+        const svg = renderNetterSimSvg({
+          imgSrc: './assets/images/rehab-muscles-leg-foot.jpg',
+          hudTitle: isPlantar ? `踮脚跖屈：+${a}°` : `勾脚背屈：${a}°`,
+          hudSub: isPlantar ? '距骨前滑 · 腓肠/比目鱼/胫后肌收缩拉起足底绞盘' : '距骨后滑（凹凸定律）· 胫骨前肌主动拉起足背，牵伸跟腱',
+          goniometer: { cx: 912, cy: 482, r: 54, angleDeg: a, minDeg: -20, maxDeg: 45, displayVal: `${a > 0 ? '+' : ''}${a}°`, subLabel: isPlantar ? '踮脚推进' : '勾脚背屈', warn: false },
+          pins: [
+            { id: 'tibialis-anterior', label: '胫骨前肌', valText: isPlantar ? '被拉长' : `勾脚 ${pct}%`, px: 18.0, py: 44.0, lx: 32, ly: 36, role: isPlantar ? 'stretch' : 'prime', intensity: inten, rx: 20, ry: 62, rot: 4 },
+            { id: 'extensor-digitorum-hallucis-longus', label: '伸趾长肌腱', valText: isPlantar ? '放松' : '协同勾脚', px: 20.5, py: 76.0, lx: 32, ly: 76, role: isPlantar ? 'stretch' : 'prime', intensity: inten * 0.85, rx: 32, ry: 32, rot: 24 },
+            { id: 'gastrocnemius', label: '腓肠肌', valText: isPlantar ? `蹬地 ${pct}%` : '拉长牵伸', px: 47.5, py: 38.0, lx: 38, ly: 20, role: isPlantar ? 'prime' : 'stretch', intensity: inten, rx: 28, ry: 58, rot: 4 },
+            { id: 'soleus', label: '比目鱼肌与跟腱', valText: isPlantar ? `跖屈 ${pct}%` : '深度牵伸', px: 52.6, py: 47.0, lx: 58, ly: 52, role: isPlantar ? 'prime' : 'stretch', intensity: inten, rx: 24, ry: 54, rot: -4 },
+            { id: 'tibialis-posterior', label: '胫骨后肌悬吊足弓', valText: isPlantar ? '拉高足弓' : '协同稳踝', px: 74.5, py: 35.0, lx: 64, ly: 16, role: isPlantar ? 'prime' : 'stab', intensity: inten, rx: 36, ry: 20, rot: 18 },
+            { id: 'plantar-intrinsics-fascia', label: '足底筋膜绞盘', valText: isPlantar ? '锁紧拱起' : '温和牵伸', px: 79.0, py: 72.0, lx: 64, ly: 86, role: 'stab', intensity: inten, rx: 62, ry: 28, rot: -4 }
+          ]
+        });
 
         return {
           svg,
@@ -792,7 +699,123 @@
     }
   ];
 
-  // ===================== 三、自动播放定时器与画布拖拽绑定 =====================
+  // ===================== 三、206 块骨骼 × 侧面重力铅垂线 × 脊柱椎间盘高清写实标注图 =====================
+  function renderSkeleton206VisualHtml() {
+    // 1. 全身 206 骨骼标注图（使用 west-anatomy-musculoskeletal.jpg 右半清晰骨骼侧）
+    const bonePins = [
+      { label: '颅骨（29块）', px: 34.5, py: 9.0, side: 'L', ly: 9.5, col: '#0284c7' },
+      { label: '锁骨与肩带（4块）', px: 38.0, py: 21.5, side: 'L', ly: 21.5, col: '#0f766e' },
+      { label: '胸廓：胸骨1+肋骨24', px: 36.2, py: 29.0, side: 'L', ly: 32.5, col: '#0284c7' },
+      { label: '上肢自由骨（60块）', px: 40.5, py: 36.5, side: 'L', ly: 43.5, col: '#0f766e' },
+      { label: '骨盆髋骨（2块）', px: 37.5, py: 49.0, side: 'L', ly: 55.5, col: '#0f766e' },
+      { label: '股骨与髌骨', px: 37.0, py: 61.5, side: 'L', ly: 67.5, col: '#0f766e' },
+      { label: '胫腓骨与足骨（56块）', px: 36.2, py: 77.5, side: 'L', ly: 80.5, col: '#0f766e' },
+      // 右侧背面脊柱与后链肌肉对照
+      { label: '颈椎 C1–C7（7块）', px: 67.5, py: 17.5, side: 'R', ly: 13.5, col: '#0284c7' },
+      { label: '肩胛骨（2块）', px: 71.5, py: 25.0, side: 'R', ly: 25.5, col: '#0f766e' },
+      { label: '胸椎 T1–T12（12块）', px: 67.5, py: 29.5, side: 'R', ly: 37.5, col: '#0284c7' },
+      { label: '腰椎 L1–L5（5块）', px: 67.8, py: 40.5, side: 'R', ly: 49.5, col: '#d97706' },
+      { label: '骶骨1 ＋ 尾骨1', px: 68.0, py: 49.5, side: 'R', ly: 61.5, col: '#7c3aed' },
+      { label: '全身约 639 块骨骼肌', px: 64.2, py: 62.0, side: 'R', ly: 75.5, col: '#dc2626' }
+    ];
+
+    const boneSvgPins = bonePins.map((p) => {
+      const tx = (p.px / 100) * W;
+      const ty = (p.py / 100) * H;
+      const ly = (p.ly / 100) * H;
+      const isLeft = p.side === 'L';
+      const boxW = Math.max(122, p.label.length * 12.2 + 18);
+      const boxX = isLeft ? 10 : (W - boxW - 10);
+      const lineEndX = isLeft ? boxX + boxW : boxX;
+      return `
+        <g>
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${(isLeft ? 204 : 796)},${ly.toFixed(1)} ${lineEndX.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="3.2" opacity="0.9"/>
+          <polyline points="${tx.toFixed(1)},${ty.toFixed(1)} ${(isLeft ? 204 : 796)},${ly.toFixed(1)} ${lineEndX.toFixed(1)},${ly.toFixed(1)}" fill="none" stroke="${p.col}" stroke-width="1.35"/>
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.2" fill="${p.col}" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="${boxX.toFixed(1)}" y="${(ly - 12).toFixed(1)}" width="${boxW.toFixed(1)}" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="${p.col}" stroke-width="1.2"/>
+          <text x="${(boxX + boxW / 2).toFixed(1)}" y="${(ly + 4.2).toFixed(1)}" text-anchor="middle" fill="${p.col}" font-size="12" font-weight="800">${escHtml(p.label)}</text>
+        </g>
+      `;
+    }).join('');
+
+    // 2. 人体侧面标准重力铅垂线（west-sports-joint-rehab.jpg 右侧 5 点精准坐标！）
+    const plumbPins = [
+      { label: '① 耳屏中心', px: 85.2, py: 14.5, ly: 14.5 },
+      { label: '② 肩峰中点', px: 85.2, py: 25.0, ly: 27.0 },
+      { label: '③ 股骨大转子', px: 85.2, py: 50.5, ly: 50.5 },
+      { label: '④ 膝关节轴略前', px: 85.2, py: 70.0, ly: 70.0 },
+      { label: '⑤ 外踝前 2–3cm', px: 85.2, py: 89.0, ly: 88.0 }
+    ];
+    const plumbSvgPins = plumbPins.map((p) => {
+      const tx = (p.px / 100) * W;
+      const ty = (p.py / 100) * H;
+      const ly = (p.ly / 100) * H;
+      return `
+        <g>
+          <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="778" y2="${ly.toFixed(1)}" stroke="#0f766e" stroke-width="1.5"/>
+          <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.8" fill="#06b6d4" stroke="#ffffff" stroke-width="1.8"/>
+          <rect x="650" y="${(ly - 12).toFixed(1)}" width="128" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="714" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="#0f766e" font-size="11.8" font-weight="800">${p.label}</text>
+        </g>
+      `;
+    }).join('');
+
+    return `
+      <div class="netter-skel-gallery">
+        <div class="netter-atlas-frame">
+          <div class="netter-frame-bar">
+            <strong>🦴 全身 206 块骨骼 × 约 639 块骨骼肌双视图图谱（中轴骨 80 ＋ 附肢骨 126）</strong>
+            <span>纯白写实解剖彩绘 · 水平引线精准定位</span>
+          </div>
+          <svg class="netter-atlas-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+            <image href="./assets/images/west-anatomy-musculoskeletal.jpg" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+            ${boneSvgPins}
+          </svg>
+        </div>
+
+        <div class="netter-skel-two">
+          <div class="netter-atlas-frame">
+            <div class="netter-frame-bar">
+              <strong>📏 人体标准侧面重力铅垂线 × 膝/肩大关节图</strong>
+              <span>耳屏 → 肩峰 → 大转子 → 膝轴 → 外踝前</span>
+            </div>
+            <svg class="netter-atlas-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="${W}" height="${H}" fill="#f7f9fa"/>
+              <image href="./assets/images/west-sports-joint-rehab.jpg" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+              <text x="200" y="546" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="800">膝关节半月板与十字韧带</text>
+              <text x="545" y="546" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="800">肩关节肩袖（肩胛下肌）</text>
+              ${plumbSvgPins}
+            </svg>
+          </div>
+
+          <div class="netter-atlas-frame">
+            <div class="netter-frame-bar">
+              <strong>🧬 脊柱 26 骨生理曲度 × 椎间盘突出 × 后表筋膜链</strong>
+              <span>颈7 · 胸12 · 腰5 · 骶尾 · 筋膜力线</span>
+            </div>
+            <svg class="netter-atlas-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+              <image href="./assets/images/west-rehab-spine-fascia.jpg" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet"/>
+              <rect x="14" y="52" width="110" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="#4f46e5"/><text x="69" y="68" text-anchor="middle" fill="#3730a3" font-size="11.8" font-weight="800">颈椎 C1–C7</text>
+              <line x1="124" y1="64" x2="178" y2="80" stroke="#4f46e5" stroke-width="1.3"/>
+              <rect x="14" y="180" width="110" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="#0f766e"/><text x="69" y="196" text-anchor="middle" fill="#0f766e" font-size="11.8" font-weight="800">胸椎 T1–T12</text>
+              <line x1="124" y1="192" x2="200" y2="210" stroke="#0f766e" stroke-width="1.3"/>
+              <rect x="14" y="346" width="110" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="#d97706"/><text x="69" y="362" text-anchor="middle" fill="#b45309" font-size="11.8" font-weight="800">腰椎 L1–L5</text>
+              <line x1="124" y1="358" x2="195" y2="370" stroke="#d97706" stroke-width="1.3"/>
+              <rect x="14" y="454" width="110" height="24" rx="12" fill="rgba(255,255,255,0.94)" stroke="#7c3aed"/><text x="69" y="470" text-anchor="middle" fill="#6d28d9" font-size="11.8" font-weight="800">骶骨 ＋ 尾骨</text>
+              <line x1="124" y1="466" x2="210" y2="466" stroke="#7c3aed" stroke-width="1.3"/>
+              <text x="502" y="280" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">✅ 正常健康椎间盘</text>
+              <text x="502" y="544" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">🚨 髓核突出压迫神经根</text>
+              <text x="802" y="544" text-anchor="middle" fill="#0284c7" font-size="12.5" font-weight="800">全身后表筋膜力线链</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===================== 四、自动播放定时器与画布拖拽绑定 =====================
   let _playTimer = null;
   let _playDir = 1;
 
@@ -819,7 +842,7 @@
       </div>
 
       ${sub === 'sim' ? `
-        <!-- 8 大动作快速选择胶囊（4×2 网格） -->
+        <!-- 8 大动作快速选择胶囊（4×2 对称网格） -->
         <div class="sim-scene-bar">
           ${SCENES.map((sc) => `
             <button class="sim-scene-pill ${sc.id === scene.id ? 'active' : ''}" data-sim-scene="${escHtml(sc.id)}">
@@ -829,7 +852,7 @@
           `).join('')}
         </div>
 
-        <!-- 模拟实验室主体：左实时拖拽动态骨骼人形 × 右实时肌肉牵动面板 -->
+        <!-- 模拟实验室主体：左 Netter 写实解剖画布实时分色高亮 × 右实时牵动肌肉面板 -->
         <section class="sim-stage-grid">
           <div class="sim-canvas-panel">
             <div class="sim-canvas-head">
@@ -855,24 +878,25 @@
             </div>
 
             <div class="sim-legend-row">
-              <span><i style="background:#ef4444"></i> 🔴 主动收缩发力肌</span>
-              <span><i style="background:#eab308"></i> 🟡 协同稳定核心肌</span>
+              <span><i style="background:#ef4444"></i> 🔴 主动收缩发力肌（点标签直达详解）</span>
+              <span><i style="background:#f59e0b"></i> 🟡 协同稳定核心肌</span>
               <span><i style="background:#38bdf8"></i> 🔵 离心 / 被拉长拮抗肌</span>
-              <span><i style="background:#10b981"></i> 🟢 重力铅垂力线</span>
             </div>
           </div>
 
-          <!-- 右侧：实时牵动肌肉反馈面板（点任意肌名直达 60 肌图解！） -->
+          <!-- 右侧：实时牵动肌肉反馈面板 -->
           <div class="sim-info-panel" id="simInfoPanel">
             ${renderSimInfoInner(res)}
           </div>
         </section>
       ` : `
-        <!-- 全身 206 块骨骼 × 639 块骨骼肌 × 人体三维力线完整答疑总览 -->
+        ${renderSkeleton206VisualHtml()}
+
+        <!-- 全身 206 块骨骼 × 639 块骨骼肌文字明细卡片 -->
         <section class="meridian-article-card" style="margin-bottom:18px;">
           <h2 style="margin:0 0 6px;font-size:20px;color:var(--accent);">🦴 成人全身共有 206 块骨骼 ＋ 约 639 块骨骼肌（为何康复聚焦 60 块核心肌？）</h2>
           <p style="margin:0 0 14px;font-size:13.6px;color:var(--text-muted);line-height:1.7;">
-            正常成年人全身拥有 <strong>206 块骨骼</strong>（搭建刚性杠杆与保护腔）与 <strong>约 639 块骨骼肌</strong>（约占体重 35%–45%，连同深层微小手足耳鼻表情肌）。临床运动康复提炼出决定 95% 体态、关节稳定与常见痛症的 <strong>60 组核心功能大肌群</strong> 作为实战主线（每一块均已在“60 肌图解”配好精准人形高亮定位图）！
+            正常成年人全身拥有 <strong>206 块骨骼</strong>（搭建刚性杠杆与保护腔）与 <strong>约 639 块骨骼肌</strong>（约占体重 35%–45%，连同深层微小手足耳鼻表情肌）。临床运动康复提炼出决定 95% 体态、关节稳定与常见痛症的 <strong>60 组核心功能大肌群</strong> 作为实战主线（每一块均已在“60 肌图解”配齐 Netter 真实局剖特写与水平引线标注）！
           </p>
 
           <div class="rmc-info-grid" style="margin-bottom:16px;">
@@ -919,7 +943,7 @@
                   <td><strong>2. 正/背面水平对称线</strong></td>
                   <td>双耳垂、双肩峰、双肩胛下角、双髂嵴、双髌骨水平齐平；髌骨朝正前；跟腱笔直无内塌</td>
                   <td>高低肩、功能长短腿、动态膝内扣（X 腿）、扁平足外翻</td>
-                  <td><button class="btn-outline" style="padding:3px 9px;font-size:12px;" data-rehab-tab="muscles">查 60 肌人形定位 →</button></td>
+                  <td><button class="btn-outline" style="padding:3px 9px;font-size:12px;" data-rehab-tab="muscles">查 60 肌解剖定位 →</button></td>
                 </tr>
                 <tr>
                   <td><strong>3. 关节逐层交替力链</strong></td>
@@ -952,7 +976,7 @@
 
       <div class="sim-muscle-groups">
         <div class="sim-mg-card mg-prime">
-          <div class="sim-mg-head">🔴 主动收缩发力肌（点肌名看详细图解）</div>
+          <div class="sim-mg-head">🔴 主动收缩发力肌（点肌名看高清解剖详情）</div>
           <div class="sim-mg-chips">
             ${(res.prime || []).map((m) => `<button class="sim-mchip" data-sim-jump-muscle="${escHtml(m.id)}">${escHtml(m.name)} →</button>`).join('')}
           </div>
@@ -977,7 +1001,7 @@
     `;
   }
 
-  // ===================== 四、高频 60fps 丝滑局部 DOM 更新（拖动不闪屏、零卡顿！） =====================
+  // ===================== 五、高频 60fps 丝滑局部 DOM 更新（拖动不闪屏、零卡顿！） =====================
   function updateLive(state, nextVal) {
     const scene = SCENES.find((s) => s.id === (state.simSceneId || 'shoulder_abd')) || SCENES[0];
     const v = Math.round(clamp(Number(nextVal), scene.min, scene.max));
@@ -1005,47 +1029,37 @@
     const stage = document.getElementById('simSvgStage');
     if (stage) {
       let dragging = false;
-      let startX = 0, startY = 0, startVal = 0;
+      let moved = false;
+      let startX = 0, startVal = 0;
       const getScene = () => SCENES.find((s) => s.id === (state.simSceneId || 'shoulder_abd')) || SCENES[0];
 
-      const onDown = (clientX, clientY) => {
+      stage.addEventListener('pointerdown', (e) => {
+        // 如果点击的是肌肉引线标签，直接让 click 冒泡跳转肌卡，不拦截
+        if (e.target && e.target.closest && e.target.closest('[data-sim-jump-muscle]')) return;
         dragging = true;
+        moved = false;
         stopAutoPlay();
         state.simPlaying = false;
         const sc = getScene();
-        startX = clientX;
-        startY = clientY;
+        startX = e.clientX;
         startVal = state.simVal !== undefined ? Number(state.simVal) : sc.defaultVal;
+        if (stage.setPointerCapture) try { stage.setPointerCapture(e.pointerId); } catch (err) {}
         stage.classList.add('is-dragging');
-      };
-      const onMove = (clientX, clientY) => {
+      });
+      stage.addEventListener('pointermove', (e) => {
         if (!dragging) return;
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) > 4) moved = true;
+        if (!moved) return;
         const sc = getScene();
-        const svgEl = stage.querySelector('svg');
-        const axis = (svgEl && svgEl.dataset.simDrag) || 'y';
         const span = sc.max - sc.min;
-        const deltaPx = axis === 'x' ? (clientX - startX) : (startY - clientY);
-        // 抬臂/屈肘向上拖增角度，深蹲/弯腰向下拖增角度
-        const sign = (sc.id === 'squat_chain' || sc.id === 'hip_hinge') ? -1 : 1;
-        const next = startVal + (deltaPx * sign / 160) * span;
+        const next = startVal + (delta / 220) * span;
         updateLive(state, next);
-      };
+      });
       const onUp = () => {
         dragging = false;
         stage.classList.remove('is-dragging');
       };
-
-      stage.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (stage.setPointerCapture) try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-        onDown(e.clientX, e.clientY);
-      });
-      stage.addEventListener('pointermove', (e) => {
-        if (dragging) {
-          e.preventDefault();
-          onMove(e.clientX, e.clientY);
-        }
-      });
       stage.addEventListener('pointerup', onUp);
       stage.addEventListener('pointercancel', onUp);
     }
@@ -1074,7 +1088,7 @@
         else if (cur <= sc.min) { cur = sc.min; _playDir = 1; }
       }
       updateLive(state, cur);
-    }, 55);
+    }, 65);
   }
 
   window.BIOMECH_SIM = {
