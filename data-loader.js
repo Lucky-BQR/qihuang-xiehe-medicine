@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v350';
+  const CACHE_NAME = 'qihuang-xiehe-v360';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -112,6 +112,13 @@
     './data/rehab-neuro-protocols.js'
   ];
 
+  const TONGUE_DATA_FILES = [
+    './data/tongue-atlas-core.js',
+    './data/tongue-atlas-coating.js',
+    './data/tongue-atlas-clinical.js',
+    './data/tongue-pulse-lab.js'
+  ];
+
   const IMA_DATA_FILES = [
     './data/ima-catalog.js',
     './data/tcm-classics-supplement.js',
@@ -125,6 +132,7 @@
     tcm: TCM_DATA_FILES,
     meridians: MERIDIAN_DATA_FILES,
     rehab: REHAB_DATA_FILES,
+    tongue: TONGUE_DATA_FILES,
     classics: CLASSICS_DATA_FILES,
     tools: TOOLS_DATA_FILES,
     ima: IMA_DATA_FILES,
@@ -138,6 +146,7 @@
     ...TCM_DATA_FILES,
     ...MERIDIAN_DATA_FILES,
     ...REHAB_DATA_FILES,
+    ...TONGUE_DATA_FILES,
     ...CLASSICS_DATA_FILES,
     ...TOOLS_DATA_FILES,
     ...IMA_DATA_FILES
@@ -238,7 +247,41 @@
     './assets/images/west-skin-layers.jpg',
     './assets/images/west-sleep-brain-aging.jpg',
     './assets/images/west-sports-joint-rehab.jpg',
-    './assets/images/west-thyroid-breast-screen.jpg'
+    './assets/images/west-thyroid-breast-screen.jpg',
+    './assets/images/tongue-real-master-atlas.jpg',
+    './assets/images/tongue-real-pink.jpg',
+    './assets/images/tongue-real-pink-2.jpg',
+    './assets/images/tongue-real-pale.jpg',
+    './assets/images/tongue-real-pale-thin.jpg',
+    './assets/images/tongue-real-pale-purple.jpg',
+    './assets/images/tongue-real-red.jpg',
+    './assets/images/tongue-real-red-yellow.jpg',
+    './assets/images/tongue-real-glossy-red.jpg',
+    './assets/images/tongue-real-purple.jpg',
+    './assets/images/tongue-real-pointed-red.jpg',
+    './assets/images/tongue-real-peeled.jpg',
+    './assets/images/tongue-real-teeth.jpg',
+    './assets/images/tongue-real-crack-teeth.jpg',
+    './assets/images/tongue-real-fissured.jpg',
+    './assets/images/tongue-real-ecchymosis.jpg',
+    './assets/images/tongue-real-white-greasy.jpg',
+    './assets/images/tongue-real-yellow-greasy.jpg',
+    './assets/images/tongue-real-yellow-center.jpg',
+    './assets/images/tongue-real-curdy-yellow.jpg',
+    './assets/images/tongue-real-crimson-white.jpg',
+    './assets/images/tongue-real-geographic.jpg',
+    './assets/images/tongue-real-mirror.jpg',
+    './assets/images/tongue-real-mirror-heal.jpg',
+    './assets/images/tongue-real-black-wet.jpg',
+    './assets/images/tongue-real-strawberry.jpg',
+    './assets/images/tongue-real-thrush.jpg',
+    './assets/images/tongue-real-ulcer.jpg',
+    './assets/images/tongue-real-deviated.jpg',
+    './assets/images/tongue-real-subl-0.jpg',
+    './assets/images/tongue-real-subl-1.jpg',
+    './assets/images/tongue-real-subl-2.jpg',
+    './assets/images/tongue-real-subl-2b.jpg',
+    './assets/images/tongue-real-subl-3.jpg'
   ];
 
   const APP_SHELL_ASSETS = [
@@ -253,6 +296,8 @@
     './neuro-school-visuals.js',
     './biomechanics-sim.js',
     './rehab-engine.js',
+    './tongue-visuals.js',
+    './tongue-engine.js',
     './classics-engine.js',
     './extensions-engine.js',
     './app.js',

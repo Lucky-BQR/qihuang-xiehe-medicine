@@ -197,6 +197,17 @@
     rehabFmsScores: {},
     rehabBookCat: '全部',
     rehabBookKw: '',
+    tongueTab: 'overview', // 'overview' | 'body' | 'coating' | 'clinical' | 'special' | 'classics' | 'lab'
+    tongueZoneSys: 'zangfu',
+    tongueActiveZone: 'tip',
+    tongueBodySub: 'all',
+    tongueCoatSub: 'textures',
+    tongueClinSub: 'models',
+    tongueClinCat: '全部',
+    tongueLabSub: 'sim',
+    tongueKw: '',
+    tongueClinKw: '',
+    tongueQuizAns: {},
     simSubTab: 'sim',
     simSceneId: 'shoulder_abd',
     simVal: null,
@@ -376,6 +387,7 @@
     if (state.view === 'tcm') return `#tcm/${encodeURIComponent(state.activeTcmId)}/${state.courseTab}`;
     if (state.view === 'meridians') return `#meridians/${state.meridianTab}${state.meridianTab === 'atlas361' ? '/' + encodeURIComponent(state.activeMeridianId) : ''}`;
     if (state.view === 'rehab') return `#rehab/${state.rehabTab || 'muscles'}`;
+    if (state.view === 'tongue') return `#tongue/${state.tongueTab || 'overview'}`;
     if (state.view === 'classics') return `#classics/${state.classicsTab}${state.classicsTab === 'wuyun' ? '/' + state.wuyunYear : ''}`;
     if (state.view === 'tools') return `#tools/${state.activeToolTab}`;
     if (state.view === 'guide') return `#guide/${state.guideTab || 'map'}`;
@@ -397,7 +409,7 @@
     if (!h) return false;
     const parts = h.split('/').map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     const v = parts[0];
-    if (!['home', 'western', 'tcm', 'meridians', 'rehab', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
+    if (!['home', 'western', 'tcm', 'meridians', 'rehab', 'tongue', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
     _suppressHashSync = true;
     state.view = v;
     const pendingCourseId = (v === 'western' || v === 'tcm') ? parts[1] : null;
@@ -405,6 +417,8 @@
       if (['map', 'routes', 'tips', 'faq'].includes(parts[1])) state.guideTab = parts[1];
     } else if (v === 'rehab') {
       if (['muscles', 'sim', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
+    } else if (v === 'tongue') {
+      if (['overview', 'body', 'coating', 'clinical', 'special', 'classics', 'lab'].includes(parts[1])) state.tongueTab = parts[1];
     } else if (v === 'western') {
       if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
@@ -484,6 +498,7 @@
     tcm: '传统医学全书（北中医 32 门经典、百案与逐科深挖）',
     meridians: '中医经络总馆（十四正经 361 穴 · 陈玉琴/吴清忠 · 董氏奇穴 · 小儿推拿）',
     rehab: '运动肌肉康复 × 神经系统调控总馆（60 肌一肌一图 · 36 处方 · 31 脊神经 · 九大流派）',
+    tongue: '中医舌诊全图谱总馆（ima 85部专库 × 7部古籍 · 52+ 写实舌象 · 舌下络脉 · 18复合实战 · 30方证）',
     classics: '经方运气总馆（112 经方 · 历代古籍藏经阁与四大补遗 · 外治与家庭书房）',
     tools: '工具避坑实验室（报告白话翻译 · 24慢病对照 · 16慢病饮食 · 冲突扫雷 · 中成药）',
     exam: '全站 64 科 192 题临床模拟考场题库',
@@ -515,11 +530,12 @@
   }
 
   function setTheme(view) {
-    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-rehab', 'theme-classics');
+    document.body.classList.remove('theme-home', 'theme-western', 'theme-tcm', 'theme-meridians', 'theme-rehab', 'theme-tongue', 'theme-classics');
     if (view === 'western') document.body.classList.add('theme-western');
     else if (view === 'tcm') document.body.classList.add('theme-tcm');
     else if (view === 'meridians') document.body.classList.add('theme-meridians');
     else if (view === 'rehab') document.body.classList.add('theme-rehab');
+    else if (view === 'tongue') document.body.classList.add('theme-tongue');
     else if (view === 'classics') document.body.classList.add('theme-classics');
     else document.body.classList.add('theme-home');
   }
@@ -568,6 +584,9 @@
     } else if (state.view === 'rehab') {
       const rp = { muscles: '全身60块核心肌肉人形图解', sim: '可拖动动作肌肉模拟与206骨力线', exercises: '全身康复动作路线处方库', neuro: '神经系统图解与神经松动', central: '中枢康复与迷走神经调控', schools: '九大流派与FMS评估' };
       label = `运动神经总馆 · ${rp[state.rehabTab] || '总馆'}`;
+    } else if (state.view === 'tongue') {
+      const tgp = { overview: '总纲九宫排雷', body: '舌质全谱32项', coating: '舌苔与舌下络脉', clinical: '18复合实战与30方', special: '小儿与10大慢病', classics: '7部古籍危候歌诀', lab: '四维模拟与12题考场' };
+      label = `舌诊全图谱总馆 · ${tgp[state.tongueTab] || '总馆'}`;
     } else if (state.view === 'classics') {
       const cp = { wuyun: `五运六气(${state.wuyunYear}年)`, jingfang: '仲景经方112首', ancient: '历代古籍藏经阁与四大补遗', external: '中医六大外治', study: '家庭健康档案与医学书房' };
       label = `经方运气 · ${cp[state.classicsTab] || '总馆'}`;
@@ -602,6 +621,7 @@
       if (options.meridianId) state.activeMeridianId = options.meridianId;
     }
     if (view === 'rehab' && options.rehabTab) state.rehabTab = options.rehabTab;
+    if (view === 'tongue' && options.tongueTab) state.tongueTab = options.tongueTab;
     if (view === 'classics' && options.classicsTab) state.classicsTab = options.classicsTab;
     if (view === 'ima' && options.filter) state.imaFilterSystem = options.filter;
     state.mobileSidebarOpen = false;
@@ -863,6 +883,41 @@
           <div class="home-meridian-imgcard" data-go-rehab="neuro">
             <img src="assets/images/rehab-muscles-hip-thigh.jpg" alt="骨盆髋臀深浅层肌肉与坐骨神经解剖图" loading="lazy" />
             <span>髋臀深层 × 坐骨神经解剖彩图</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 独立王牌专馆三：👅 中医舌诊全图谱总馆（源自 ima《舌诊》85部专库 × 7部古籍全景出库） -->
+      <section class="home-tongue-feature">
+        <div>
+          <div class="home-tongue-kicker">👅 独立王牌专馆 · 源自您的 ima《舌诊》85 部专库 × 《中医藏书》7 部古籍全景出库</div>
+          <h2>中医舌诊全图谱总馆（52+ 写实舌象一舌一图 · 舌下络脉 · 18复合实战 · 30方证）</h2>
+          <p>
+            系统融合《中国舌诊大全》、许家佗《中医舌诊彩色图谱》、吴中朝《中医舌诊完全图解》、冀敦福《中医舌象辨析》、戴豪良《望舌诊疗图解》、曹炳章《辨舌指南》、罗大伦舌诊三书、杨春虎《最新舌诊》及七部传世古籍：覆盖<strong>交互式脏腑/三焦/胃经九宫分候</strong>、<strong>8大排雷</strong>、<strong>32项舌神/舌色/舌形/舌态</strong>、<strong>全谱苔质苔色与舌下络脉 0–Ⅲ 度早筛</strong>、<strong>8组质苔矛盾拆解</strong>、<strong>18大复合模型 × 30方舌象速查</strong>、<strong>小儿/10大慢病雷达</strong>与<strong>12题看图练眼考场</strong>！
+          </p>
+          <div class="home-meridian-pills">
+            <span class="home-meridian-pill">🖼️ 52+ 写实舌象一舌一图</span>
+            <span class="home-meridian-pill">🩸 舌下络脉 0–Ⅲ 度早筛</span>
+            <span class="home-meridian-pill">⚖️ 8组质苔矛盾拆解</span>
+            <span class="home-meridian-pill">🎯 18复合模型 × 30方证</span>
+            <span class="home-meridian-pill">🎓 12题看图练眼考场</span>
+          </div>
+          <div class="home-meridian-actions">
+            <button class="btn-primary btn-tcm" data-go-tongue="overview">👅 进入舌诊全图谱总馆 →</button>
+            <button class="btn-outline" data-go-tongue="body">🎨 32项舌质全谱</button>
+            <button class="btn-outline" data-go-tongue="coating">🩸 舌苔 × 舌下络脉</button>
+            <button class="btn-outline" data-go-tongue="clinical">🎯 18复合实战 & 30方</button>
+            <button class="btn-outline" data-go-tongue="lab">🎓 看图辨舌12题自测</button>
+          </div>
+        </div>
+        <div class="home-meridian-visuals">
+          <div class="home-meridian-imgcard" data-go-tongue="overview">
+            <img src="assets/images/tongue-real-master-atlas.jpg" alt="中医舌诊九大核心原型真实医院临床实拍总图" loading="lazy" />
+            <span>九大核心舌象 · 真实临床实拍总图</span>
+          </div>
+          <div class="home-meridian-imgcard" data-go-tongue="coating">
+            <img src="assets/images/tongue-real-subl-2.jpg" alt="真实临床舌下络脉粗紫怒张实拍图" loading="lazy" />
+            <span>真实舌下络脉 0–Ⅲ 度实拍对照</span>
           </div>
         </div>
       </section>
@@ -3322,6 +3377,73 @@
       });
     }
 
+    // 舌诊全图谱总馆全文索引（舌质/舌苔/舌下络脉/18复合实战/30方证/小儿慢病/7部古籍）
+    if (window.TONGUE_ATLAS_CORE) {
+      const core = window.TONGUE_ATLAS_CORE;
+      [...(core.tongueSpirits || []), ...(core.tongueColors || []), ...(core.tongueShapes || []), ...(core.tongueStates || [])].forEach((t) => {
+        items.push({
+          scope: 'tongue',
+          badge: `舌诊 · ${t.group || '舌质'}`,
+          title: t.name,
+          desc: (t.eyeCue || '').replace(/\*\*/g, '').slice(0, 96),
+          text: ['舌诊', '舌象', t.name, t.group, t.eyeCue, t.mechanism, t.diff, t.remedy, t.redFlag].join(' ').toLowerCase(),
+          action: () => {
+            state.tongueBodySub = 'all';
+            state.tongueKw = t.name.split('（')[0];
+            navigate('tongue', { tongueTab: 'body' });
+          }
+        });
+      });
+    }
+    if (window.TONGUE_ATLAS_COATING) {
+      const coat = window.TONGUE_ATLAS_COATING;
+      [...(coat.coatTextures || []), ...(coat.coatColors || [])].forEach((c) => {
+        items.push({
+          scope: 'tongue',
+          badge: `舌诊 · ${c.family || c.group || '舌苔'}`,
+          title: c.name,
+          desc: (c.eyeCue || '').replace(/\*\*/g, '').slice(0, 96),
+          text: ['舌诊', '舌苔', c.name, c.family, c.group, c.eyeCue, c.mechanism, c.diff, c.remedy].join(' ').toLowerCase(),
+          action: () => {
+            state.tongueCoatSub = c.family ? 'colors' : 'textures';
+            navigate('tongue', { tongueTab: 'coating' });
+          }
+        });
+      });
+    }
+    if (window.TONGUE_ATLAS_CLINICAL) {
+      const clin = window.TONGUE_ATLAS_CLINICAL;
+      (clin.clinicalModels || []).forEach((m) => {
+        items.push({
+          scope: 'tongue',
+          badge: `舌诊实战 · ${m.category}`,
+          title: m.name,
+          desc: (m.eyeCue || '').replace(/\*\*/g, '').slice(0, 96),
+          text: ['舌诊', '复合舌象', m.name, m.category, m.eyeCue, m.symptoms, m.mechanism, m.remedy, m.pitfall].join(' ').toLowerCase(),
+          action: () => {
+            state.tongueClinSub = 'models';
+            state.tongueClinCat = '全部';
+            state.tongueClinKw = m.name.replace(/^\d+\s*·\s*/, '').split('（')[0];
+            navigate('tongue', { tongueTab: 'clinical' });
+          }
+        });
+      });
+      (clin.formulaMappings || []).forEach((f) => {
+        items.push({
+          scope: 'tongue',
+          badge: '舌象方证',
+          title: `${f.formula}（${f.tongue}）`,
+          desc: `${f.keyCue}｜忌：${f.caution}`.slice(0, 96),
+          text: ['舌诊方证', f.formula, f.cat, f.tongue, f.keyCue, f.caution].join(' ').toLowerCase(),
+          action: () => {
+            state.tongueClinSub = 'formulas';
+            state.tongueClinKw = f.formula.split('/')[0].trim();
+            navigate('tongue', { tongueTab: 'clinical' });
+          }
+        });
+      });
+    }
+
     return items;
   }
 
@@ -3415,6 +3537,7 @@
     else if (state.view === 'tcm') root.innerHTML = renderCurriculum('tcm');
     else if (state.view === 'meridians') root.innerHTML = renderMeridians();
     else if (state.view === 'rehab') root.innerHTML = window.REHAB_ENGINE ? window.REHAB_ENGINE.renderRehabView({ DATA, state, SITE_STATS }) : '';
+    else if (state.view === 'tongue') root.innerHTML = window.TONGUE_ENGINE ? window.TONGUE_ENGINE.renderTongueView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'classics') root.innerHTML = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderClassicsView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'guide') root.innerHTML = window.GUIDE_ENGINE ? window.GUIDE_ENGINE.renderGuideView({ state, SITE_STATS }) : '';
@@ -3447,7 +3570,9 @@
       ['ancientSearchInput', 'ancientKeyword'],
       ['rehabMuscleSearchInput', 'rehabMuscleKw'],
       ['rehabExSearchInput', 'rehabExKw'],
-      ['rehabBookSearchInput', 'rehabBookKw']
+      ['rehabBookSearchInput', 'rehabBookKw'],
+      ['tongueSearchInput', 'tongueKw'],
+      ['tongueClinSearchInput', 'tongueClinKw']
     ];
     if (window.BIOMECH_SIM && state.view === 'rehab' && state.rehabTab === 'sim') {
       window.BIOMECH_SIM.bindInteractiveEvents(state);
@@ -3708,6 +3833,67 @@
 
     const goRehab = target.closest('[data-go-rehab]');
     if (goRehab) { navigate('rehab', { rehabTab: goRehab.dataset.goRehab }); return; }
+
+    const goTongue = target.closest('[data-go-tongue]');
+    if (goTongue) { navigate('tongue', { tongueTab: goTongue.dataset.goTongue }); return; }
+
+    const tgTab = target.closest('[data-tg-tab]');
+    if (tgTab) {
+      state.tongueTab = tgTab.dataset.tgTab;
+      if (tgTab.dataset.tgCoatsub) state.tongueCoatSub = tgTab.dataset.tgCoatsub;
+      syncUrlHash();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    const tgZsys = target.closest('[data-tg-zsys]');
+    if (tgZsys) { state.tongueZoneSys = tgZsys.dataset.tgZsys; render(); return; }
+
+    const tgZone = target.closest('[data-tongue-zone]');
+    if (tgZone) { state.tongueActiveZone = tgZone.dataset.tongueZone; render(); return; }
+
+    const tgBsub = target.closest('[data-tg-bodysub]');
+    if (tgBsub) { state.tongueBodySub = tgBsub.dataset.tgBodysub; state.tongueKw = ''; render(); return; }
+
+    const tgCsub = target.closest('[data-tg-coatsub]');
+    if (tgCsub) { state.tongueCoatSub = tgCsub.dataset.tgCoatsub; render(); return; }
+
+    const tgClinsub = target.closest('[data-tg-clinsub]');
+    if (tgClinsub) { state.tongueClinSub = tgClinsub.dataset.tgClinsub; render(); return; }
+
+    const tgClincat = target.closest('[data-tg-clincat]');
+    if (tgClincat) { state.tongueClinCat = tgClincat.dataset.tgClincat; render(); return; }
+
+    const tgLabsub = target.closest('[data-tg-labsub]');
+    if (tgLabsub) { state.tongueLabSub = tgLabsub.dataset.tgLabsub; render(); return; }
+
+    const tgQuizOpt = target.closest('[data-tg-quiz-q]');
+    if (tgQuizOpt) {
+      state.tongueQuizAns = { ...(state.tongueQuizAns || {}), [tgQuizOpt.dataset.tgQuizQ]: Number(tgQuizOpt.dataset.tgQuizOpt) };
+      render();
+      return;
+    }
+
+    if (target.closest('[data-tg-quiz-reset]')) {
+      state.tongueQuizAns = {};
+      render();
+      return;
+    }
+
+    const tgZoom = target.closest('[data-tg-zoom]');
+    if (tgZoom && window.TONGUE_VISUALS) {
+      const vid = tgZoom.dataset.tgZoom;
+      const ttl = tgZoom.dataset.tgZoomTitle || '真实临床舌象高清预览';
+      const cap = tgZoom.dataset.tgZoomCap || '';
+      const photo = window.TONGUE_VISUALS.getRealPhoto(vid);
+      openLightbox({
+        imgSrc: photo.src,
+        title: `${ttl}（${photo.tag}）`,
+        caption: String(cap).replace(/\*\*/g, '')
+      });
+      return;
+    }
 
     const rTab = target.closest('[data-rehab-tab]');
     if (rTab) {

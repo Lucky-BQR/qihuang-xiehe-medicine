@@ -1,5 +1,5 @@
-// 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（v3.50：代码网络优先永不吐旧版，图像极速缓存）
-const CACHE_NAME = 'qihuang-xiehe-v350';
+// 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（v3.60：新增舌诊全图谱总馆，代码网络优先永不吐旧版）
+const CACHE_NAME = 'qihuang-xiehe-v360';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const CORE_SHELL = [
   './neuro-school-visuals.js',
   './biomechanics-sim.js',
   './rehab-engine.js',
+  './tongue-visuals.js',
+  './tongue-engine.js',
   './classics-engine.js',
   './extensions-engine.js',
   './app.js',

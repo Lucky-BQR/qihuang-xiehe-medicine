@@ -1332,6 +1332,14 @@
     const filteredPulses = (lab.pulsePairs || []).filter((p) => state.pulseCat === '全部' || p.category === state.pulseCat);
 
     return `
+      <div class="rehab-anatomy-note" style="background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border-color:#fed7aa;">
+        <div>
+          <strong style="color:#7c2d12;">👅 全新升级：独立顶级专馆《中医舌诊全图谱总馆》（源自 ima 85 部舌诊专库 × 7 部古籍）已上线！</strong>
+          <span>含 52+ 写实舌象一舌一图、交互式脏腑/三焦/胃经九宫分候、舌下络脉 0–Ⅲ 度早筛、8大质苔矛盾、18大复合模型、30方舌象速查、小儿/10大慢病雷达与 12 题看图练眼考场。</span>
+        </div>
+        <button class="btn-primary btn-tcm" style="padding:8px 14px;font-size:13px;" data-go-tongue="overview">进入舌诊全图谱总馆 →</button>
+      </div>
+
       <div class="cw-hero-grid">
         <div class="cw-hero-img" data-lightbox-img="${escHtml(lab.heroImage)}" data-lightbox-title="${escHtml(lab.title)}" data-lightbox-caption="${escHtml(lab.heroCaption)}">
           <img src="${escHtml(lab.heroImage)}" alt="中医望舌与三指切脉工笔图" />
@@ -1347,7 +1355,7 @@
       <!-- 实时交互：可视化四维舌诊模拟器 -->
       <section class="tongue-lab-stage">
         <div class="tongue-canvas-box">
-          ${buildLiveTongueSvg(cObj, sObj && sObj.id, ccObj, ctObj && ctObj.id)}
+          ${window.TONGUE_VISUALS ? window.TONGUE_VISUALS.renderLive4DNetterSvg(cObj?.id, sObj?.id, ccObj?.id, ctObj?.id, `${cObj?.name || ''} · ${ccObj?.name || ''}`) : buildLiveTongueSvg(cObj, sObj && sObj.id, ccObj, ctObj && ctObj.id)}
           <div style="font-size:12.5px;color:var(--text-muted);margin-top:8px;line-height:1.6;">
             <div><strong>当前组合：</strong>${escHtml(cObj?.name)} ＋ ${escHtml(sObj?.name)} ＋ ${escHtml(ccObj?.name)} ＋ ${escHtml(ctObj?.name)}</div>
             <div style="margin-top:4px;font-size:11.8px;">💡 建议在自然日光下、进食饮咖啡前对着镜子观察，本工具仅供中医望诊学习参考，不作临床诊断。</div>

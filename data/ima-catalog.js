@@ -2,15 +2,58 @@
 window.MED_DATA = window.MED_DATA || {};
 
 window.MED_DATA.imaCatalog = {
-  lastSynced: '2026-12-22',
+  lastSynced: '2026-12-26',
   summary: {
-    subscribedCount: 11,
-    subscribedItems: 9723,
+    subscribedCount: 12,
+    subscribedItems: 9808,
     discoverRecommendedCount: 4,
     discoverItems: 15001,
-    note: '所有书目与链接均真实采自您的 ima 账号已订阅医学知识库及发现广场公开西医教材/临床指南库；点击任意知识库卡片可直达 ima 原页面，在 ima 桌面客户端中可打开或下载全文。'
+    note: '所有书目与链接均真实采自您的 ima 账号已订阅医学知识库（含最新全量出库的《舌诊》85项专库）及发现广场公开西医教材/临床指南库；点击任意知识库卡片可直达 ima 原页面，在 ima 桌面客户端中可打开或下载全文。'
   },
   knowledgeBases: [
+    // ======================== 已订阅：中医舌诊专库（新增！） ========================
+    {
+      id: 'kb-shezhen',
+      name: '舌诊（中医舌诊舌象知识库）',
+      creator: '@缘分',
+      system: 'tcm',
+      status: 'subscribed',
+      subscribers: '267',
+      totalItems: 85,
+      url: 'https://ima.qq.com/wikis?knowledgeBaseId=7319165161452879',
+      tags: ['中国舌诊大全', '许家佗彩图谱', '吴中朝完全图解', '曹炳章辨舌指南', '罗大伦舌诊三书', '杨春虎最新舌诊'],
+      description: '本站《中医舌诊全图谱总馆》核心出库母库（85 项）：系统囊括现代权威舌诊彩图谱、民国《辨舌指南》、罗大伦体质舌诊全系、杨春虎微征象连载、温病与名医医案。',
+      relatedCourses: ['tcm-diag', 'tcm-pulse-tongue-diag', 'tcm-wenbing', 'tcm-constitution-solar'],
+      folders: [
+        {
+          name: '权威舌诊彩图谱与现代专著',
+          count: 14,
+          books: [
+            '中国舌诊大全.pdf', '[中医舌诊彩色图谱].许家佗.扫描版.pdf', '[中医舌诊完全图解·彩图版].吴中朝.扫描版.pdf',
+            '[中医舌象辨析].冀敦福.主编.扫描版.pdf', '[望舌诊疗图解].戴豪良.扫描版.pdf', '望舌识病图谱.pdf',
+            '辨舌指南（高清版）.pdf', '中医诊断学 舌诊.pdf', '中医思维导图-02-中医诊断学.pdf'
+          ]
+        },
+        {
+          name: '实战派名家舌诊全系（罗大伦 / 杨春虎）',
+          count: 13,
+          books: [
+            '《图解舌诊：伸伸舌头百病消》罗大伦.pdf', '《看着舌头诊病》罗大伦.pdf', '《舌尖上的健康》罗大伦.pdf',
+            '《阴阳一调百病消》罗大伦.pdf', '杨春虎最新舌诊（1-20 至 141-142 全套连载）.pdf',
+            '教你舌诊+一看就明白.doc', '怎样通过舌诊来判别自己的健康.pdf'
+          ]
+        },
+        {
+          name: '古籍合参、温病与临床名家医案',
+          count: 58,
+          books: [
+            '中国医学大成·12（望诊遵经 / 临证验舌法 / 察舌辨症新法）.pdf', '刘景源温病学讲稿.pdf', '温病汇讲（方药中）.pdf',
+            '赵绍琴内科学(杂病证治).pdf', '李可老中医急危重症疑难病经验专辑.pdf', '孙秉严40年治癌经验集.pdf',
+            '叶天士诊治大全.pdf', '倪医师病案纪录多卷.doc', '古今图书集成医部全录（儿科/鼻唇口）.doc'
+          ]
+        }
+      ]
+    },
     // ======================== 已订阅：中医与经方（4 个） ========================
     {
       id: 'kb-zycs',
