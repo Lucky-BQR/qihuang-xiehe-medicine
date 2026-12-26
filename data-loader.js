@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v360';
+  const CACHE_NAME = 'qihuang-xiehe-v370';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -116,6 +116,7 @@
     './data/tongue-atlas-core.js',
     './data/tongue-atlas-coating.js',
     './data/tongue-atlas-clinical.js',
+    './data/tongue-atlas-complete.js',
     './data/tongue-pulse-lab.js'
   ];
 
@@ -281,7 +282,15 @@
     './assets/images/tongue-real-subl-1.jpg',
     './assets/images/tongue-real-subl-2.jpg',
     './assets/images/tongue-real-subl-2b.jpg',
-    './assets/images/tongue-real-subl-3.jpg'
+    './assets/images/tongue-real-subl-3.jpg',
+    './assets/images/tongue-real-black-hairy.jpg',
+    './assets/images/tongue-real-rhomboid.jpg',
+    './assets/images/tongue-real-leukoplakia.jpg',
+    './assets/images/tongue-real-lichen.jpg',
+    './assets/images/tongue-real-dry-crack-thin.jpg',
+    './assets/images/tongue-real-pale-swollen.jpg',
+    './assets/images/tongue-real-pale-smooth.jpg',
+    './assets/images/tongue-real-mid-crack.jpg'
   ];
 
   const APP_SHELL_ASSETS = [

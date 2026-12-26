@@ -14,7 +14,7 @@
     'spirit-less':                 { src: 'assets/images/tongue-real-pale.jpg',          tag: '真实实拍 · 淡白胖嫩少神' },
     'spirit-ku':                   { src: 'assets/images/tongue-real-mirror.jpg',        tag: '真实实拍 · 萎缩光剥危象' },
 
-    // --- 12 大舌色 ---
+    // --- 舌色 12 型 ---
     'color-pink':                  { src: 'assets/images/tongue-real-pink.jpg',          tag: '真实实拍 · 标准淡红薄白' },
     'color-pale':                  { src: 'assets/images/tongue-real-pale.jpg',          tag: '真实实拍 · 淡白舌' },
     'color-withered-white':        { src: 'assets/images/tongue-real-pale-thin.jpg',     tag: '真实实拍 · 淡白瘦淡血亏' },
@@ -30,9 +30,9 @@
 
     // --- 9 大舌形 ---
     'shape-tough':                 { src: 'assets/images/tongue-real-red-yellow.jpg',    tag: '真实实拍 · 坚敛苍老实热' },
-    'shape-tender':                { src: 'assets/images/tongue-real-pale.jpg',          tag: '真实实拍 · 淡白娇嫩浮胖' },
+    'shape-tender':                { src: 'assets/images/tongue-real-pale-swollen.jpg',  tag: '真实实拍 · 淡白娇嫩浮胖' },
     'shape-teeth':                 { src: 'assets/images/tongue-real-teeth.jpg',         tag: '真实实拍 · 淡白胖大齿痕' },
-    'shape-swollen':               { src: 'assets/images/tongue-real-red.jpg',           tag: '真实实拍 · 肥厚肿胀舌' },
+    'shape-swollen':               { src: 'assets/images/tongue-real-pale-swollen.jpg',  tag: '真实实拍 · 肥厚胖大肿胀' },
     'shape-thin':                  { src: 'assets/images/tongue-real-pale-thin.jpg',     tag: '真实实拍 · 瘦薄偏尖舌' },
     'shape-cracked':               { src: 'assets/images/tongue-real-fissured.jpg',      tag: '真实实拍 · 纵横深裂纹舌' },
     'shape-prickly':               { src: 'assets/images/tongue-real-strawberry.jpg',    tag: '真实实拍 · 红点芒刺草莓舌' },
@@ -40,14 +40,22 @@
     'shape-ulcer':                 { src: 'assets/images/tongue-real-ulcer.jpg',         tag: '真实实拍 · 舌侧缘溃疡' },
 
     // --- 8 大舌态与急症 ---
-    'state-flaccid':               { src: 'assets/images/tongue-real-pale-thin.jpg',     tag: '真实实拍 · 瘦淡无力虚象' },
-    'state-stiff':                 { src: 'assets/images/tongue-real-crimson-white.jpg', tag: '真实实拍 · 中风厚苔实拍' },
-    'state-deviated':              { src: 'assets/images/tongue-real-deviated.jpg',      tag: '真实实拍 · 脑卒中歪斜25°' },
-    'state-tremor':                { src: 'assets/images/tongue-real-pointed-red.jpg',   tag: '真实实拍 · 瘦红肝风预警' },
-    'state-protruding':            { src: 'assets/images/tongue-real-strawberry.jpg',    tag: '真实实拍 · 心脾炽热实拍' },
-    'state-short':                 { src: 'assets/images/tongue-real-glossy-red.jpg',    tag: '真实实拍 · 干绛危重实拍' },
-    'state-double-wood':           { src: 'assets/images/tongue-real-subl-3.jpg',        tag: '真实实拍 · 舌腹肿突病变' },
-    'state-bleeding':              { src: 'assets/images/tongue-real-ulcer.jpg',         tag: '真实实拍 · 舌缘破溃红灯' },
+    'state-flaccid':               { src: 'assets/images/tongue-real-dry-crack-thin.jpg', tag: '真实实拍 · 瘦淡裂萎虚象' },
+    'state-stiff':                 { src: 'assets/images/tongue-real-crimson-white.jpg',  tag: '真实实拍 · 中风厚苔实拍' },
+    'state-deviated':              { src: 'assets/images/tongue-real-deviated.jpg',       tag: '真实实拍 · 脑卒中歪斜25°' },
+    'state-tremor':                { src: 'assets/images/tongue-real-dry-crack-thin.jpg', tag: '真实实拍 · 血虚阴亏动风' },
+    'state-protruding':            { src: 'assets/images/tongue-real-strawberry.jpg',     tag: '真实实拍 · 心脾炽热实拍' },
+    'state-short':                 { src: 'assets/images/tongue-real-glossy-red.jpg',     tag: '真实实拍 · 干绛危重实拍' },
+    'state-double-wood':           { src: 'assets/images/tongue-real-subl-3.jpg',         tag: '真实实拍 · 舌腹肿突病变' },
+    'state-bleeding':              { src: 'assets/images/tongue-real-ulcer.jpg',          tag: '真实实拍 · 舌缘破溃红灯' },
+
+    // --- 口腔黏膜病 & 稀缺舌象专属独立实拍 ---
+    'oral-black-hairy':            { src: 'assets/images/tongue-real-black-hairy.jpg',    tag: '真实实拍 · 良性黑毛舌' },
+    'oral-rhomboid':               { src: 'assets/images/tongue-real-rhomboid.jpg',       tag: '真实实拍 · 正中菱形舌炎' },
+    'oral-leukoplakia':            { src: 'assets/images/tongue-real-leukoplakia.jpg',    tag: '真实实拍 · 口腔白斑(癌前红灯)' },
+    'oral-lichen':                 { src: 'assets/images/tongue-real-lichen.jpg',         tag: '真实实拍 · 口腔扁平苔藓' },
+    'oral-mid-crack':              { src: 'assets/images/tongue-real-mid-crack.jpg',      tag: '真实实拍 · 浅中纵裂对照' },
+    'oral-pale-smooth':            { src: 'assets/images/tongue-real-pale-smooth.jpg',    tag: '真实实拍 · 淡白光剥无苔' },
 
     // --- 苔质与苔色 ---
     'coat-white-thick':            { src: 'assets/images/tongue-real-white-greasy.jpg',  tag: '真实实拍 · 满布白厚腻苔' },

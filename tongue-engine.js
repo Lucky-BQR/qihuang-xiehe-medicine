@@ -92,7 +92,7 @@
             <span class="home-meridian-kicker">📷 100% 真实临床实拍照片（零手绘模仿）· 汇通古今权威舌诊图谱与七部传世原典</span>
             <h2 style="margin:0 0 8px;font-size:21px;font-family:var(--font-serif);color:#7c2d12;">为什么要直接对照「真实医院临床实拍舌象」学舌诊？</h2>
             <p style="margin:0 0 10px;font-size:13.6px;line-height:1.72;color:var(--text);">
-              望舌最吃<strong>真实黏膜血色、水滑反光、齿痕压印、裂纹深浅与腐腻颗粒感</strong>，手绘卡通图极易失真。本专馆全部采用 <strong>33 幅经逐帧核验的真实医院临床舌象实拍照片</strong>（覆盖淡红/淡白/红绛/青紫/瘀斑/齿痕/深裂/尖尖舌/白腻/黄腻/腐苔/花剥地图/镜面无苔/灰黑苔/中风歪斜25°/猩红热草莓舌/鹅口疮/溃疡及 0–Ⅲ 度舌下络脉），并系统融汇《中国舌诊大全》、许家佗、吴中朝、冀敦福、戴豪良、曹炳章、罗大伦、杨春虎及七部传世舌诊原典心法！
+              望舌最吃<strong>真实黏膜血色、水滑反光、齿痕压印、裂纹深浅与腐腻颗粒感</strong>，手绘卡通图极易失真。本专馆全部采用 <strong>41 幅经逐帧核验的真实医院临床舌象实拍照片</strong>（覆盖淡红/淡白/红绛/青紫/瘀斑/齿痕/深裂/尖尖舌/白腻/黄腻/腐苔/花剥地图/镜面无苔/灰黑苔/黑毛舌/菱形舌炎/口腔白斑/扁平苔藓/中风歪斜25°/猩红热草莓舌/鹅口疮/溃疡及 0–Ⅲ 度舌下络脉），并系统融汇《中国舌诊大全》、许家佗、吴中朝、冀敦福、戴豪良、曹炳章、罗大伦、杨春虎及七部传世舌诊原典心法！
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-primary btn-tcm" data-tg-tab="body">👅 浏览舌质全谱 (32项)</button>
@@ -459,11 +459,105 @@
     `;
   }
 
-  // ===================== 子馆 5：小儿舌诊 × 10 大慢病与口腔癌前雷达 =====================
-  function renderSpecialTab(clin) {
-    const ped = clin.pediatricGuide;
+  // ===================== 新增子馆：10 组同屏真图 PK · 8 大口腔黏膜病 · 稀缺舌象补遗 =====================
+  function renderCompareAndOralTab(comp, state) {
+    if (!comp) return `<div class="info-card">终极鉴别图谱数据加载中…</div>`;
+    const sub = state.tongueCompSub || 'pk';
+
+    let inner = '';
+    if (sub === 'pk') {
+      inner = `
+        <div class="tg-callout-box">
+          <strong>⚔️ 为什么「左右同屏真图 PK」学舌诊快 3 倍？</strong> 临床最容易把血虚与阳虚、实热与阴虚、腐苔与鹅口疮、黄腻湿热与黄滑寒湿、黑毛舌与病态黑苔、扁平苔藓与口腔白斑看反！下方 <strong>10 组真实医院临床实拍 1 对 1 同屏摆开</strong>，一眼练出老中医眼力（点任意真图可灯箱放大）。
+        </div>
+        <div class="tg-card-stack">
+          ${(comp.comparePairs || []).map((pk) => `
+            <article class="tg-pk-card">
+              <div class="tg-card-head" style="margin-bottom:10px;">
+                <h3 style="margin:0;font-size:16px;color:#7c2d12;">${escHtml(pk.title)}</h3>
+                <span class="tg-badge tg-badge-warn">${escHtml(pk.tag)}</span>
+              </div>
+              <div class="tg-pk-grid">
+                <div class="tg-pk-side">
+                  ${renderVisualThumb(pk.left.visualId, pk.left.name, pk.left.cue)}
+                  <div class="tg-pk-text">
+                    <strong style="color:#1b4332;font-size:14.2px;">◀ ${escHtml(pk.left.name)}</strong>
+                    <p>${fmtRich(pk.left.cue)}</p>
+                  </div>
+                </div>
+                <div class="tg-pk-vs">VS</div>
+                <div class="tg-pk-side">
+                  ${renderVisualThumb(pk.right.visualId, pk.right.name, pk.right.cue)}
+                  <div class="tg-pk-text">
+                    <strong style="color:#9f1239;font-size:14.2px;">▶ ${escHtml(pk.right.name)}</strong>
+                    <p>${fmtRich(pk.right.cue)}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="tg-symp-line" style="margin-top:10px;">${fmtRich(pk.keyDiff)}</div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    } else if (sub === 'oral') {
+      inner = `
+        <div class="tg-callout-box">
+          <strong>🦷 中西医打通必看：很多照镜子吓坏人的「舌头异物/白斑/灼痛」，其实是现代口腔黏膜常见情况！</strong>（包含最常见的「舌根人字形正常轮廓乳头」定心丸，以及口腔白斑、扁平苔藓、正中菱形舌炎、灼口综合征、三类舌溃疡与良性黑毛舌一秒辨）。
+        </div>
+        <div class="tg-card-stack">
+          ${(comp.oralDifferentials || []).map((od) => renderStandardTongueCard({
+            name: od.name,
+            group: '口腔黏膜鉴别',
+            severity: od.severity,
+            eyeCue: od.look,
+            mechanism: od.truth,
+            diff: od.tcmView,
+            remedy: od.whenToSeeDoctor
+          }, od.visualId)).join('')}
+        </div>
+      `;
+    } else {
+      inner = `
+        <div class="tg-callout-box">
+          <strong>💎 稀缺特殊舌象与康复真图补遗</strong>：补齐《中国舌诊大全》与古籍单列的「蓝舌」「白镜面舌」「黄瘀舌」以及「剥苔复生薄白新苔」临床真实康复对照图。
+        </div>
+        <div class="tg-card-stack">
+          ${(comp.rarePatterns || []).map((r) => `
+            <article class="tg-dual-card ${r.severity === 'danger' ? 'is-danger' : ''}">
+              ${renderVisualThumb(r.visualId, r.name, r.detail)}
+              <div class="tg-card-body">
+                <div class="tg-card-head">
+                  <h3>${escHtml(r.name)}</h3>
+                  ${levelBadge(r.severity)}
+                </div>
+                <div style="font-size:13.4px;line-height:1.72;color:var(--text);">${fmtRich(r.detail)}</div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
     return `
       <section class="meridian-article-card">
+        <div class="chip-group" style="margin-bottom:14px;">
+          <button class="chip ${sub === 'pk' ? 'active' : ''}" data-tg-compsub="pk">⚔️ 10 组最易混淆舌象 1对1 真图 PK</button>
+          <button class="chip ${sub === 'oral' ? 'active' : ''}" data-tg-compsub="oral">🦷 8 大口腔黏膜病中西医鉴别（含轮廓乳头/白斑/灼口）</button>
+          <button class="chip ${sub === 'rare' ? 'active' : ''}" data-tg-compsub="rare">💎 稀缺舌象补遗（蓝舌/白镜面/剥苔再生）</button>
+        </div>
+        ${inner}
+      </section>
+    `;
+  }
+
+  // ===================== 子馆 5：全人群（小儿 × 女性经带胎产 × 中老年5步防意外）× 10 大慢病雷达 =====================
+  function renderSpecialTab(clin, comp, state) {
+    const ped = clin.pediatricGuide;
+    const sub = state.tongueSpecSub || 'pediatric'; // 'pediatric' | 'women' | 'elderly' | 'chronic'
+
+    let inner = '';
+    if (sub === 'pediatric') {
+      inner = `
         <span class="home-meridian-kicker">👶 儿科望舌专篇 · 切忌拿成人标准套娃！</span>
         <h2 style="margin:4px 0 10px;font-size:20px;color:#1b4332;">小儿舌诊核心基准与四大高频舌象精辨</h2>
         <div class="tg-callout-box">${fmtRich(ped.baseline)}</div>
@@ -481,11 +575,43 @@
             ${ped.extraTips.map((t) => `<li>${fmtRich(t)}</li>`).join('')}
           </ul>
         </div>
-      </section>
-
-      <section class="meridian-article-card">
+      `;
+    } else if (sub === 'women' && comp && comp.womenGuide) {
+      const wg = comp.womenGuide;
+      inner = `
+        <span class="home-meridian-kicker">👩 女性全生命周期望舌专篇 · 生理波动 vs 病理瘀热 · 孕期铁禁红线</span>
+        <h2 style="margin:4px 0 12px;font-size:20px;color:#9f1239;">${escHtml(wg.title)}</h2>
+        <div class="tg-lifecycle-grid">
+          ${wg.stages.map((s) => `
+            <article class="tg-lifecycle-card ${s.stage.includes('妊娠') ? 'is-danger' : ''}">
+              <h3 style="margin:0 0 8px;font-size:16px;color:${s.stage.includes('妊娠') ? '#991b1b' : '#7c2d12'};">${escHtml(s.stage)}</h3>
+              <div class="tg-zone-row"><strong>👁️ 常见舌象特征：</strong>${fmtRich(s.pattern)}</div>
+              <div class="tg-zone-row"><strong>🧬 核心机理与辨识：</strong>${fmtRich(s.meaning)}</div>
+              <div class="tg-symp-line" style="margin-top:6px;"><strong>💡 实操与避坑：</strong>${fmtRich(s.tip)}</div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    } else if (sub === 'elderly' && comp && comp.elderlyChecklist) {
+      const ec = comp.elderlyChecklist;
+      inner = `
+        <span class="home-meridian-kicker">👴 中老年居家健康守门员 · 1 分钟拍照留档早筛脑卒中/冠心病/贫血/口腔癌</span>
+        <h2 style="margin:4px 0 8px;font-size:20px;color:#1e3a8a;">${escHtml(ec.title)}</h2>
+        <div class="tg-callout-box">${fmtRich(ec.subtitle)}</div>
+        <div class="tg-card-stack">
+          ${ec.steps.map((st) => `
+            <div class="tg-elderly-step">
+              <div class="tg-step-num" style="font-size:13px;">${escHtml(st.no)}</div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:5px;color:var(--text);">🔍 查什么：${fmtRich(st.watch)}</div>
+              <div class="tg-redflag-bar" style="margin-top:4px;">${fmtRich(st.redFlag)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      inner = `
         <span class="home-meridian-kicker">🏥 中西医协同边界 · 舌象是预警雷达，绝不替代现代影像与病理确诊</span>
-        <h2 style="margin:4px 0 12px;font-size:20px;color:#1e3a8a;">10 大常见慢病与口腔病变舌象雷达表（源自许家佗/戴豪良/孙秉严临床观察）</h2>
+        <h2 style="margin:4px 0 12px;font-size:20px;color:#1e3a8a;">10 大常见慢病与口腔病变舌象雷达表（源自临床观察汇总）</h2>
         <div class="table-wrap">
           <table class="med-table">
             <thead><tr><th>常见疾病 / 风险类别</th><th>高频特征舌象线索</th><th>中西医机制关联</th><th>现代医学规范排查建议</th></tr></thead>
@@ -501,6 +627,18 @@
             </tbody>
           </table>
         </div>
+      `;
+    }
+
+    return `
+      <section class="meridian-article-card">
+        <div class="chip-group" style="margin-bottom:14px;">
+          <button class="chip ${sub === 'pediatric' ? 'active' : ''}" data-tg-specsub="pediatric">👶 小儿舌诊专篇</button>
+          <button class="chip ${sub === 'women' ? 'active' : ''}" data-tg-specsub="women">👩 女性经带胎产专篇</button>
+          <button class="chip ${sub === 'elderly' ? 'active' : ''}" data-tg-specsub="elderly">👴 中老年防心脑5步自查</button>
+          <button class="chip ${sub === 'chronic' ? 'active' : ''}" data-tg-specsub="chronic">🏥 10 大慢病与癌前雷达</button>
+        </div>
+        ${inner}
       </section>
     `;
   }
@@ -769,6 +907,7 @@
     const core = window.TONGUE_ATLAS_CORE;
     const coat = window.TONGUE_ATLAS_COATING;
     const clin = window.TONGUE_ATLAS_CLINICAL;
+    const comp = window.TONGUE_ATLAS_COMPLETE;
     if (!core || !coat || !clin) {
       return `<div class="info-card">👅 中医舌诊全图谱总馆数据库正在按需载入，请稍候…</div>`;
     }
@@ -780,8 +919,9 @@
       { id: 'overview', label: '🗺️ 总纲 · 九宫 · 排雷' },
       { id: 'body', label: '👅 舌质全谱 (32)' },
       { id: 'coating', label: '🌫️ 舌苔 × 舌下络脉' },
+      { id: 'compare', label: '⚔️ 10组真图PK · 8大口腔病' },
       { id: 'clinical', label: '🎯 18复合实战 & 30方' },
-      { id: 'special', label: '👶 小儿 × 10大慢病' },
+      { id: 'special', label: '👨‍👩‍👧 小儿/女性/中老年/慢病' },
       { id: 'classics', label: '📜 7部古籍 · 危候 · 歌诀' },
       { id: 'lab', label: '🧪 互动模拟 & 12题考场' }
     ];
@@ -790,8 +930,9 @@
     if (tab === 'overview') contentHtml = renderOverviewTab(core, state);
     else if (tab === 'body') contentHtml = renderBodyTab(core, state);
     else if (tab === 'coating') contentHtml = renderCoatingTab(coat, state);
+    else if (tab === 'compare') contentHtml = renderCompareAndOralTab(comp, state);
     else if (tab === 'clinical') contentHtml = renderClinicalTab(clin, state);
-    else if (tab === 'special') contentHtml = renderSpecialTab(clin);
+    else if (tab === 'special') contentHtml = renderSpecialTab(clin, comp, state);
     else if (tab === 'classics') contentHtml = renderClassicsTab(clin);
     else contentHtml = renderLabAndQuizTab(ctx, clin);
 
@@ -802,12 +943,13 @@
           <h1>${escHtml(core.meta.title)}</h1>
           <p>${escHtml(core.meta.subtitle)}</p>
           <div class="tg-hero-stats">
-            <span>📷 33幅真实临床实拍（零模仿）</span>
-            <span>🗺️ 3套交互式脏腑九宫分候</span>
+            <span>📷 41幅真实临床实拍（零模仿）</span>
+            <span>⚔️ 10组易混同屏真图PK</span>
+            <span>🦷 8大口腔黏膜病鉴别</span>
             <span>🩸 真实舌下络脉 0–Ⅲ 度早筛</span>
-            <span>🎯 18大复合模型 × 30方证</span>
-            <span>👶 小儿/10大慢病雷达</span>
-            <span>🎓 12题真实舌象练眼考场</span>
+            <span>👨‍👩‍👧 小儿/女性/中老年全周期</span>
+            <span>🎯 18复合模型 × 30方证</span>
+            <span>🎓 12题真图练眼考场</span>
           </div>
         </div>
       </section>

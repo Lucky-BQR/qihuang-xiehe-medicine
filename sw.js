@@ -1,5 +1,5 @@
 // 岐黄 · 协和 医学全科图文典藏 — PWA 离线加速缓存引擎（v3.60：新增舌诊全图谱总馆，代码网络优先永不吐旧版）
-const CACHE_NAME = 'qihuang-xiehe-v360';
+const CACHE_NAME = 'qihuang-xiehe-v370';
 const CORE_SHELL = [
   './',
   './index.html',

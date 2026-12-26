@@ -202,6 +202,8 @@
     tongueActiveZone: 'tip',
     tongueBodySub: 'all',
     tongueCoatSub: 'textures',
+    tongueCompSub: 'pk',
+    tongueSpecSub: 'pediatric',
     tongueClinSub: 'models',
     tongueClinCat: '全部',
     tongueLabSub: 'sim',
@@ -418,7 +420,7 @@
     } else if (v === 'rehab') {
       if (['muscles', 'sim', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
     } else if (v === 'tongue') {
-      if (['overview', 'body', 'coating', 'clinical', 'special', 'classics', 'lab'].includes(parts[1])) state.tongueTab = parts[1];
+      if (['overview', 'body', 'coating', 'compare', 'clinical', 'special', 'classics', 'lab'].includes(parts[1])) state.tongueTab = parts[1];
     } else if (v === 'western') {
       if (parts[1]) state.activeWestId = parts[1];
       if (parts[2] === 'deepdive' || parts[2] === 'textbook') state.courseTab = parts[2];
@@ -891,7 +893,7 @@
       <section class="home-tongue-feature">
         <div>
           <div class="home-tongue-kicker">👅 独立王牌专馆 · 真实医院临床实拍舌象 × 历代权威舌诊典籍全景集成</div>
-          <h2>中医舌诊全图谱总馆（33幅真实实拍 · 舌下络脉 · 18复合实战 · 30方证）</h2>
+          <h2>中医舌诊全图谱总馆（41幅真实实拍 · 10组真图PK · 8大口腔病 · 18复合实战 · 30方证）</h2>
           <p>
             系统融合《中国舌诊大全》、许家佗《中医舌诊彩色图谱》、吴中朝《中医舌诊完全图解》、冀敦福《中医舌象辨析》、戴豪良《望舌诊疗图解》、曹炳章《辨舌指南》、罗大伦舌诊三书、杨春虎《最新舌诊》及七部传世古籍：覆盖<strong>交互式脏腑/三焦/胃经九宫分候</strong>、<strong>8大排雷</strong>、<strong>32项舌神/舌色/舌形/舌态</strong>、<strong>全谱苔质苔色与舌下络脉 0–Ⅲ 度早筛</strong>、<strong>8组质苔矛盾拆解</strong>、<strong>18大复合模型 × 30方舌象速查</strong>、<strong>小儿/10大慢病雷达</strong>与<strong>12题看图练眼考场</strong>！
           </p>
@@ -3443,6 +3445,22 @@
         });
       });
     }
+    if (window.TONGUE_ATLAS_COMPLETE) {
+      const comp = window.TONGUE_ATLAS_COMPLETE;
+      (comp.oralDifferentials || []).forEach((od) => {
+        items.push({
+          scope: 'tongue',
+          badge: '口腔黏膜鉴别',
+          title: od.name,
+          desc: (od.truth || '').replace(/\*\*/g, '').slice(0, 96),
+          text: ['舌诊', '口腔病', od.name, od.look, od.truth, od.tcmView, od.whenToSeeDoctor].join(' ').toLowerCase(),
+          action: () => {
+            state.tongueCompSub = 'oral';
+            navigate('tongue', { tongueTab: 'compare' });
+          }
+        });
+      });
+    }
 
     return items;
   }
@@ -3858,6 +3876,12 @@
 
     const tgCsub = target.closest('[data-tg-coatsub]');
     if (tgCsub) { state.tongueCoatSub = tgCsub.dataset.tgCoatsub; render(); return; }
+
+    const tgCompsub = target.closest('[data-tg-compsub]');
+    if (tgCompsub) { state.tongueCompSub = tgCompsub.dataset.tgCompsub; render(); return; }
+
+    const tgSpecsub = target.closest('[data-tg-specsub]');
+    if (tgSpecsub) { state.tongueSpecSub = tgSpecsub.dataset.tgSpecsub; render(); return; }
 
     const tgClinsub = target.closest('[data-tg-clinsub]');
     if (tgClinsub) { state.tongueClinSub = tgClinsub.dataset.tgClinsub; render(); return; }

@@ -9635,6 +9635,89 @@ body.theme-tongue { --accent: #9f1239; --accent-soft: #fff1f2; }
   color: var(--text-muted);
 }
 
+/* v3.70 10组易混同屏真图PK & 女性/中老年全周期样式 */
+.tg-pk-card {
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.tg-pk-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.tg-pk-side {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+.tg-pk-text p {
+  margin: 5px 0 0;
+  font-size: 12.6px;
+  line-height: 1.62;
+  color: var(--text);
+}
+.tg-pk-vs {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #9f1239 0%, #7c2d12 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(159, 18, 57, 0.28);
+}
+.tg-lifecycle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.tg-lifecycle-card {
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+}
+.tg-lifecycle-card.is-danger {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+.tg-elderly-step {
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+}
+body.dark-mode .tg-lifecycle-card.is-danger {
+  background: #2d1417;
+  border-color: #991b1b;
+}
+@media (max-width: 1080px) {
+  .tg-pk-grid,
+  .tg-lifecycle-grid {
+    grid-template-columns: 1fr;
+  }
+  .tg-pk-vs {
+    margin: -4px auto;
+  }
+}
+@media (max-width: 640px) {
+  .tg-pk-side {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 暗黑护眼模式全适配 */
 body.dark-mode .home-tongue-feature {
   background: linear-gradient(135deg, #27151c 0%, #241d15 55%, #13241d 100%);

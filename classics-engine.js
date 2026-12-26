@@ -1334,7 +1334,7 @@
     return `
       <div class="rehab-anatomy-note" style="background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border-color:#fed7aa;">
         <div>
-          <strong style="color:#7c2d12;">👅 全新升级：独立顶级专馆《中医舌诊全图谱总馆》（33幅真实医院临床实拍 × 七部传世古籍）已上线！</strong>
+          <strong style="color:#7c2d12;">👅 全新升级：独立顶级专馆《中医舌诊全图谱总馆》（41幅真实医院临床实拍 × 10组真图PK × 8大口腔病 × 七部古籍）已上线！</strong>
           <span>含 52+ 写实舌象一舌一图、交互式脏腑/三焦/胃经九宫分候、舌下络脉 0–Ⅲ 度早筛、8大质苔矛盾、18大复合模型、30方舌象速查、小儿/10大慢病雷达与 12 题看图练眼考场。</span>
         </div>
         <button class="btn-primary btn-tcm" style="padding:8px 14px;font-size:13px;" data-go-tongue="overview">进入舌诊全图谱总馆 →</button>
