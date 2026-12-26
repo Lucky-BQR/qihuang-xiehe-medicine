@@ -89,10 +89,10 @@
             <img src="assets/images/tongue-real-master-atlas.jpg" alt="中医舌诊九大核心原型真实临床实拍总图" />
           </div>
           <div>
-            <span class="home-meridian-kicker">📷 100% 真实临床实拍照片（零手绘模仿）· ima《舌诊》85部专库 × 7部古籍</span>
+            <span class="home-meridian-kicker">📷 100% 真实临床实拍照片（零手绘模仿）· 汇通古今权威舌诊图谱与七部传世原典</span>
             <h2 style="margin:0 0 8px;font-size:21px;font-family:var(--font-serif);color:#7c2d12;">为什么要直接对照「真实医院临床实拍舌象」学舌诊？</h2>
             <p style="margin:0 0 10px;font-size:13.6px;line-height:1.72;color:var(--text);">
-              望舌最吃<strong>真实黏膜血色、水滑反光、齿痕压印、裂纹深浅与腐腻颗粒感</strong>，手绘卡通图极易失真。本专馆全部采用 <strong>33 幅经逐帧核验的真实医院临床舌象实拍照片</strong>（覆盖淡红/淡白/红绛/青紫/瘀斑/齿痕/深裂/尖尖舌/白腻/黄腻/腐苔/花剥地图/镜面无苔/灰黑苔/中风歪斜25°/猩红热草莓舌/鹅口疮/溃疡及 0–Ⅲ 度舌下络脉），并全面融合 ima《舌诊》85 部专库与 7 部传世古籍心法！
+              望舌最吃<strong>真实黏膜血色、水滑反光、齿痕压印、裂纹深浅与腐腻颗粒感</strong>，手绘卡通图极易失真。本专馆全部采用 <strong>33 幅经逐帧核验的真实医院临床舌象实拍照片</strong>（覆盖淡红/淡白/红绛/青紫/瘀斑/齿痕/深裂/尖尖舌/白腻/黄腻/腐苔/花剥地图/镜面无苔/灰黑苔/中风歪斜25°/猩红热草莓舌/鹅口疮/溃疡及 0–Ⅲ 度舌下络脉），并系统融汇《中国舌诊大全》、许家佗、吴中朝、冀敦福、戴豪良、曹炳章、罗大伦、杨春虎及七部传世舌诊原典心法！
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-primary btn-tcm" data-tg-tab="body">👅 浏览舌质全谱 (32项)</button>
@@ -509,7 +509,7 @@
   function renderClassicsTab(clin) {
     return `
       <section class="meridian-article-card">
-        <span class="home-meridian-kicker">📚 全部实地出库自您的 ima《舌诊》85项专库 & 《中医藏书》古籍库</span>
+        <span class="home-meridian-kicker">📚 汇通清代至民国七部传世舌诊原典 · 经方与温病望舌心法总览</span>
         <h2 style="margin:4px 0 12px;font-size:20px;color:#7c2d12;">历代七部传世舌诊原典心法与原文金句</h2>
         <div class="tg-classics-grid">
           ${clin.ancientClassics.map((b) => `
@@ -519,7 +519,7 @@
                   <strong style="font-size:16px;color:#7c2d12;">${escHtml(b.book)}</strong>
                   <div style="font-size:12px;color:var(--text-muted);">${escHtml(b.author)}</div>
                 </div>
-                <span class="ima-pill-badge">📚 ima在库</span>
+                <span class="ima-pill-badge">📜 传世原典</span>
               </div>
               <div style="font-size:13px;line-height:1.68;margin-bottom:6px;"><strong>核心贡献：</strong>${fmtRich(b.coreMethod)}</div>
               <blockquote class="tg-classic-quote">「${escHtml(b.quote)}」</blockquote>
@@ -798,7 +798,7 @@
     return `
       <section class="tg-hero-banner">
         <div class="tg-hero-inner">
-          <div class="tg-hero-kicker">👅 独立王牌专馆 · 源自 ima《舌诊》85 部专库 × 《中医藏书》7 部传世古籍全面出库</div>
+          <div class="tg-hero-kicker">👅 独立王牌专馆 · 真实医院临床实拍舌象 × 历代传世舌诊原典全景集成</div>
           <h1>${escHtml(core.meta.title)}</h1>
           <p>${escHtml(core.meta.subtitle)}</p>
           <div class="tg-hero-stats">
