@@ -308,6 +308,16 @@
     examQuestions: [],
     examAnswers: {},
     examSubmitted: false,
+    qbank: {
+      mode: 'practice', // 'practice' | 'recite' | 'highyield' | 'wrong' | 'fav' | 'mock'
+      cat: 'all',
+      kw: '',
+      onlyUnanswered: false,
+      idx: 0,
+      sheetOpen: false,
+      sheetFilter: 'all',
+      mock: { started: false, scope: 'all', count: 20, list: [], answers: {}, submitted: false }
+    },
     calc: {
       abgPh: 7.28, abgPaco2: 28, abgHco3: 13, abgNa: 140, abgCl: 102, abgAlb: 40,
       egfrSex: 'male', egfrAge: 52, egfrScr: 115,
@@ -335,13 +345,14 @@
           mastered: parsed.mastered || {},
           bookmarks: parsed.bookmarks || {},
           wrongBook: parsed.wrongBook || {},
+          qbank: parsed.qbank && typeof parsed.qbank === 'object' ? { done: parsed.qbank.done || {}, favs: parsed.qbank.favs || {} } : { done: {}, favs: {} },
           notes: Array.isArray(parsed.notes) ? parsed.notes : [],
           lastVisited: parsed.lastVisited || null,
           familyHealth: parsed.familyHealth && Array.isArray(parsed.familyHealth.members) && parsed.familyHealth.members.length ? parsed.familyHealth : defaultFamilyHealth()
         };
       }
     } catch (e) {}
-    return { mastered: {}, bookmarks: {}, wrongBook: {}, notes: [], lastVisited: null, familyHealth: defaultFamilyHealth() };
+    return { mastered: {}, bookmarks: {}, wrongBook: {}, qbank: { done: {}, favs: {} }, notes: [], lastVisited: null, familyHealth: defaultFamilyHealth() };
   }
 
   function loadPrefs() {
@@ -394,6 +405,7 @@
     if (state.view === 'classics') return `#classics/${state.classicsTab}${state.classicsTab === 'wuyun' ? '/' + state.wuyunYear : ''}`;
     if (state.view === 'tools') return `#tools/${state.activeToolTab}`;
     if (state.view === 'guide') return `#guide/${state.guideTab || 'map'}`;
+    if (state.view === 'qbank') return `#qbank/${state.qbank?.mode || 'practice'}`;
     if (state.view === 'ima') return '#ima';
     return '#home';
   }
@@ -412,12 +424,14 @@
     if (!h) return false;
     const parts = h.split('/').map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     const v = parts[0];
-    if (!['home', 'western', 'tcm', 'meridians', 'rehab', 'tongue', 'classics', 'tools', 'guide', 'ima'].includes(v)) return false;
+    if (!['home', 'western', 'tcm', 'meridians', 'rehab', 'tongue', 'classics', 'tools', 'guide', 'qbank', 'ima'].includes(v)) return false;
     _suppressHashSync = true;
     state.view = v;
     const pendingCourseId = (v === 'western' || v === 'tcm') ? parts[1] : null;
     if (v === 'guide') {
       if (['map', 'routes', 'tips', 'faq'].includes(parts[1])) state.guideTab = parts[1];
+    } else if (v === 'qbank') {
+      if (['practice', 'recite', 'highyield', 'wrong', 'fav', 'mock'].includes(parts[1])) state.qbank.mode = parts[1];
     } else if (v === 'rehab') {
       if (['muscles', 'sim', 'exercises', 'neuro', 'central', 'schools'].includes(parts[1])) state.rehabTab = parts[1];
     } else if (v === 'tongue') {
@@ -483,7 +497,7 @@
     cases: 127,
     classics: 502,
     deepTopics: 252,
-    quizzes: 192,
+    quizzes: 584,
     wanChars: '285.6',
     totalSvg: 86,
     totalImages: 94,
@@ -504,7 +518,8 @@
     tongue: '中医舌诊全图谱总馆（真实临床实拍 · 舌下络脉 · 18复合实战 · 30方证 · 7部古籍）',
     classics: '经方运气总馆（112 经方 · 历代古籍藏经阁与四大补遗 · 外治与家庭书房）',
     tools: '工具避坑实验室（报告白话翻译 · 24慢病对照 · 16慢病饮食 · 冲突扫雷 · 中成药）',
-    exam: '全站 64 科 192 题临床模拟考场题库',
+    qbank: '医学高频考点刷题库（584 题 · 重点提炼 · 实拍舌象 · 错题收藏）',
+    exam: '全站 584 题高频医学题库',
     ima: '历代古籍书目与延伸参考书库',
     all: '全站 72 卷医学全书与古籍名录全文索引'
   };
@@ -549,6 +564,8 @@
     });
     const guideBtn = document.getElementById('openGuideBtn');
     if (guideBtn) guideBtn.classList.toggle('active', state.view === 'guide');
+    const qbankBtn = document.getElementById('openQbankBtn');
+    if (qbankBtn) qbankBtn.classList.toggle('active', state.view === 'qbank');
     const fabToc = document.getElementById('fabOpenDrawer');
     if (fabToc) fabToc.classList.toggle('hidden', state.view !== 'western' && state.view !== 'tcm');
     const mobToc = document.getElementById('mobileSidebarBtn');
@@ -596,6 +613,8 @@
     } else if (state.view === 'tools') {
       const tp = { imaging: '检查报告白话翻译与防筛', dualtrack: '24慢病中西同屏对照', diet: '16慢病红黄绿灯饮食', drugsafety: '中西药冲突避坑', firstaid: '家庭急症分诊', otc: '80种中成药避坑', tongue: '舌诊自检与28脉', labcalc: '化验单交互判读', triage: '医院智能导诊', calc: '西医临床计算器', checkup: '体检异常速查', constitution: '九种体质测评', tcmguide: '辨证选方选穴', exam: '全站模拟考场' };
       label = `工具实验室 · ${tp[state.activeToolTab] || '全科词典'}`;
+    } else if (state.view === 'qbank') {
+      label = '医学高频考点刷题库 (584题)';
     } else return;
     state.progress.lastVisited = { label, hash: buildHashFromState() };
     saveProgress();
@@ -626,6 +645,8 @@
     if (view === 'rehab' && options.rehabTab) state.rehabTab = options.rehabTab;
     if (view === 'tongue' && options.tongueTab) state.tongueTab = options.tongueTab;
     if (view === 'classics' && options.classicsTab) state.classicsTab = options.classicsTab;
+    if (view === 'qbank' && options.mode) state.qbank.mode = options.mode;
+    if (view === 'qbank' && options.cat) state.qbank.cat = options.cat;
     if (view === 'ima' && options.filter) state.imaFilterSystem = options.filter;
     state.mobileSidebarOpen = false;
     setTheme(view);
@@ -878,7 +899,7 @@
               <button class="home-tool-chip" data-go-tool="firstaid"><strong>🏥 家庭急症分诊</strong><span>12危急场景 + CPR节拍器</span></button>
               <button class="home-tool-chip" data-go-tool="otc"><strong>💊 80 种中成药避坑</strong><span>查经方源头与隐形西药</span></button>
               <button class="home-tool-chip" data-go-tool="labcalc"><strong>🧪 化验单与智能导诊</strong><span>血常规/两对半与挂号准备</span></button>
-              <button class="home-tool-chip" data-go-tool="exam"><strong>🎓 模拟考场 (${S.quizzes}题)</strong><span>随机组卷与个人错题本</span></button>
+              <button class="home-tool-chip" data-go-view="qbank"><strong>📝 高频考点刷题库 (${S.quizzes}题)</strong><span>顺刷/背题/重点/错题本</span></button>
             </div>
           </div>
         </article>
@@ -1585,25 +1606,34 @@
 
   // 模拟考场随机抽题助手
   function buildExamPool(mode) {
-    const allQ = [];
-    const addFrom = (courses, sys) => {
-      courses.forEach((c) => {
-        const dd = DEEP_DIVES[c.id];
-        if (!dd || !Array.isArray(dd.quizzes)) return;
-        dd.quizzes.forEach((qz, qIdx) => {
-          allQ.push({
-            uid: `${c.id}::${qIdx}`,
-            courseId: c.id,
-            courseTitle: c.title,
-            system: sys,
-            ...qz
+    let allQ = [];
+    if (window.QBANK_ENGINE && window.QBANK_ENGINE.getAllQuestions) {
+      const full = window.QBANK_ENGINE.getAllQuestions(DATA);
+      allQ = full.filter((x) => {
+        if (mode === 'western') return x.system === 'western';
+        if (mode === 'tcm') return x.system === 'tcm';
+        return true;
+      });
+    } else {
+      const addFrom = (courses, sys) => {
+        courses.forEach((c) => {
+          const dd = DEEP_DIVES[c.id];
+          if (!dd || !Array.isArray(dd.quizzes)) return;
+          dd.quizzes.forEach((qz, qIdx) => {
+            allQ.push({
+              uid: `${c.id}::${qIdx}`,
+              courseId: c.id,
+              courseTitle: c.title,
+              system: sys,
+              ...qz
+            });
           });
         });
-      });
-    };
-    if (mode === 'western') addFrom(WEST_COURSES, 'western');
-    else if (mode === 'tcm') addFrom(TCM_COURSES, 'tcm');
-    else { addFrom(WEST_COURSES, 'western'); addFrom(TCM_COURSES, 'tcm'); }
+      };
+      if (mode === 'western') addFrom(WEST_COURSES, 'western');
+      else if (mode === 'tcm') addFrom(TCM_COURSES, 'tcm');
+      else { addFrom(WEST_COURSES, 'western'); addFrom(TCM_COURSES, 'tcm'); }
+    }
     if (mode === 'wrong') {
       const wb = state.progress.wrongBook || {};
       return allQ.filter((x) => wb[x.uid]);
@@ -1780,6 +1810,9 @@
           <div>
             <h3 style="margin:0;font-size:18px;">🎓 执业医师 / 经方临床随机模拟考场（全站总题库 ${SITE_STATS.quizzes} 题）</h3>
             <div style="font-size:13px;opacity:0.88;margin-top:4px;">自由选择抽卷范围，交卷自动判分并把做错的临床病例题收入个人错题本（当前错题本：${wbCount} 题）</div>
+            <div style="margin-top:8px;">
+              <button class="btn-outline" style="background:#fff;color:#1d4ed8;border-color:#93c5fd;font-size:12.5px;padding:5px 12px;" data-go-view="qbank">📝 打开完整 584 题刷题库中心（分科刷题 / 背题 / 重点 / 答题卡） →</button>
+            </div>
           </div>
           <div class="exam-mode-btns">
             <button class="exam-btn ${state.examPoolMode === 'all' ? 'active' : ''}" data-exam-start="all">🎲 全科混考10题</button>
@@ -3666,6 +3699,7 @@
     else if (state.view === 'classics') root.innerHTML = window.CLASSICS_ENGINE ? window.CLASSICS_ENGINE.renderClassicsView({ DATA, state, SITE_STATS }) : '';
     else if (state.view === 'tools') root.innerHTML = renderTools();
     else if (state.view === 'guide') root.innerHTML = window.GUIDE_ENGINE ? window.GUIDE_ENGINE.renderGuideView({ state, SITE_STATS }) : '';
+    else if (state.view === 'qbank') root.innerHTML = window.QBANK_ENGINE ? window.QBANK_ENGINE.renderQbankView({ DATA, state }) : '';
     else if (state.view === 'ima') root.innerHTML = renderImaCatalog();
     syncMobileDrawer();
     bindDynamicInputs();
@@ -3742,6 +3776,7 @@
               mastered: parsed.mastered || {},
               bookmarks: parsed.bookmarks || {},
               wrongBook: parsed.wrongBook || {},
+              qbank: parsed.qbank && typeof parsed.qbank === 'object' ? { done: parsed.qbank.done || {}, favs: parsed.qbank.favs || {} } : { done: {}, favs: {} },
               notes: Array.isArray(parsed.notes) ? parsed.notes : [],
               lastVisited: parsed.lastVisited || null,
               familyHealth: parsed.familyHealth && Array.isArray(parsed.familyHealth.members) && parsed.familyHealth.members.length ? parsed.familyHealth : defaultFamilyHealth()
@@ -3754,6 +3789,46 @@
           }
         };
         reader.readAsText(file);
+      });
+    }
+    const qbImp = document.getElementById('qbImportInput');
+    if (qbImp) {
+      qbImp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const srcQb = parsed.qbank || (parsed.done ? parsed : null);
+            const srcWrong = parsed.wrongBook || (parsed.qbank && parsed.qbank.wrong) || null;
+            if (!srcQb) { showToast('文件内未找到有效的题库进度数据'); return; }
+            state.progress.qbank = {
+              done: { ...(state.progress.qbank?.done || {}), ...(srcQb.done || {}) },
+              favs: { ...(state.progress.qbank?.favs || {}), ...(srcQb.favs || {}) }
+            };
+            if (srcWrong) {
+              state.progress.wrongBook = { ...(state.progress.wrongBook || {}), ...srcWrong };
+            }
+            saveProgress();
+            showToast('📂 刷题记录、收藏与错题本已合并恢复！');
+            render();
+          } catch (err) {
+            showToast('备份文件格式无效，请选择导出的 JSON 文件');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+    const qbKwInput = document.getElementById('qbSearchInput');
+    if (qbKwInput) {
+      qbKwInput.addEventListener('input', (e) => {
+        state.qbank.kw = e.target.value;
+        state.qbank.idx = 0;
+        const pos = e.target.selectionStart;
+        render();
+        const refreshed = document.getElementById('qbSearchInput');
+        if (refreshed) { refreshed.focus(); refreshed.setSelectionRange(pos, pos); }
       });
     }
     map.forEach(([id, key]) => {
@@ -4936,6 +5011,226 @@
       return;
     }
 
+    // ===================== 医学刷题库中心交互事件 =====================
+    const qbMode = target.closest('[data-qb-mode]');
+    if (qbMode) {
+      state.qbank.mode = qbMode.dataset.qbMode;
+      state.qbank.idx = 0;
+      state.qbank.sheetOpen = false;
+      syncUrlHash();
+      render();
+      return;
+    }
+    const qbCat = target.closest('[data-qb-cat]');
+    if (qbCat) {
+      state.qbank.cat = qbCat.dataset.qbCat;
+      state.qbank.idx = 0;
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-unanswered]')) {
+      state.qbank.onlyUnanswered = !state.qbank.onlyUnanswered;
+      state.qbank.idx = 0;
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-resetfilter]')) {
+      state.qbank.mode = 'practice';
+      state.qbank.cat = 'all';
+      state.qbank.kw = '';
+      state.qbank.onlyUnanswered = false;
+      state.qbank.idx = 0;
+      render();
+      return;
+    }
+    const qbPick = target.closest('[data-qb-pick]');
+    if (qbPick && window.QBANK_ENGINE) {
+      if (state.qbank.mode === 'recite') return;
+      const uid = qbPick.dataset.qbPick;
+      const existing = state.progress.qbank && state.progress.qbank.done && state.progress.qbank.done[uid];
+      if (existing) return;
+      const optIdx = Number(qbPick.dataset.qbOpt);
+      const allQ = window.QBANK_ENGINE.getAllQuestions(DATA);
+      const qObj = allQ.find((x) => x.uid === uid);
+      if (qObj) {
+        state.progress.qbank = state.progress.qbank || { done: {}, favs: {} };
+        state.progress.qbank.done = state.progress.qbank.done || {};
+        state.progress.wrongBook = state.progress.wrongBook || {};
+        const isCorrect = optIdx === qObj.answer;
+        state.progress.qbank.done[uid] = { picked: optIdx, correct: isCorrect, ts: Date.now() };
+        if (!isCorrect) {
+          state.progress.wrongBook[uid] = true;
+        }
+        saveProgress();
+        render();
+      }
+      return;
+    }
+    const qbRedo = target.closest('[data-qb-redo]');
+    if (qbRedo) {
+      const uid = qbRedo.dataset.qbRedo;
+      if (state.progress.qbank && state.progress.qbank.done) {
+        delete state.progress.qbank.done[uid];
+        saveProgress();
+        render();
+      }
+      return;
+    }
+    const qbFav = target.closest('[data-qb-fav]');
+    if (qbFav) {
+      const uid = qbFav.dataset.qbFav;
+      state.progress.qbank = state.progress.qbank || { done: {}, favs: {} };
+      state.progress.qbank.favs = state.progress.qbank.favs || {};
+      if (state.progress.qbank.favs[uid]) {
+        delete state.progress.qbank.favs[uid];
+        showToast('已取消收藏');
+      } else {
+        state.progress.qbank.favs[uid] = true;
+        showToast('⭐ 已加入重点收藏夹');
+      }
+      saveProgress();
+      render();
+      return;
+    }
+    const qbDropWrong = target.closest('[data-qb-dropwrong]');
+    if (qbDropWrong) {
+      const uid = qbDropWrong.dataset.qbDropwrong;
+      if (state.progress.wrongBook) delete state.progress.wrongBook[uid];
+      saveProgress();
+      showToast('✅ 已将该题移出错题本');
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-prev]')) {
+      state.qbank.idx = Math.max(0, (Number(state.qbank.idx) || 0) - 1);
+      render();
+      setTimeout(() => scrollToElementById('qbCardTop'), 30);
+      return;
+    }
+    if (target.closest('[data-qb-next]')) {
+      if (window.QBANK_ENGINE) {
+        const allQ = window.QBANK_ENGINE.getAllQuestions(DATA);
+        const pool = window.QBANK_ENGINE.getFilteredPool(allQ, state);
+        state.qbank.idx = Math.min(Math.max(0, pool.length - 1), (Number(state.qbank.idx) || 0) + 1);
+      } else {
+        state.qbank.idx = (Number(state.qbank.idx) || 0) + 1;
+      }
+      render();
+      setTimeout(() => scrollToElementById('qbCardTop'), 30);
+      return;
+    }
+    if (target.closest('[data-qb-togglesheet]')) {
+      state.qbank.sheetOpen = !state.qbank.sheetOpen;
+      render();
+      return;
+    }
+    const qbSf = target.closest('[data-qb-sheetfilter]');
+    if (qbSf) {
+      state.qbank.sheetFilter = qbSf.dataset.qbSheetfilter;
+      render();
+      return;
+    }
+    const qbJump = target.closest('[data-qb-jumpidx]');
+    if (qbJump) {
+      state.qbank.idx = Number(qbJump.dataset.qbJumpidx) || 0;
+      state.qbank.sheetOpen = false;
+      render();
+      setTimeout(() => scrollToElementById('qbCardTop'), 30);
+      return;
+    }
+    const qbMockScope = target.closest('[data-qb-mockscope]');
+    if (qbMockScope) { state.qbank.mock.scope = qbMockScope.dataset.qbMockscope; render(); return; }
+    const qbMockCnt = target.closest('[data-qb-mockcnt]');
+    if (qbMockCnt) { state.qbank.mock.count = Number(qbMockCnt.dataset.qbMockcnt) || 20; render(); return; }
+    if (target.closest('[data-qb-mockstart]') && window.QBANK_ENGINE) {
+      const allQ = window.QBANK_ENGINE.getAllQuestions(DATA);
+      const sc = state.qbank.mock.scope || 'all';
+      const pool = allQ.filter((x) => {
+        if (sc === 'western') return x.system === 'western' && x.cat !== 'rehab_neuro' && x.cat !== 'lab_emergency';
+        if (sc === 'tcm') return x.system === 'tcm';
+        if (sc === 'practical') return x.cat === 'rehab_neuro' || x.cat === 'lab_emergency' || x.cat === 'tongue_photo';
+        return true;
+      });
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      state.qbank.mock.list = copy.slice(0, state.qbank.mock.count || 20);
+      state.qbank.mock.answers = {};
+      state.qbank.mock.submitted = false;
+      state.qbank.mock.started = true;
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    const qbMockPick = target.closest('[data-qb-mockpick]');
+    if (qbMockPick && !state.qbank.mock.submitted) {
+      state.qbank.mock.answers[qbMockPick.dataset.qbMockpick] = Number(qbMockPick.dataset.qbOpt);
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-mocksubmit]')) {
+      state.qbank.mock.submitted = true;
+      state.progress.qbank = state.progress.qbank || { done: {}, favs: {} };
+      state.progress.qbank.done = state.progress.qbank.done || {};
+      state.progress.wrongBook = state.progress.wrongBook || {};
+      (state.qbank.mock.list || []).forEach((qz) => {
+        const picked = state.qbank.mock.answers[qz.uid];
+        const ok = picked === qz.answer;
+        if (picked !== undefined) {
+          state.progress.qbank.done[qz.uid] = { picked, correct: ok, ts: Date.now() };
+        }
+        if (!ok) state.progress.wrongBook[qz.uid] = true;
+      });
+      saveProgress();
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (target.closest('[data-qb-mockreset]')) {
+      state.qbank.mock.started = false;
+      state.qbank.mock.list = [];
+      state.qbank.mock.answers = {};
+      state.qbank.mock.submitted = false;
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-export]')) {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        qbank: state.progress.qbank || { done: {}, favs: {} },
+        wrongBook: state.progress.wrongBook || {}
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `qihuang-qbank-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 已导出刷题记录与错题本备份');
+      return;
+    }
+    if (target.closest('[data-qb-import]')) {
+      const inp = document.getElementById('qbImportInput');
+      if (inp) inp.click();
+      return;
+    }
+    if (target.closest('[data-qb-cleardone]')) {
+      if (confirm('确定要重置当前所有已刷题统计记录吗？（收藏夹与错题本也会一并重置）')) {
+        state.progress.qbank = { done: {}, favs: {} };
+        state.progress.wrongBook = {};
+        state.qbank.idx = 0;
+        saveProgress();
+        showToast('🧹 已重置刷题记录');
+        render();
+      }
+      return;
+    }
+
     const lbImg = target.closest('[data-lightbox-img]');
     if (lbImg) {
       openLightbox({
@@ -4997,6 +5292,24 @@
     } else if (e.key === 'Escape') {
       closeSearch();
       closeLightbox();
+    } else if (state.view === 'qbank' && state.qbank.mode !== 'mock') {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      const modalOpen = !document.getElementById('searchModal').classList.contains('hidden') || !document.getElementById('lightboxModal').classList.contains('hidden');
+      if (modalOpen || tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowLeft') {
+        const btn = document.querySelector('[data-qb-prev]');
+        if (btn && !btn.disabled) btn.click();
+      } else if (e.key === 'ArrowRight') {
+        const btn = document.querySelector('[data-qb-next]');
+        if (btn && !btn.disabled) btn.click();
+      } else if (/^[1-4]$/.test(e.key)) {
+        const optBtn = document.querySelector(`.qb-opt-btn[data-qb-opt="${Number(e.key) - 1}"]`);
+        if (optBtn) optBtn.click();
+      } else if (/^[a-d]$/i.test(e.key)) {
+        const idx = e.key.toUpperCase().charCodeAt(0) - 65;
+        const optBtn = document.querySelector(`.qb-opt-btn[data-qb-opt="${idx}"]`);
+        if (optBtn) optBtn.click();
+      }
     }
   });
 

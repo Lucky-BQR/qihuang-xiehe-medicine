@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v404';
+  const CACHE_NAME = 'qihuang-xiehe-v405';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -126,6 +126,26 @@
     './data/ancient-excerpts.js'
   ];
 
+  const QBANK_EXTRA_FILES = [
+    './data/tongue-atlas-clinical.js',
+    './data/qbank-western-extra.js',
+    './data/qbank-tcm-extra-a.js',
+    './data/qbank-tcm-extra-b.js',
+    './data/qbank-rehab-practical.js'
+  ];
+
+  const QBANK_CORE_FILES = [
+    './data/deepdive-west-1.js',
+    './data/deepdive-west-2.js',
+    './data/deepdive-stage6-all.js',
+    './data/deepdive-stage7-west.js',
+    './data/deepdive-tcm-1.js',
+    './data/deepdive-tcm-2.js',
+    './data/deepdive-tcm-3.js',
+    './data/deepdive-stage7-tcm.js',
+    ...QBANK_EXTRA_FILES
+  ];
+
   const GROUPS = {
     home: [],
     guide: [],
@@ -137,7 +157,8 @@
     classics: CLASSICS_DATA_FILES,
     tools: TOOLS_DATA_FILES,
     ima: IMA_DATA_FILES,
-    exam: [...WEST_DATA_FILES, ...TCM_DATA_FILES]
+    qbank: QBANK_CORE_FILES,
+    exam: QBANK_CORE_FILES
   };
 
   // 全站数据脚本全集（去重）
@@ -150,7 +171,8 @@
     ...TONGUE_DATA_FILES,
     ...CLASSICS_DATA_FILES,
     ...TOOLS_DATA_FILES,
-    ...IMA_DATA_FILES
+    ...IMA_DATA_FILES,
+    ...QBANK_EXTRA_FILES
   ]));
 
   // 全站 82 幅压缩后高清医学/真人经络与动作示范/工笔彩图清单
@@ -369,8 +391,23 @@
       loadedGroups.add(g);
       return false;
     }
-    await Promise.all(pending.map((f) => loadScriptOnce(f)));
-    loadedGroups.add(g);
+    const BATCH = 4;
+    let allOk = true;
+    for (let i = 0; i < pending.length; i += BATCH) {
+      const slice = pending.slice(i, i + BATCH);
+      const res = await Promise.all(slice.map((f) => loadScriptOnce(f)));
+      if (res.some((ok) => !ok)) allOk = false;
+    }
+    if (!allOk) {
+      const retry = files.filter((f) => !loadedScripts.has(f) && !isAlreadyInDom(f));
+      if (retry.length) {
+        const res2 = await Promise.all(retry.map((f) => loadScriptOnce(f)));
+        allOk = res2.every(Boolean);
+      } else {
+        allOk = true;
+      }
+    }
+    if (allOk) loadedGroups.add(g);
     return true;
   }
 
