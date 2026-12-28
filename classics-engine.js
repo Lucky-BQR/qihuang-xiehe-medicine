@@ -729,18 +729,17 @@
     }
 
     return `
-      <section class="classics-hero">
-        <div class="meridian-hero-badge">☯ 独立经典与实操总馆 · 五运六气 × 112经方 × 古籍藏经阁与四大补遗 × 六大外治 × 家庭健康书房</div>
+      <header class="p-page-header">
         <h1>五运六气 · 仲景经方 · 古籍藏经阁 · 家庭健康书房</h1>
-        <p>
-          整合《黄帝内经》五运六气排盘与三因司天方、仲景 112 首经方演化与汉制换算、<strong>中华历代中医古籍藏经阁名录（同步收录 ima《中医藏书》真实书目）与圆运动/逐瘀汤/十腹证/煎服规范四大补遗</strong>、中医六大外治实操，以及带慢病趋势曲线的本地家庭健康书房！
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-tool="drugsafety">🛡️ 中西药冲突扫雷仪 →</button>
-          <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-tool="dualtrack">⚖️ 24慢病中西对照 →</button>
-          <button class="btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" data-go-view="ima">📚 延伸参考书目 →</button>
+        <div class="p-conclusion-box">
+          <div class="p-conclusion-label">💡 核心结论：</div>
+          <ul class="p-conclusion-list">
+            <li>支持 <strong>1900–2100 年五运六气排盘</strong>，一键推算岁运、司天在泉与 16 首陈无择三因司天方</li>
+            <li>收录 <strong>${jfAll.length || 112} 首仲景经方</strong>（含四派汉制克数实时换算与 4 幅类方演化树）及 <strong>169 部历代古籍与四大补遗</strong></li>
+            <li>含艾灸/刮痧/拔罐/五音等六大外治与八段锦真人示范，以及纯本地家庭慢病趋势档案与复诊一页纸</li>
+          </ul>
         </div>
-      </section>
+      </header>
 
       <div class="meridian-subtabs" role="tablist">
         <button class="meridian-subtab ${tab === 'wuyun' ? 'active' : ''}" data-classics-tab="wuyun">☯ 五运六气排盘 & 三因司天方</button>
@@ -760,7 +759,7 @@
         <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
         ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
-        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], 'full', `rich-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
+        ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], 'cards', `rich-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
         ${sec.table && sec.table.headers ? `
           ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
           <div class="table-scroll">
@@ -1512,56 +1511,42 @@
     const pickHerb = herbs.length ? herbs[(seed * 7 + 11) % herbs.length] : null;
 
     return `
-      <section class="today-wellness-card">
-        <div class="today-wellness-head">
-          <h2>🌿 今日天时养生实时仪表盘（${yr} 年 ${mo} 月 ${dy} 日 · ${wyRes ? escHtml(wyRes.ganzhi) + '年' : ''}）</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn-outline" style="padding:5px 11px;font-size:12.2px;" data-shuffle-daily="1">🎲 换一组每日精进</button>
-            <button class="btn-outline" style="padding:5px 11px;font-size:12.2px;" data-go-classics="wuyun">查看全年排盘 →</button>
+      <article class="p-card p-theme-mint">
+        <div class="p-card-head">
+          <div class="p-card-title-row"><span class="p-card-icon">🌿</span><strong>今日天时养生 · ${yr}年${mo}月${dy}日（${wyRes ? escHtml(wyRes.ganzhi) : ''}年）</strong></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-outline" style="padding:3px 9px;font-size:11.8px;" data-shuffle-daily="1">🎲 换一组</button>
+            <button class="btn-outline" style="padding:3px 9px;font-size:11.8px;" data-go-classics="wuyun">排盘 →</button>
           </div>
         </div>
-        <div class="today-meta-grid">
-          <div class="today-meta-box">
-            <strong>📅 当令节气：${escHtml(curTerm.name)}（${escHtml(curTerm.season)}季）</strong>
-            <div>${fmtRich(escHtml(curTerm.diet))}</div>
-            <div style="margin-top:3px;color:#1b4332;"><strong>要穴：</strong>${fmtRich(escHtml(curTerm.acupoint))}</div>
-          </div>
-          <div class="today-meta-box">
-            <strong>☯ 当步五运六气：${curStep ? `${escHtml(curStep.name)} · 客${escHtml(curStep.keQi)}` : '顺时调摄'}</strong>
-            <div>${wyRes ? `${escHtml(wyRes.stemObj.yunName)} · ${escHtml(wyRes.branchObj.sitian)}司天 · ${escHtml(wyRes.branchObj.zaiquan)}在泉` : ''}</div>
-            <div style="margin-top:4px;color:#9a3412;">${curStep ? `主${escHtml(curStep.qi)} → <strong>${escHtml(curStep.rel.tag)}</strong>：${escHtml(curStep.rel.desc)}` : ''}</div>
-            ${wyRes ? `<div style="margin-top:4px;color:var(--text-muted);"><strong>岁气调养：</strong>${fmtRich(escHtml(wyRes.stemObj.regimen))}</div>` : ''}
-          </div>
-          <div class="today-meta-box">
-            <strong>🕰️ 此刻子午流注：${curSlot ? `${escHtml(curSlot.branch)} · ${escHtml(curSlot.meridian)}` : '顺应作息'}</strong>
-            <div>${curSlot ? escHtml(curSlot.tip) : ''}</div>
-            <div style="margin-top:3px;color:#4c1d95;"><strong>导引：</strong>${fmtRich(escHtml(curTerm.daoyin))}</div>
+        <div class="p-card-body">
+          <ul class="p-bullets">
+            <li><strong>当令节气（${escHtml(curTerm.name)}）：</strong>${fmtRich(escHtml(curTerm.diet))}；保健要穴 <strong>${fmtRich(escHtml(curTerm.acupoint))}</strong></li>
+            <li><strong>此刻子午流注：</strong>${curSlot ? `<strong>${escHtml(curSlot.branch)} · ${escHtml(curSlot.meridian)}</strong> — ${escHtml(curSlot.tip)}` : '顺应作息'}</li>
+            <li><strong>当步运气（${curStep ? escHtml(curStep.name) : ''}）：</strong>${curStep ? `客${escHtml(curStep.keQi)} → <strong>${escHtml(curStep.rel.tag)}</strong>` : ''}${wyRes ? `（${escHtml(wyRes.stemObj.yunName)}）` : ''}</li>
+          </ul>
+          <div class="daily-trio-grid" style="margin-top:10px;">
+            ${pickPt ? `
+              <button class="daily-pick-btn" data-jump-meridian="${escHtml(pickPt.meridianId)}">
+                <div style="font-size:11px;color:#0369a1;font-weight:700;">📍 每日一穴 · ${escHtml(pickPt.code)}</div>
+                <strong style="font-size:13.8px;color:var(--text);">${escHtml(pickPt.name)}</strong>
+              </button>
+            ` : ''}
+            ${pickJf ? `
+              <button class="daily-pick-btn" data-daily-jf="${escHtml(pickJf.name)}">
+                <div style="font-size:11px;color:#6d28d9;font-weight:700;">📜 每日一经方</div>
+                <strong style="font-size:13.8px;color:var(--text);">${escHtml(pickJf.name)}</strong>
+              </button>
+            ` : ''}
+            ${pickHerb ? `
+              <button class="daily-pick-btn" data-daily-herb="${escHtml(pickHerb.name)}">
+                <div style="font-size:11px;color:#15803d;font-weight:700;">🪴 每日一本草</div>
+                <strong style="font-size:13.8px;color:var(--text);">${escHtml(pickHerb.name)}</strong>
+              </button>
+            ` : ''}
           </div>
         </div>
-        <div class="daily-trio-grid">
-          ${pickPt ? `
-            <button class="daily-pick-btn" data-jump-meridian="${escHtml(pickPt.meridianId)}">
-              <div style="font-size:11.5px;color:#8c2f1b;font-weight:800;">📍 每日一穴 · ${escHtml(pickPt.code)}</div>
-              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickPt.name)}（${escHtml(pickPt.meridianShort)}）</strong>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickPt.indications || '').slice(0, 32))}…</div>
-            </button>
-          ` : ''}
-          ${pickJf ? `
-            <button class="daily-pick-btn" data-daily-jf="${escHtml(pickJf.name)}">
-              <div style="font-size:11.5px;color:#4c1d95;font-weight:800;">📜 每日一经方 · ${escHtml(pickJf.family)}</div>
-              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickJf.name)}</strong>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickJf.keySymptoms || '').replace(/\*\*/g, '').slice(0, 32))}…</div>
-            </button>
-          ` : ''}
-          ${pickHerb ? `
-            <button class="daily-pick-btn" data-daily-herb="${escHtml(pickHerb.name)}">
-              <div style="font-size:11.5px;color:#15803d;font-weight:800;">🪴 每日一本草 · ${escHtml(pickHerb.category)}</div>
-              <strong style="font-size:14.5px;color:#1c1917;">${escHtml(pickHerb.name)}</strong>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escHtml((pickHerb.effects || '').slice(0, 32))}…</div>
-            </button>
-          ` : ''}
-        </div>
-      </section>
+      </article>
     `;
   }
 

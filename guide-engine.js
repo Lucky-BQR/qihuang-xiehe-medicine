@@ -477,18 +477,26 @@
     }
 
     return `
-      <section class="guide-hero">
-        <div class="guide-hero-badge">📖 新手 3 分钟全通手册 · 电脑 & 手机双端适用</div>
-        <h1>岐黄 · 协和 网站阅读与使用指南</h1>
-        <p>
-          全站收录 <strong>${S.totalCourses || 64} 门学科（${S.wanChars || '272.6'} 万纯汉字）</strong>、<strong>${S.totalAcupoints || 435} 穴经络图谱</strong>、<strong>${S.ancientBookCount || 169} 部历代古籍</strong>、<strong>${S.totalImages || 82} 幅真人与医学实拍图</strong>及十余款家庭避坑交互工具。下面分 4 站帮你 30 秒摸清门道，想查什么一秒直达！
-        </p>
-        <div class="guide-hero-actions">
-          <button class="btn-primary btn-west" data-open-search="1">🔍 Ctrl + K 全站秒搜</button>
-          <button class="btn-outline guide-hero-ghost" data-go-view="home">🏛️ 返回门户首页</button>
-          <button class="btn-outline guide-hero-ghost" data-download-offline="1">📥 一键缓存离线包</button>
+      <header class="p-page-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1>网站阅读与使用指南（30 秒上手）</h1>
+            <p class="p-page-sub">全站 ${S.totalCourses || 64} 门学科（${S.wanChars || '285.6'} 万字）· ${S.totalAcupoints || 435} 穴 · 41 实拍舌象 · 十余款日常实用工具</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" data-open-search="1">🔍 Ctrl+K 秒搜</button>
+            <button class="btn-outline" data-go-view="home">🏛️ 返回首页</button>
+          </div>
         </div>
-      </section>
+        <div class="p-conclusion-box">
+          <div class="p-conclusion-label">💡 核心结论：</div>
+          <ul class="p-conclusion-list">
+            <li>不知道看哪里时，直接点右上角 <strong>🔍 检索</strong> 搜任意病名、症状、穴位、中成药或化验指标即可直达</li>
+            <li>全站正文已自动转为 <strong>「马卡龙短句要点卡」</strong>，想看完整学术原文随时点卡片下方展开，一字未删</li>
+            <li>点击右上角 <strong>⚙️</strong> 可开启护眼暗黑、三档大字、缓存全站离线包或干净打印 PDF</li>
+          </ul>
+        </div>
+      </header>
 
       <div class="subblock-nav-bar guide-tabs-bar" role="tablist">
         <button class="chip ${tab === 'map' ? 'active' : ''}" data-guide-tab="map">🗺️ 第一站：30秒看懂7大频道</button>

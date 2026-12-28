@@ -176,10 +176,11 @@
     activeTcmId: TCM_COURSES[0]?.id || 'tcm-basic',
     courseTab: 'textbook', // 'textbook' | 'deepdive'
     activeSectionIdx: 0, // 0..N-1 为单章翻书模式；'visuals' 为图谱画廊；'all' 为全章展开打印模式
-    courseReadMode: 'full', // 'full' (呼吸卡片完整精读) | 'skim' (导图速览·折叠长文)
-    mindmapCollapsed: false,
+    courseReadMode: 'cards', // 'cards' (默认马卡龙短句卡片+原文抽屉) | 'full' (展开全部完整原文)
+    mindmapCollapsed: true,
     homeAtlasCat: 'real', // 'real' | 'western' | 'tcm' | 'tools'
     homeAtlasShowAll: false,
+    homeGalleryOpen: false,
     guideTab: 'map', // 'map' | 'routes' | 'tips' | 'faq'
     guideRole: 'family', // 'family' | 'tcm' | 'west' | 'urgent'
     rehabTab: 'muscles', // 'muscles' | 'exercises' | 'neuro' | 'central' | 'schools'
@@ -721,6 +722,13 @@
     ];
 
     const lv = state.progress && state.progress.lastVisited;
+    const coreAtlases = [
+      { src: 'assets/images/west-anatomy-musculoskeletal.jpg', title: '系统解剖 · 全身深浅肌群', sys: 'western', tag: '西医 · 解剖', courseId: 'west-anatomy' },
+      { src: 'assets/images/meridian-real-gb.jpg', title: '足少阳胆经 · 真人循行图', sys: 'meridians', tag: '经络 · 实拍', meridianTab: 'atlas361', meridianId: 'GB' },
+      { src: 'assets/images/tongue-real-master-atlas.jpg', title: '九大核心舌象 · 真实实拍', sys: 'tongue', tag: '舌诊 · 实拍' },
+      { src: 'assets/images/rehab-muscles-shoulder-back.jpg', title: '肩胸与上背肌群分层解剖', sys: 'rehab', tag: '康复 · 解剖', rehabTab: 'muscles' }
+    ];
+
     return `
       ${lv && lv.hash ? `
         <div class="resume-read-bar">
@@ -728,311 +736,219 @@
           <button class="btn-outline" style="padding:5px 12px;font-size:12.5px;" data-resume-hash="${escHtml(lv.hash)}">继续精读 →</button>
         </div>
       ` : ''}
-      <section class="home-hero">
-        <div class="hero-content">
-          <div class="hero-badge">协和 / 北医全科与单病种前沿（${S.westCount}科） × 北中医与经典人纪百案（${S.tcmCount}科） · 桌面 & 手机双端全书</div>
-          <h1>中西医分治共生 · ${S.totalCourses} 科终极医学百科与临床交互殿堂</h1>
-          <p>
-            西医纵深贯通七阶段：八年制全科、读片急救用药、<strong>单病种指南滴定、妇幼产检儿科、运动体态康复、老年睡眠与基因精准治疗</strong>；中医横跨七阶段：教材经典、<strong>人纪五书、针灸董氏奇穴、伤寒398条50合方、金匮、内经、本经、难经、古今百大名医医案、九体质24节气与正骨理筋</strong>；内置五大实战交互引擎！
-          </p>
-          <div class="hero-stats">
-            <div class="stat-box">
-              <div class="stat-num">${S.totalCourses} 门 · ${S.chapters} 章</div>
-              <div class="stat-label">全学科覆盖（西医 ${S.westCount} 门 + 中医 ${S.tcmCount} 门）</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num">${S.totalImages || 72} + ${S.totalSvg} 幅</div>
-              <div class="stat-label">高清真人经络/医学实拍彩图 + 精准中文矢量图</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num">${S.totalAcupoints} 穴 · 14正经</div>
-              <div class="stat-label">独立经络总馆：361正经 + 24奇穴 + 50董氏 + 循经指压</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-num">${S.wanChars} 万字</div>
-              <div class="stat-label">纯汉字正文、${S.tables}详表、${S.classics}经典与${S.quizzes}题</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- 新手一眼可见：30 秒看懂网站使用指南轻横幅 -->
-      <section class="home-guide-strip">
-        <div class="hgs-left">
-          <span class="hgs-badge">📖 新手必看</span>
+      <!-- 清爽纯白页头 + 💡 全站核心结论条（贴合高留白轻卡片设计） -->
+      <header class="p-page-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
-            <strong>第一次来不知道从哪开始？30 秒看懂全站阅读与使用指南</strong>
-            <span>6 大频道地图 · 4 类人群专属路线 · 思维导图 / 导图速览 / 离线缓存 / 语音听书一看就会</span>
+            <h1>岐黄 · 协和 医学全科图文典藏</h1>
+            <p class="p-page-sub">西医 ${S.westCount} 科 × 中医 ${S.tcmCount} 科 × ${S.totalAcupoints} 穴经络 × 60 肌运动神经 × 41 实拍舌象 · 共 ${S.wanChars} 万字精讲与居家实战工具</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" data-go-view="guide">📖 30秒使用指南</button>
+            <button class="btn-outline" data-open-search="1">🔍 全站秒搜</button>
           </div>
         </div>
-        <div class="hgs-actions">
-          <button class="btn-meridian hgs-main-btn" data-go-view="guide">📖 打开使用指南 →</button>
-          <button class="btn-outline" data-guide-jump="routes">🎯 按身份选路线</button>
+        <div class="p-conclusion-box">
+          <div class="p-conclusion-label">💡 核心结论：</div>
+          <ul class="p-conclusion-list">
+            <li>全站默认以 <strong>「柔色短句卡片」</strong> 呈现重点，告别长文压迫感，<strong>全部正文、古籍与方表零删减</strong>收于卡片下方折叠抽屉</li>
+            <li>仅保留 <strong>必要的解剖图谱、真人循行与临床舌象实拍</strong>（点图可放大），去掉花哨多余装饰，适合每日轻松翻阅</li>
+            <li>覆盖看病前导诊、检查报告白话翻译、慢病饮食对照、中西药冲突扫雷与系统医学精读</li>
+          </ul>
         </div>
+      </header>
+
+      <!-- 一、六大医学核心殿堂（3 列柔和马卡龙卡片） -->
+      <h2 class="p-sec-heading">医学核心体系与专馆导航</h2>
+      <section class="p-grid-3" style="margin-bottom:22px;">
+        <article class="p-card p-theme-blue">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">🩺</span><strong>现代医学全书（${S.westCount}科）</strong></div>
+            <span class="p-card-badge">协和/北医体系</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>基础到临床：</strong>解剖、生理、病理、药理直通内外妇儿与专科</li>
+              <li><strong>实用技能：</strong>心电/CT 读片、ICU 血气与临床抗菌谱用药</li>
+              <li><strong>慢病与前沿：</strong>高血压/糖尿病路径、妇幼儿科、睡眠与基因</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-view="western">进入西医全书 →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card p-theme-mint">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">🌿</span><strong>传统医学全书（${S.tcmCount}科）</strong></div>
+            <span class="p-card-badge">北中医×经典</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>四大基石：</strong>中基、中诊、中药、方剂系统打牢辨证底盘</li>
+              <li><strong>经典原典：</strong>内经、伤寒 398 条、金匮、温病与《人纪》精注</li>
+              <li><strong>实战专修：</strong>50 经典合方、百大名医医案、九体质与正骨</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-view="tcm">进入中医全书 →</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card p-theme-peach">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">🧭</span><strong>经络腧穴总馆（${S.totalAcupoints}穴）</strong></div>
+            <span class="p-card-badge">15经真人实拍</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>国标全穴：</strong>十四正经 ${S.std361Count} 穴配 15 经真人循行与奇穴</li>
+              <li><strong>循经指压：</strong>陈玉琴×吴清忠敲胆经、早睡与压心包经拆解</li>
+              <li><strong>特色针推：</strong>50 大董氏奇穴、实时子午流注与小儿推拿</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-meridian="atlas361">进入经络总馆 →</button>
+              <button class="btn-outline" data-go-meridian="chenwu">循经指压</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card p-theme-sky">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">🏃</span><strong>运动肌肉与神经（60肌）</strong></div>
+            <span class="p-card-badge">可拖拽模拟</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>60 块核心肌：</strong>骨骼人形高亮定位＋起止点、激痛点与拉伸</li>
+              <li><strong>8 大拖拽模拟：</strong>拖动关节实时显示主动发力与拮抗拉长肌</li>
+              <li><strong>神经定位：</strong>手麻腿麻 31 脊神经反查、周围神经滑行与 FMS</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-rehab="muscles">进入运动神经 →</button>
+              <button class="btn-outline" data-go-rehab="sim">拖拽模拟</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card p-theme-rose">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">👅</span><strong>中医舌诊全图谱（41实拍）</strong></div>
+            <span class="p-card-badge">真实临床照</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>真图对照：</strong>41 幅真实医院实拍涵盖舌质 32 项、苔色与舌下络脉</li>
+              <li><strong>10 组同屏 PK：</strong>血虚vs阳虚、腐苔vs鹅口疮、8 大口腔病鉴别</li>
+              <li><strong>全周期实战：</strong>18 复合模型、30 方速查、小儿/女性/中老年自查</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-tongue="overview">进入舌诊图谱 →</button>
+              <button class="btn-outline" data-go-tongue="compare">10组真图PK</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card p-theme-lav">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">☯</span><strong>经方运气 · 古籍 · 书房</strong></div>
+            <span class="p-card-badge">112方×169典籍</span>
+          </div>
+          <div class="p-card-body">
+            <ul class="p-bullets">
+              <li><strong>五运六气：</strong>1900–2100 年实时排盘与陈无择 16 首三因司天方</li>
+              <li><strong>仲景经方：</strong>112 首经方演化树、汉制四派剂量实时克数换算</li>
+              <li><strong>藏经阁与档案：</strong>169 部历代古籍精读与本地家庭健康档案</li>
+            </ul>
+            <div class="p-card-footer">
+              <button class="btn-outline" data-go-classics="wuyun">五运六气</button>
+              <button class="btn-outline" data-go-classics="jingfang">112 经方</button>
+              <button class="btn-outline" data-go-classics="study">健康档案</button>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- 今日天时养生实时仪表盘（二十四节气 × 五运六气当步 × 子午流注 × 每日一穴一方一药） -->
-      ${window.CLASSICS_ENGINE && window.CLASSICS_ENGINE.renderTodayWellnessWidget ? window.CLASSICS_ENGINE.renderTodayWellnessWidget({ DATA, state, ALL_385_POINTS }) : ''}
-
-      <!-- 双殿堂独立主入口 -->
-      <section class="dual-portals">
-        <div class="portal-card portal-west">
-          <div>
-            <div class="portal-kicker">MODERN MEDICINE · 协和 / 北医七阶段全科与单病种前沿 ${S.westCount} 门</div>
-            <h2>现代医学全书（西医殿堂）</h2>
-            <p class="portal-desc">
-              七大阶段全覆盖：基础桥梁 → 临床康养 → 八大专科 → 读片ICU用药急救 → <strong>单病种剂量路径、妇幼产检儿科、运动体态康复、老年睡眠与基因精准治疗</strong>！
-            </p>
-            <div class="portal-stages">
-              <div class="mini-stage"><strong>基础 & 桥梁 (8门)</strong><span>解剖·组胚·生理·生化·免疫·病理·药理·诊断</span></div>
-              <div class="mini-stage"><strong>临床与专科 (14门)</strong><span>大内外妇儿·神经康复营养·五官皮肤精神感染肿瘤</span></div>
-              <div class="mini-stage"><strong>临床读片与ICU (4门)</strong><span>心电影像读片·ICU血气呼吸机·抗菌用药·体检急救</span></div>
-              <div class="mini-stage"><strong>单病种与前沿 (6门)</strong><span>心脑代谢全路径·妇幼儿科·体态康复·睡眠·基因精准</span></div>
-            </div>
-            <div class="portal-preview-strip">
-              <img src="assets/images/west-ecg-conduction.jpg" alt="心电传导图谱" data-lightbox-img="assets/images/west-ecg-conduction.jpg" data-lightbox-title="心脏电传导系统与12导联空间解剖图谱" />
-              <img src="assets/images/west-sports-joint-rehab.jpg" alt="运动医学康复图" data-lightbox-img="assets/images/west-sports-joint-rehab.jpg" data-lightbox-title="运动医学膝肩韧带与体态力线康复解剖彩图" />
-              <img src="assets/images/west-precision-genetics.jpg" alt="精准基因免疫图" data-lightbox-img="assets/images/west-precision-genetics.jpg" data-lightbox-title="DNA精准测序、靶向蛋白与CAR-T免疫治疗彩图" />
-            </div>
-          </div>
-          <button class="btn-primary btn-west" data-go-view="western">进入现代医学全书（${S.westCount}门精读 + 逐科深挖） →</button>
-        </div>
-
-        <div class="portal-card portal-tcm">
-          <div>
-            <div class="portal-kicker">TRADITIONAL CHINESE MEDICINE · 北中医 + 十四大经典与实战专馆 ${S.tcmCount} 门</div>
-            <h2>传统医学全书（中医殿堂）</h2>
-            <p class="portal-desc">
-              七大阶段纵深打通：四大基石与经典 → 临床针推专科 → 人纪/奇穴/伤寒/金匮/内经/本经/火神/腹诊 → <strong>难经歌赋、伤寒398条50合方、古今百大名医医案、九体质24节气与正骨理筋</strong>！
-            </p>
-            <div class="portal-stages">
-              <div class="mini-stage"><strong>基石 & 临床 (12门)</strong><span>中基·中诊·中药·方剂·四大经典·内妇儿骨伤针推</span></div>
-              <div class="mini-stage"><strong>专科与炮制 (6门)</strong><span>五官·皮肛·男科·各家流派·炮制食养·疑难医案</span></div>
-              <div class="mini-stage"><strong>经典大家真传 (8门)</strong><span>人纪·奇穴·伤寒·金匮·内经·本经·火神·28脉腹诊</span></div>
-              <div class="mini-stage"><strong>百案合方养生 (6门)</strong><span>难经歌赋·398条50合方·百大医案·九体质节气·正骨</span></div>
-            </div>
-            <div class="portal-preview-strip">
-              <img src="assets/images/tcm-ni-renji-system.jpg" alt="倪海厦人纪长卷" data-lightbox-img="assets/images/tcm-ni-renji-system.jpg" data-lightbox-title="倪海厦《人纪》五书气化传承长卷" />
-              <img src="assets/images/tcm-solar-terms-wheel.jpg" alt="二十四节气食养图" data-lightbox-img="assets/images/tcm-solar-terms-wheel.jpg" data-lightbox-title="二十四节气顺时养生与九种体质食养导引长卷" />
-              <img src="assets/images/tcm-baidamingyi-scroll.jpg" alt="古今百大名医长卷" data-lightbox-img="assets/images/tcm-baidamingyi-scroll.jpg" data-lightbox-title="古今百大名医诊室药案传承工笔长卷" />
-            </div>
-          </div>
-          <button class="btn-primary btn-tcm" data-go-view="tcm">进入传统医学全书（${S.tcmCount}门精读 + 逐科深挖） →</button>
-        </div>
-      </section>
-
-      <!-- 独立顶级【经络腧穴交互总馆 × 陈玉琴/吴清忠循经指压】专馆横幅 -->
-      <section class="home-meridian-feature">
+      <!-- 二、今日天时养生 × 居家实用工具（2 列柔和卡片） -->
+      <h2 class="p-sec-heading">今日养生仪表盘 × 日常高频实用工具</h2>
+      <section class="p-grid-2" style="margin-bottom:22px;">
         <div>
-          <div class="home-meridian-kicker">🧭 独立顶级大模块 · 国家标准 GB/T 12346 全谱 ＋ 民间循经指压体系</div>
-          <h2>中医经络腧穴总馆（${S.totalAcupoints} 穴）× 陈玉琴 / 吴清忠循经指压</h2>
-          <p>
-            独立建馆、一网打尽：完整收录<strong>十四正经全部 ${S.std361Count} 个国家标准经穴</strong>（配 14 幅逐经循行中文矢量图与解剖安全红线）、<strong>${S.ex24Count} 个国标高频经外奇穴</strong>、<strong>${S.dongshiCount} 大董氏奇穴</strong>、实时子午流注与十大特定穴聚合，并深度融入<strong>陈玉琴循经指压与吴清忠《人体使用手册》</strong>（血气能量 5 级模型、一式三招敲胆经/早睡/压心包经全拆解与 24 症随症寻经矩阵）！
-          </p>
-          <div class="home-meridian-pills">
-            <span class="home-meridian-pill">📍 十四正经 ${S.std361Count} 穴全定位</span>
-            <span class="home-meridian-pill">👐 陈玉琴×吴清忠一式三招</span>
-            <span class="home-meridian-pill">⚡ ${S.dongshiCount} 大董氏奇穴</span>
-            <span class="home-meridian-pill">🕰️ 子午流注 & 十大特定穴</span>
-            <span class="home-meridian-pill">🔍 ${S.totalAcupoints} 穴跨经秒搜</span>
-          </div>
-          <div class="home-meridian-actions">
-            <button class="btn-meridian" data-go-meridian="atlas361">进入十四正经 361 穴全景 →</button>
-            <button class="btn-outline" data-go-meridian="chenwu">👐 陈玉琴×吴清忠循经指压</button>
-            <button class="btn-outline" data-go-meridian="all435">🔍 435 穴跨经总搜</button>
-            <button class="btn-outline" data-go-view="ima">📚 延伸参考书目</button>
-          </div>
+          ${window.CLASSICS_ENGINE && window.CLASSICS_ENGINE.renderTodayWellnessWidget ? window.CLASSICS_ENGINE.renderTodayWellnessWidget({ DATA, state, ALL_385_POINTS }) : ''}
         </div>
-        <div class="home-meridian-visuals">
-          <div class="home-meridian-imgcard" data-jump-meridian="GB">
-            <img src="assets/images/meridian-real-gb.jpg" alt="足少阳胆经写实真人循行图" loading="lazy" />
-            <span>15经逐经写实真人循行图谱</span>
+        <article class="p-card p-theme-blue">
+          <div class="p-card-head">
+            <div class="p-card-title-row"><span class="p-card-icon">🧰</span><strong>看病 · 吃药 · 饮食避坑工具箱（${S.totalDict}词条）</strong></div>
+            <button class="btn-outline" style="padding:3px 10px;font-size:12px;" data-go-view="tools">全部工具 →</button>
           </div>
-          <div class="home-meridian-imgcard" data-go-meridian="chenwu">
-            <img src="assets/images/tcm-chen-wu-acupuressure.jpg" alt="敲胆经与压心包经循经指压图" loading="lazy" />
-            <span>敲胆经 × 压心包经实操图</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 独立王牌专馆二：全身 60 块肌肉解剖图解 × 运动康复 × 神经系统调控总馆 -->
-      <section class="home-rehab-feature">
-        <div>
-          <div class="home-rehab-kicker">🏃 独立王牌专馆 · 源自您的 ima 6 大骨科/运动/神经康复藏书库</div>
-          <h2>全身肌肉解剖图解（60 肌一肌一图）× 运动康复 × 神经系统调控</h2>
-          <p>
-            融合 Neumann 肌动学、《解剖列车》12 筋膜链、Stecco / DNS / PNF / Mulligan / McKenzie / Schroth / PRI 九大流派与神经动力学：覆盖<strong>全身 6 大区域 60 块核心骨骼肌高清分层彩图 ＋ 每块肌肉专属中文力线/神经/激痛点/拉伸强化图解</strong>、<strong>40 个全身康复处方（含真人四联示范）</strong>、<strong>手麻腿麻 31 对脊神经皮节反查</strong>、<strong>六大周围神经滑行术</strong>、<strong>脑卒中/脊髓/迷走神经调控</strong>及 <strong>FMS 21 分实时评估</strong>！
-          </p>
-          <div class="home-meridian-pills">
-            <span class="home-meridian-pill">💪 60 块全身肌一肌一图</span>
-            <span class="home-meridian-pill">🏃 40 招全身康复处方</span>
-            <span class="home-meridian-pill">🧠 31 脊神经 & 神经滑行术</span>
-            <span class="home-meridian-pill">🧬 脑卒中/迷走神经调控</span>
-            <span class="home-meridian-pill">🏛️ 9 大流派 & FMS 评估</span>
-          </div>
-          <div class="home-meridian-actions">
-            <button class="btn-primary btn-west" data-go-rehab="muscles">💪 进入 60 肌人形图解 →</button>
-            <button class="btn-meridian" data-go-rehab="sim">🕹️ 拖动模拟肌肉牵动 & 206骨</button>
-            <button class="btn-outline" data-go-rehab="exercises">🏃 40 招路线图康复库</button>
-            <button class="btn-outline" data-go-rehab="neuro">🧠 神经定位 & 滑行</button>
-          </div>
-        </div>
-        <div class="home-meridian-visuals">
-          <div class="home-meridian-imgcard" data-go-rehab="muscles">
-            <img src="assets/images/rehab-muscles-shoulder-back.jpg" alt="肩胸肩袖与上背分层肌肉彩色解剖图" loading="lazy" />
-            <span>6大区域 Netter 级肌肉分层彩图</span>
-          </div>
-          <div class="home-meridian-imgcard" data-go-rehab="neuro">
-            <img src="assets/images/rehab-muscles-hip-thigh.jpg" alt="骨盆髋臀深浅层肌肉与坐骨神经解剖图" loading="lazy" />
-            <span>髋臀深层 × 坐骨神经解剖彩图</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 独立王牌专馆三：👅 中医舌诊全图谱总馆 -->
-      <section class="home-tongue-feature">
-        <div>
-          <div class="home-tongue-kicker">👅 独立王牌专馆 · 真实医院临床实拍舌象 × 历代权威舌诊典籍全景集成</div>
-          <h2>中医舌诊全图谱总馆（41幅真实实拍 · 10组真图PK · 8大口腔病 · 18复合实战 · 30方证）</h2>
-          <p>
-            系统融合《中国舌诊大全》、许家佗《中医舌诊彩色图谱》、吴中朝《中医舌诊完全图解》、冀敦福《中医舌象辨析》、戴豪良《望舌诊疗图解》、曹炳章《辨舌指南》、罗大伦舌诊三书、杨春虎《最新舌诊》及七部传世古籍：覆盖<strong>交互式脏腑/三焦/胃经九宫分候</strong>、<strong>8大排雷</strong>、<strong>32项舌神/舌色/舌形/舌态</strong>、<strong>全谱苔质苔色与舌下络脉 0–Ⅲ 度早筛</strong>、<strong>8组质苔矛盾拆解</strong>、<strong>18大复合模型 × 30方舌象速查</strong>、<strong>小儿/10大慢病雷达</strong>与<strong>12题看图练眼考场</strong>！
-          </p>
-          <div class="home-meridian-pills">
-            <span class="home-meridian-pill">🖼️ 52+ 写实舌象一舌一图</span>
-            <span class="home-meridian-pill">🩸 舌下络脉 0–Ⅲ 度早筛</span>
-            <span class="home-meridian-pill">⚖️ 8组质苔矛盾拆解</span>
-            <span class="home-meridian-pill">🎯 18复合模型 × 30方证</span>
-            <span class="home-meridian-pill">🎓 12题看图练眼考场</span>
-          </div>
-          <div class="home-meridian-actions">
-            <button class="btn-primary btn-tcm" data-go-tongue="overview">👅 进入舌诊全图谱总馆 →</button>
-            <button class="btn-outline" data-go-tongue="body">🎨 32项舌质全谱</button>
-            <button class="btn-outline" data-go-tongue="coating">🩸 舌苔 × 舌下络脉</button>
-            <button class="btn-outline" data-go-tongue="clinical">🎯 18复合实战 & 30方</button>
-            <button class="btn-outline" data-go-tongue="lab">🎓 看图辨舌12题自测</button>
-          </div>
-        </div>
-        <div class="home-meridian-visuals">
-          <div class="home-meridian-imgcard" data-go-tongue="overview">
-            <img src="assets/images/tongue-real-master-atlas.jpg" alt="中医舌诊九大核心原型真实医院临床实拍总图" loading="lazy" />
-            <span>九大核心舌象 · 真实临床实拍总图</span>
-          </div>
-          <div class="home-meridian-imgcard" data-go-tongue="coating">
-            <img src="assets/images/tongue-real-subl-2.jpg" alt="真实临床舌下络脉粗紫怒张实拍图" loading="lazy" />
-            <span>真实舌下络脉 0–Ⅲ 度实拍对照</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 六大高频实用实战神器直通金刚阵（桌面3×2 / 手机2×3） -->
-      <section class="home-quick-strip">
-        <button class="quick-tile" data-go-tool="imaging">
-          <div class="quick-tile-title">🩻 检查报告白话翻译 & 防癌体检</div>
-          <div class="quick-tile-sub">CT/MRI/B超/胃肠镜 58 项吓人术语红黄绿灯 · 0–80岁防筛疫苗与看病模板</div>
-        </button>
-        <button class="quick-tile" data-go-tool="dualtrack">
-          <div class="quick-tile-title">⚖️ 24 慢病中西同屏对照决策卡</div>
-          <div class="quick-tile-sub">左栏协和西医规范 × 右栏经方奇穴指压 × 底栏中西协同黄金时机</div>
-        </button>
-        <button class="quick-tile" data-go-tool="diet">
-          <div class="quick-tile-title">🥗 16 慢病每日三餐红黄绿灯库</div>
-          <div class="quick-tile-sub">绿灯放心吃/黄灯限量/红灯踩雷 · 48条谣言辟谣 · 一日精确示范食单</div>
-        </button>
-        <button class="quick-tile" data-go-classics="ancient">
-          <div class="quick-tile-title">📚 历代古籍藏经阁 (169部) & 四大补遗</div>
-          <div class="quick-tile-sub">159部 ima《中医藏书》在库名录 · 圆运动/五大逐瘀汤/十腹证/60味煎服规范</div>
-        </button>
-        <button class="quick-tile" data-go-classics="wuyun">
-          <div class="quick-tile-title">☯ 五运六气排盘 & 112 仲景经方</div>
-          <div class="quick-tile-sub">输年份秒算司天在泉与16首三因司天方 · 汉制四派剂量实时换算</div>
-        </button>
-        <button class="quick-tile" data-go-classics="study">
-          <div class="quick-tile-title">👨‍👩‍👧 家庭健康档案 & 🛡️ 用药扫雷</div>
-          <div class="quick-tile-sub">纯本地血压/血糖/尿酸折线图 · 一键联动十八反与中西药冲突扫雷</div>
-        </button>
-      </section>
-
-      <!-- 全站高清医学教学图谱精选画廊（分馆标签切换 · 首页清爽不拖长） -->
-      ${(() => {
-        const atlasGroups = [
-          { id: 'real', label: '🧍 真人经络 & 动作实拍', filter: (it) => /真人|实拍/.test(it.tag) || it.src.includes('meridian-real') || it.src.includes('real-baduanjin') || it.src.includes('real-firstaid') || it.src.includes('real-chenwu') || it.src.includes('real-pediatric') || it.src.includes('real-abdomen') || it.src.includes('real-zhuyu') },
-          { id: 'western', label: '🩺 西医高清解剖与影像', filter: (it) => it.sys === 'western' },
-          { id: 'tcm', label: '🌿 中医经典工笔与本草', filter: (it) => it.sys === 'tcm' },
-          { id: 'tools', label: '🧰 实用专题与报告膳食', filter: (it) => !['western', 'tcm'].includes(it.sys) && !it.src.includes('meridian-real') && !it.src.includes('real-baduanjin') && !it.src.includes('real-firstaid') && !it.src.includes('real-chenwu') }
-        ];
-        const curCat = atlasGroups.find((g) => g.id === state.homeAtlasCat) || atlasGroups[0];
-        const matchedAtlases = featuredAtlases.filter(curCat.filter);
-        const shownAtlases = state.homeAtlasShowAll ? matchedAtlases : matchedAtlases.slice(0, 8);
-        return `
-          <section class="section-block">
-            <div class="section-header-row">
-              <div>
-                <h3>全站 ${S.totalImages || 82} 幅高清医学、真人经络与动作实拍图谱（分类精览 · 点击直达）</h3>
-                <p>内含 15 经真人循行、八段锦/急救/指压/外治真人动作实拍 ＋ ${S.totalSvg} 幅中文矢量图，按分类清爽切换不拖长</p>
-              </div>
-              <button class="btn-outline" data-go-view="tools">进入全科词典与交互工具 →</button>
+          <div class="p-card-body">
+            <div class="home-tools-clean-grid">
+              <button class="home-tool-chip" data-go-tool="imaging"><strong>🩻 报告白话翻译</strong><span>58 项 CT/B超术语红绿灯</span></button>
+              <button class="home-tool-chip" data-go-tool="dualtrack"><strong>⚖️ 24 慢病中西对照</strong><span>左西医规范 × 右中医调理</span></button>
+              <button class="home-tool-chip" data-go-tool="diet"><strong>🥗 16 慢病饮食三灯</strong><span>绿/黄/红灯与一日食单</span></button>
+              <button class="home-tool-chip" data-go-tool="drugsafety"><strong>🛡️ 用药冲突扫雷</strong><span>十八反 × 36组中西药禁忌</span></button>
+              <button class="home-tool-chip" data-go-tool="firstaid"><strong>🏥 家庭急症分诊</strong><span>12危急场景 + CPR节拍器</span></button>
+              <button class="home-tool-chip" data-go-tool="otc"><strong>💊 80 种中成药避坑</strong><span>查经方源头与隐形西药</span></button>
+              <button class="home-tool-chip" data-go-tool="labcalc"><strong>🧪 化验单与智能导诊</strong><span>血常规/两对半与挂号准备</span></button>
+              <button class="home-tool-chip" data-go-tool="exam"><strong>🎓 模拟考场 (${S.quizzes}题)</strong><span>随机组卷与个人错题本</span></button>
             </div>
-            <div class="chip-group" style="margin-bottom:14px;">
-              ${atlasGroups.map((g) => {
-                const cnt = featuredAtlases.filter(g.filter).length;
-                return `<button class="chip ${curCat.id === g.id ? 'active' : ''}" data-home-atlas-cat="${g.id}">${g.label} (${cnt})</button>`;
-              }).join('')}
-            </div>
-            <div class="atlas-gallery">
-              ${shownAtlases.map(item => `
-                <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage', 'imaging', 'dualtrack', 'diet'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`)))}>
-                  <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
-                  <div class="atlas-thumb-meta">
-                    <span class="tag ${['western', 'firstaid', 'labcalc', 'imaging'].includes(item.sys) ? 'tag-west' : (['meridians', 'classics', 'otc', 'tongue', 'dualtrack', 'diet'].includes(item.sys) ? 'tag-both' : 'tag-tcm')}">${item.tag}</span>
-                    <div class="atlas-thumb-title">${escHtml(item.title)}</div>
-                  </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 三、必要核心图谱精选（仅展示 4 张最必要代表图；其余全站图谱按需展开） -->
+      <section class="p-card p-theme-mint">
+        <div class="p-card-head">
+          <div class="p-card-title-row"><span class="p-card-icon">🖼️</span><strong>精选必要医学图谱（点击直达对应专馆或放大细看）</strong></div>
+          <button class="btn-outline" style="padding:3px 11px;font-size:12px;" data-toggle-home-gallery="1">
+            ${state.homeGalleryOpen ? '收起全站图谱目录 ▴' : `按类浏览全部 ${featuredAtlases.length} 幅图谱 ▾`}
+          </button>
+        </div>
+        <div class="p-card-body">
+          <div class="atlas-gallery" style="margin-bottom:${state.homeGalleryOpen ? '16px' : '0'};">
+            ${coreAtlases.map((item) => `
+              <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'tongue' ? `data-go-tongue="overview"` : (item.sys === 'rehab' ? `data-go-rehab="${item.rehabTab}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`))}>
+                <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" />
+                <div class="atlas-thumb-meta">
+                  <div class="atlas-thumb-title">${escHtml(item.title)}</div>
                 </div>
-              `).join('')}
-            </div>
-            ${matchedAtlases.length > 8 ? `
-              <div style="text-align:center;margin-top:14px;">
-                <button class="btn-outline" data-home-atlas-more="1">
-                  ${state.homeAtlasShowAll ? '收起至清爽 8 图预览 ▴' : `展开本分类其余 ${matchedAtlases.length - 8} 幅高清图谱 ▾`}
-                </button>
               </div>
-            ` : ''}
-          </section>
-        `;
-      })()}
+            `).join('')}
+          </div>
 
-      <!-- 六大高频速查大词典入口 -->
-      <section class="section-block">
-        <div class="section-header-row">
-          <div>
-            <h3>全科医学大词典与临床速查库（共 ${S.totalDict} 词条）</h3>
-            <p>常用中药、经方名方、经络要穴、中西医对照、检验危急值与肌骨特殊试验均已完整写入站内</p>
-          </div>
-        </div>
-        <div class="cards-grid-3">
-          <div class="info-card">
-            <h4>🧮 西医计算器 & 🩺 体检异常速查 <span class="badge">实时交互</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">ABG 血气/eGFR/房颤评分/BMI 一键算，外加 24 项高频体检异常指标红黄绿灯速查与挂号指引。</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-outline" data-go-tool="calc">临床计算器 →</button>
-              <button class="btn-outline" data-go-tool="checkup">体检速查 →</button>
-            </div>
-          </div>
-          <div class="info-card">
-            <h4>🌿 九种体质测评 & 🧭 经方选穴向导 <span class="badge">智能辨体</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">18 题测出九维中医体质与专属食养艾灸方案，叠加 24 项四诊症状自由勾选匹配经方与董氏奇穴。</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-outline" data-go-tool="constitution">九体质测评 →</button>
-              <button class="btn-outline" data-go-tool="tcmguide">辨证选方 →</button>
-            </div>
-          </div>
-          <div class="info-card">
-            <h4>🎓 全站模拟考场 & 📚 ${S.totalDict}词条大词典 <span class="badge">${S.quizzes}题库</span></h4>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:6px 0 12px;">随机组卷模拟执业医/经方考核并自动沉淀错题本，内置 ${Math.max(DATA.tools.herbs.length, 260)} 味中药、${Math.max(DATA.tools.formulas.length, 150)} 首名方、${S.totalAcupoints} 穴。</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn-outline" data-go-tool="exam">进入考场 →</button>
-              <button class="btn-outline" data-go-tool="herbs">浏览词典 →</button>
-            </div>
-          </div>
+          ${state.homeGalleryOpen ? (() => {
+            const atlasGroups = [
+              { id: 'real', label: '真人经络 & 动作实拍', filter: (it) => /真人|实拍/.test(it.tag) || it.src.includes('meridian-real') || it.src.includes('real-') },
+              { id: 'western', label: '西医解剖与影像', filter: (it) => it.sys === 'western' },
+              { id: 'tcm', label: '中医工笔与本草', filter: (it) => it.sys === 'tcm' },
+              { id: 'tools', label: '专题与膳食急救', filter: (it) => !['western', 'tcm'].includes(it.sys) && !it.src.includes('meridian-real') && !it.src.includes('real-') }
+            ];
+            const curCat = atlasGroups.find((g) => g.id === state.homeAtlasCat) || atlasGroups[0];
+            const matchedAtlases = featuredAtlases.filter(curCat.filter);
+            const shownAtlases = state.homeAtlasShowAll ? matchedAtlases : matchedAtlases.slice(0, 8);
+            return `
+              <div style="border-top:1px solid var(--border);padding-top:14px;">
+                <div class="chip-group" style="margin-bottom:12px;">
+                  ${atlasGroups.map((g) => `<button class="chip ${curCat.id === g.id ? 'active' : ''}" data-home-atlas-cat="${g.id}">${g.label} (${featuredAtlases.filter(g.filter).length})</button>`).join('')}
+                </div>
+                <div class="atlas-gallery">
+                  ${shownAtlases.map(item => `
+                    <div class="atlas-thumb" ${item.meridianId ? `data-jump-meridian="${item.meridianId}"` : (item.sys === 'meridians' ? `data-go-meridian="${item.meridianTab}"` : (item.sys === 'classics' ? `data-go-classics="${item.classicsTab}"` : (['firstaid', 'otc', 'tongue', 'labcalc', 'triage', 'imaging', 'dualtrack', 'diet'].includes(item.sys) ? `data-go-tool="${item.sys}"` : `data-jump-system="${item.sys}" data-jump-course="${item.courseId}"`)))}>
+                      <img src="${item.src}" alt="${escHtml(item.title)}" loading="lazy" onerror="this.closest('.atlas-thumb').style.display='none'" />
+                      <div class="atlas-thumb-meta">
+                        <div class="atlas-thumb-title">${escHtml(item.title)}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                ${matchedAtlases.length > 8 ? `
+                  <div style="text-align:center;margin-top:12px;">
+                    <button class="btn-outline" data-home-atlas-more="1">${state.homeAtlasShowAll ? '收起至 8 幅 ▴' : `展开其余 ${matchedAtlases.length - 8} 幅 ▾`}</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })() : ''}
         </div>
       </section>
     `;
@@ -1253,8 +1169,8 @@
                   </button>
                 </div>
                 <div class="read-mode-switch" role="group" aria-label="正文阅读密度切换">
-                  <button class="rm-btn ${state.courseReadMode === 'full' ? 'active' : ''}" data-read-mode="full" title="保留全部原文，以呼吸感要点卡片展开精读">📖 完整精读</button>
-                  <button class="rm-btn ${state.courseReadMode === 'skim' ? 'active' : ''}" data-read-mode="skim" title="不删一字，将长段正文轻巧折叠，先看导图总结与表格，点任意段秒展开">⚡ 导图速览</button>
+                  <button class="rm-btn ${state.courseReadMode !== 'full' ? 'active' : ''}" data-read-mode="cards" title="默认柔色短句卡片模式，要点一眼看清，点下方即可展开完整原文">✨ 精炼卡片版</button>
+                  <button class="rm-btn ${state.courseReadMode === 'full' ? 'active' : ''}" data-read-mode="full" title="一次性展开全部完整原文正文">📖 展开完整原文</button>
                 </div>
               </div>
             ` : ''}
@@ -2796,19 +2712,17 @@
     }
 
     return `
-      <section class="meridian-hero">
-        <div class="meridian-hero-badge">🧭 独立顶级模块 · 国家标准 GB/T 12346 全谱 ＋ 民间循经指压实战馆</div>
-        <h1>中医经络腧穴交互总馆（${S.totalAcupoints} 穴）× 陈玉琴 / 吴清忠体系</h1>
-        <p>
-          十四正经全部 <strong>${S.std361Count} 穴</strong> ＋ <strong>${S.ex24Count} 个国标高频经外奇穴</strong> ＋ <strong>${S.dongshiCount} 大董氏奇穴</strong> 一馆打通；逐经配置高清中文循行矢量图、解剖高危安全红线与经典配穴，并深度专设<strong>陈玉琴循经指压 × 吴清忠《人体使用手册》</strong>完整实战馆！
-        </p>
-        <div class="meridian-hero-stats">
-          <div class="meridian-stat"><strong>${S.std361Count} + ${S.ex24Count} 穴</strong><span>国标十四正经全穴 + 经外奇穴</span></div>
-          <div class="meridian-stat"><strong>${S.dongshiCount} 大奇穴</strong><span>董氏奇穴倒马牵引特效专库</span></div>
-          <div class="meridian-stat"><strong>${Object.keys(MERIDIAN_VECTORS).length} 幅专图</strong><span>14经逐经路径图 + 一式三招/五级图</span></div>
-          <div class="meridian-stat"><strong>5级 · 3招 · 24症</strong><span>陈玉琴 × 吴清忠循经指压全体系</span></div>
+      <header class="p-page-header">
+        <h1>中医经络腧穴总馆（${S.totalAcupoints} 穴）× 陈玉琴 / 吴清忠循经指压</h1>
+        <div class="p-conclusion-box">
+          <div class="p-conclusion-label">💡 核心结论：</div>
+          <ul class="p-conclusion-list">
+            <li>完整收录国家标准 <strong>十四正经 ${S.std361Count} 穴</strong> ＋ <strong>${S.ex24Count} 经外奇穴</strong> ＋ <strong>${S.dongshiCount} 董氏奇穴</strong>，配 <strong>15 经真人循行实拍图</strong></li>
+            <li>深度融合 <strong>陈玉琴×吴清忠「一式三招」</strong>（敲胆经/早睡/压心包经）、24 症随症寻经矩阵与实时子午流注</li>
+            <li>每穴标注精准定位、安全禁针红线与常用配穴，点图即可高清放大对照</li>
+          </ul>
         </div>
-      </section>
+      </header>
 
       <div class="meridian-subtabs" role="tablist">
         <button class="meridian-subtab ${tab === 'atlas361' ? 'active' : ''}" data-meridian-tab="atlas361">📍 十四正经 361 穴全景</button>
@@ -3741,7 +3655,13 @@
     if (rmBtn) {
       state.courseReadMode = rmBtn.dataset.readMode;
       render();
-      showToast(state.courseReadMode === 'skim' ? '⚡ 已切换至导图速览模式（原文一字未删，点任意段落随时展开）' : '📖 已切换至完整精读呼吸卡片模式');
+      showToast(state.courseReadMode === 'full' ? '📖 已切换至完整原文展开模式' : '✨ 已切换至极简精炼卡片模式（正文零删减收于抽屉）');
+      return;
+    }
+
+    if (target.closest('[data-toggle-home-gallery]')) {
+      state.homeGalleryOpen = !state.homeGalleryOpen;
+      render();
       return;
     }
 

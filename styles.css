@@ -9776,3 +9776,419 @@ body.dark-mode .tg-quiz-explain.is-err { background: #2e1518; color: #fecaca; }
     font-size: 20px;
   }
 }
+
+/* ==========================================================================
+   v4.00 全站统一「高留白 · 柔色马卡龙精炼卡片 · 核心结论」阅读美学系统
+   ========================================================================== */
+body.theme-home,
+body.theme-western,
+body.theme-tcm,
+body.theme-meridians,
+body.theme-rehab,
+body.theme-tongue,
+body.theme-classics {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-soft: #f3f4f6;
+  --border: #e5e7eb;
+  --text: #18181b;
+  --text-muted: #52525b;
+}
+
+body.theme-tcm .topbar,
+body.theme-meridians .topbar,
+body.theme-classics .topbar,
+body.theme-tongue .topbar {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* 1. 全站通用极简页头 + 💡 核心结论灰条 */
+.p-page-header {
+  margin-bottom: 18px;
+}
+.p-page-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(21px, 2.4vw, 26px);
+  font-weight: 800;
+  color: #18181b;
+  letter-spacing: -0.01em;
+}
+.p-page-sub {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: #52525b;
+}
+.p-conclusion-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f5f7;
+  border: 1px solid #e5e7eb;
+  margin-top: 8px;
+}
+.p-conclusion-label {
+  flex-shrink: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #18181b;
+  line-height: 1.7;
+}
+.p-conclusion-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13.4px;
+  line-height: 1.72;
+  color: #27272a;
+}
+.p-conclusion-list li {
+  margin-bottom: 2px;
+}
+.p-conclusion-list li:last-child {
+  margin-bottom: 0;
+}
+
+.p-sec-heading {
+  margin: 18px 0 10px;
+  font-size: 17.5px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+/* 2. 柔色马卡龙卡片网格 */
+.p-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.p-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.p-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  transition: box-shadow 0.16s ease, transform 0.16s ease;
+}
+.p-card:hover {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.p-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 15px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+}
+.p-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.p-card-title-row strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.p-card-icon {
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.p-card-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 六大柔和马卡龙顶栏配色（精准复刻附图清新治愈感） */
+.p-theme-blue .p-card-head  { background: #eef2ff; color: #3730a3; }
+.p-theme-sky .p-card-head   { background: #e0f2fe; color: #0369a1; }
+.p-theme-mint .p-card-head  { background: #ecfdf5; color: #15803d; }
+.p-theme-peach .p-card-head { background: #fff7ed; color: #c2410c; }
+.p-theme-lav .p-card-head   { background: #f5f3ff; color: #6d28d9; }
+.p-theme-rose .p-card-head  { background: #fdf2f8; color: #be185d; }
+
+.p-card-body {
+  padding: 13px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.p-bullets {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.4px;
+  line-height: 1.65;
+  color: #27272a;
+}
+.p-bullets li strong {
+  color: #111827;
+}
+
+/* 卡片内媒体图左文右布局（清爽轻量） */
+.p-card-media-row {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+.p-card-media-main {
+  flex: 1;
+  min-width: 0;
+}
+.tg-visual-clean {
+  width: 126px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+}
+.tg-real-photo-frame {
+  background: #f8fafc;
+  border-radius: 10px;
+}
+.tg-real-photo-frame img {
+  background: #f8fafc;
+  aspect-ratio: 4 / 3.2;
+}
+.tg-real-photo-cap {
+  background: #f8fafc;
+  color: #52525b;
+  font-size: 10.5px;
+  padding: 4px 6px;
+  border-top: 1px solid #e5e7eb;
+}
+.tg-clean-atlas-box {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+  cursor: zoom-in;
+}
+.tg-clean-atlas-box img {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+}
+.tg-zonemap-compact .tg-zonemap-canvas {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+/* 零删字原文抽屉（默认收起保持轻爽，一点即展全部原文） */
+.p-raw-drawer {
+  margin-top: 10px;
+  border-top: 1px dashed #e5e7eb;
+  padding-top: 8px;
+}
+.p-raw-drawer summary {
+  cursor: pointer;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #52525b;
+  list-style: none;
+  user-select: none;
+}
+.p-raw-drawer summary::-webkit-details-marker { display: none; }
+.p-raw-drawer summary:hover { color: #1d4ed8; }
+.p-raw-body {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f9fafb;
+  font-size: 13.6px;
+  line-height: 1.78;
+  color: #27272a;
+}
+.p-raw-para {
+  margin: 0;
+  text-align: justify;
+}
+.p-raw-detail-list {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.68;
+}
+
+.p-card-footer {
+  margin-top: auto;
+  padding-top: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 首页工具芯片阵 */
+.home-tools-clean-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.home-tool-chip {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.15s ease;
+}
+.home-tool-chip:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+.home-tool-chip strong { font-size: 13px; color: #18181b; }
+.home-tool-chip span { font-size: 11.4px; color: #52525b; }
+
+/* 课程顶部导览卡片清爽化 */
+.mm-branches-clean {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+.mm-shell,
+.mm-shell.mm-west,
+.mm-shell.mm-tcm {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: none;
+}
+
+.meridian-subtabs {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+}
+
+/* 全站原有重色卡片与横幅温柔淡雅化（消除杂乱厚重压迫感） */
+.deepdive-banner,
+.exam-toolbar,
+.ziwu-banner {
+  background: #ffffff !important;
+  color: #18181b !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+}
+.exam-toolbar h3,
+.deepdive-banner h2 {
+  color: #18181b !important;
+}
+.exam-btn {
+  background: #f4f5f7 !important;
+  color: #18181b !important;
+  border: 1px solid #d4d4d8 !important;
+}
+.exam-btn.active {
+  background: #eef2ff !important;
+  color: #3730a3 !important;
+  border-color: #818cf8 !important;
+}
+
+.article-summary-box,
+.pearl-box,
+.meridian-flow-box {
+  background: #f4f5f7 !important;
+  border: 1px solid #e5e7eb !important;
+  border-left: none !important;
+  border-radius: 12px !important;
+}
+
+.tg-subnav-btn.active,
+.meridian-subtab.active {
+  background: #eef2ff !important;
+  color: #3730a3 !important;
+  border-color: #a5b4fc !important;
+  box-shadow: none !important;
+}
+
+.chip.active {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #a5b4fc;
+}
+
+.daily-pick-btn {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+.daily-pick-btn:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+/* 暗黑模式协调适配 v4.00 */
+body.dark-mode .p-page-header h1,
+body.dark-mode .p-sec-heading,
+body.dark-mode .p-conclusion-label,
+body.dark-mode .p-bullets li strong,
+body.dark-mode .home-tool-chip strong { color: #f4f4f5; }
+body.dark-mode .p-page-sub,
+body.dark-mode .home-tool-chip span,
+body.dark-mode .p-raw-drawer summary { color: #a1a1aa; }
+body.dark-mode .p-conclusion-box { background: #1f2937; border-color: #374151; }
+body.dark-mode .p-conclusion-list,
+body.dark-mode .p-bullets,
+body.dark-mode .p-raw-body { color: #e4e4e7; }
+body.dark-mode .p-card,
+body.dark-mode .deepdive-banner,
+body.dark-mode .exam-toolbar,
+body.dark-mode .ziwu-banner { background: #18181b !important; border-color: #27272a !important; color: #f4f4f5 !important; }
+body.dark-mode .p-raw-body,
+body.dark-mode .home-tool-chip,
+body.dark-mode .daily-pick-btn { background: #27272a; border-color: #3f3f46; }
+body.dark-mode .p-theme-blue .p-card-head  { background: #1e293b; color: #93c5fd; }
+body.dark-mode .p-theme-sky .p-card-head   { background: #162a3a; color: #7dd3fc; }
+body.dark-mode .p-theme-mint .p-card-head  { background: #132a20; color: #86efac; }
+body.dark-mode .p-theme-peach .p-card-head { background: #2d1f14; color: #fdba74; }
+body.dark-mode .p-theme-lav .p-card-head   { background: #241b35; color: #c4b5fd; }
+body.dark-mode .p-theme-rose .p-card-head  { background: #2e1622; color: #f9a8d4; }
+body.dark-mode .tg-real-photo-frame,
+body.dark-mode .tg-real-photo-cap,
+body.dark-mode .tg-visual-clean,
+body.dark-mode .tg-clean-atlas-box { background: #27272a; border-color: #3f3f46; color: #d4d4d8; }
+
+@media (max-width: 960px) {
+  .p-grid-2,
+  .p-grid-3,
+  .home-tools-clean-grid {
+    grid-template-columns: 1fr;
+  }
+  .p-conclusion-box {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .p-card-media-row {
+    flex-direction: column;
+  }
+  .tg-visual-clean {
+    width: 150px;
+    margin: 0 auto;
+  }
+}

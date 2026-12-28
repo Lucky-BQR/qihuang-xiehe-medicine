@@ -656,7 +656,7 @@
               ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
               ${(sec.paragraphs || []).length ? (
                 window.MINDMAP_ENGINE
-                  ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs, state.courseReadMode, `sup-${sub}-${sIdx}`)
+                  ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs, state.courseReadMode || 'cards', `sup-${sub}-${sIdx}`)
                   : `<div class="textbook-prose">${sec.paragraphs.map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`
               ) : ''}
               ${sec.table && sec.table.headers ? `

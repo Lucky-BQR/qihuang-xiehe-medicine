@@ -768,19 +768,17 @@
     }
 
     return `
-      <section class="rehab-hero">
-        <div class="meridian-hero-badge">🏃 独立王牌总馆 · 深度融合您 ima 6 大康复书库（1,800+ 份专业典籍与指南）</div>
-        <h1>全身肌肉解剖图解 · 运动康复 · 神经系统调控总馆</h1>
-        <p>
-          从头到足全景拆解 <strong>206 块全身骨骼 × 约 639 块骨骼肌（精选 ${muscles.length} 块临床核心肌：左骨骼人形高亮定位图 × 右零重复紧凑卡）</strong>、<strong>8 大可拖动关节动作实时肌肉牵动模拟器与人体三维力线</strong>、<strong>${(neuro.exercises || []).length} 招康复处方（每招自带人形肌肉发力/拉伸/神经滑动路线图 ＋ 3 组真人四联示范）</strong>、<strong>31 对脊神经皮节反查 × 12 脑神经 × 六大周围神经滑行</strong>及 <strong>中枢/迷走神经调控与 FMS 评估</strong>！
-        </p>
-        <div class="meridian-hero-stats">
-          <div class="meridian-stat"><strong>206 骨 · ${muscles.length} 肌人形</strong><span>骨骼人形高亮 ＋ 6区高清彩图</span></div>
-          <div class="meridian-stat"><strong>8 大可拖动模拟</strong><span>动关节实时高亮发力/拉长肌</span></div>
-          <div class="meridian-stat"><strong>${(neuro.exercises || []).length} 招路线图解</strong><span>人形发力箭头 ＋ 真人四联示范</span></div>
-          <div class="meridian-stat"><strong>31 脊神经 · 9 流派</strong><span>手麻秒查根 · 神经松动 · FMS</span></div>
+      <header class="p-page-header">
+        <h1>全身肌肉解剖 · 运动康复 · 神经系统调控总馆</h1>
+        <div class="p-conclusion-box">
+          <div class="p-conclusion-label">💡 核心结论：</div>
+          <ul class="p-conclusion-list">
+            <li>覆盖 <strong>206 块骨骼 × ${muscles.length} 块临床核心肌</strong>（每块配骨骼高亮定位图、起止点、激痛点与拉伸强化）</li>
+            <li>支持 <strong>8 大动作实时拖拽关节模拟</strong>（动态标出主动发力、协同稳定与离心拉长肌）与 <strong>${(neuro.exercises || []).length} 招动作路线图</strong></li>
+            <li>内置 <strong>手麻腿麻 31 对脊神经皮节一秒反查</strong>、六大周围神经滑行、中枢/迷走神经调控与 FMS 21 分评估</li>
+          </ul>
         </div>
-      </section>
+      </header>
 
       <div class="meridian-subtabs" role="tablist">
         <button class="meridian-subtab ${tab === 'muscles' ? 'active' : ''}" data-rehab-tab="muscles">💪 全身 ${muscles.length} 肌人形图解</button>
