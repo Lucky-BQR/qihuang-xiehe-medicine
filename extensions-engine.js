@@ -115,24 +115,30 @@
     } else if (sub === 'screening') {
       const ages = ip.ageScreening || [];
       bodyHtml = `
-        <div class="cw-moves-grid">
-          ${ages.map((ag) => `
-            <div class="cw-move-card">
-              <h3 style="margin:0 0 4px;color:#1e3a8a;font-size:18px;">🛡️ ${escHtml(ag.ageGroup)}</h3>
-              <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;"><strong>核心防筛目标：</strong>${fmtRich(ag.coreGoal)}</div>
-              <div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:10px;padding:10px 12px;margin-bottom:10px;" class="ext-green-panel">
-                <strong style="color:#14532d;font-size:13.5px;">🟢 循证必做高价值项目</strong>
-                <ul class="bullet-list" style="margin:6px 0 0;">
-                  ${(ag.mustDo || []).map((m) => `<li>${fmtRich(m)}</li>`).join('')}
-                </ul>
+        <div class="p-grid-2">
+          ${ages.map((ag, ai) => `
+            <article class="p-card p-theme-${PASTEL[ai % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">🛡️</span><strong>${escHtml(ag.ageGroup)}</strong></div>
               </div>
-              <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;" class="ext-red-panel">
-                <strong style="color:#991b1b;font-size:13.5px;">🔴 常见高价智商税体检避坑</strong>
-                <ul class="bullet-list" style="margin:6px 0 0;">
-                  ${(ag.avoidTraps || []).map((tr) => `<li>${fmtRich(tr)}</li>`).join('')}
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>核心目标：</strong>${shortCue(ag.coreGoal, 42)}</li>
+                  <li><strong>必做重点：</strong>${shortCue((ag.mustDo || [])[0] || '', 42)}</li>
+                  <li><strong>避坑提醒：</strong>${shortCue((ag.avoidTraps || [])[0] || '', 42)}</li>
                 </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开全部必做项目与智商税避坑清单 ▾</summary>
+                  <div class="p-raw-body">
+                    <div style="margin-bottom:6px;"><strong>🎯 核心目标：</strong>${fmtRich(ag.coreGoal)}</div>
+                    <div style="color:#14532d;font-weight:700;">🟢 循证必做项目：</div>
+                    <ul class="bullet-list" style="margin:4px 0 8px;">${(ag.mustDo || []).map((m) => `<li>${fmtRich(m)}</li>`).join('')}</ul>
+                    <div style="color:#991b1b;font-weight:700;">🔴 常见智商税避坑：</div>
+                    <ul class="bullet-list" style="margin:4px 0 0;">${(ag.avoidTraps || []).map((tr) => `<li>${fmtRich(tr)}</li>`).join('')}</ul>
+                  </div>
+                </details>
               </div>
-            </div>
+            </article>
           `).join('')}
         </div>
       `;
@@ -223,16 +229,15 @@
     }
 
     return `
-      <div class="cw-hero-grid" style="margin-bottom:16px;">
-        <div class="cw-hero-img" data-lightbox-img="assets/images/real-imaging-report-clinic.jpg" data-lightbox-title="检查报告白话翻译与全龄防癌体检" data-lightbox-caption="覆盖 CT / MRI / B 超 / 胃肠镜 / 心电图 / 病理 58 项高频术语红黄绿灯白话解惑与 20–80 岁循证防癌筛查避坑。">
-          <img src="assets/images/real-imaging-report-clinic.jpg" alt="现代三甲医院影像科与检查报告解读实拍图" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">🩻 报告翻译：</div>
+          <ul class="p-conclusion-list">
+            <li>覆盖 <strong>CT / MRI / B超 / 胃肠镜 ${(ip.terms || []).length} 项高频吓人术语</strong>，红黄绿灯一秒看清要不要紧</li>
+            <li>内含 <strong>20–80 岁防癌必做清单</strong>、全龄疫苗表与可填写一键复制的 <strong>3 分钟看病一页纸</strong></li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker" style="background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe;">🩻 CT / MRI / B超 / 胃肠镜 58 项红黄绿灯 · 0–80岁防筛疫苗 · 看病一页纸</span>
-          <h2 style="margin:0 0 6px;font-size:21px;color:#1e3a8a;">${escHtml(ip.meta?.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(ip.meta?.subtitle)}</div>
-          <div class="cw-safety-alert" style="margin:0;padding:8px 12px;font-size:12.5px;">${fmtRich(ip.meta?.disclaimer)}</div>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="assets/images/real-imaging-report-clinic.jpg" data-lightbox-title="检查报告白话翻译与全龄防癌体检" data-lightbox-caption="覆盖 CT / MRI / B 超 / 胃肠镜 / 心电图 / 病理 58 项高频术语红黄绿灯白话解惑。">🖼️ 查看影像科实景图</button>
       </div>
 
       <div class="meridian-subtabs" style="margin-bottom:16px;">
@@ -269,16 +274,15 @@
     const active = list.find((d) => d.id === state.dualActiveId) || list[0];
 
     return `
-      <div class="cw-hero-grid" style="margin-bottom:16px;">
-        <div class="cw-hero-img" data-lightbox-img="assets/images/real-dual-track-clinic.jpg" data-lightbox-title="24 大高频慢病中西医同病同屏对照决策卡" data-lightbox-caption="左栏协和西医循证检查用药规范 × 右栏岐黄经方奇穴与陈玉琴指压 × 底栏中西协同黄金时机。">
-          <img src="assets/images/real-dual-track-clinic.jpg" alt="现代西医听诊器血压计与传统中医脉枕本草同屏实拍图" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">⚖️ 中西对照：</div>
+          <ul class="p-conclusion-list">
+            <li>点选下方 <strong>24 大慢病</strong>，同屏看清「左栏西医必查与规范用药 × 右栏经方奇穴指压 × 底栏协同黄金时机」</li>
+            <li>原则：急重与结构评估<strong>西医主导不延误</strong>，功能调理与减毒增效<strong>中医切入</strong></li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker" style="background:#f5f3ff;color:#4c1d95;border-color:#ddd6fe;">⚖️ 24 大高频慢病 × 96 证型 · 左栏西医指南 × 右栏经方奇穴 × 底栏协同红线</span>
-          <h2 style="margin:0 0 6px;font-size:21px;color:#4c1d95;">${escHtml(dt.meta?.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dt.meta?.subtitle)}</div>
-          <div style="font-size:13.3px;line-height:1.68;"><strong>核心原则：</strong>${fmtRich(dt.meta?.principle)}</div>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="assets/images/real-dual-track-clinic.jpg" data-lightbox-title="24 大高频慢病中西医同病同屏对照决策卡" data-lightbox-caption="左栏协和西医循证检查用药规范 × 右栏岐黄经方奇穴与陈玉琴指压 × 底栏中西协同黄金时机。">🖼️ 查看中西合参图</button>
       </div>
 
       <div class="filter-toolbar" style="margin-bottom:12px;">
@@ -367,20 +371,29 @@
 
           <!-- 底栏：中西最优协同策略 -->
           <div class="dual-synergy-box">
-            <h3 style="margin:0 0 10px;font-size:17.5px;color:#4c1d95;">🤝 底栏决策 · 中西医最优配合黄金路线图</h3>
-            <div class="cards-grid-3">
-              <div class="info-card" style="border-left:4px solid #1d4ed8;">
-                <h4 style="color:#1e3a8a;">🏥 何时必须西医为主导</h4>
-                <div style="font-size:13.2px;line-height:1.65;">${fmtRich(active.synergy?.westLeadWhen)}</div>
-              </div>
-              <div class="info-card" style="border-left:4px solid #15803d;">
-                <h4 style="color:#14532d;">☯ 何时中医切入最划算</h4>
-                <div style="font-size:13.2px;line-height:1.65;">${fmtRich(active.synergy?.tcmBestWhen)}</div>
-              </div>
-              <div class="info-card" style="border-left:4px solid #dc2626;">
-                <h4 style="color:#991b1b;">⚠️ 中西结合避坑红线</h4>
-                <div style="font-size:13.2px;line-height:1.65;">${fmtRich(active.synergy?.avoidPitfalls)}</div>
-              </div>
+            <h3 style="margin:0 0 10px;font-size:17px;color:#18181b;">🤝 中西医配合黄金路线</h3>
+            <div class="p-grid-3">
+              <article class="p-card p-theme-blue">
+                <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🏥</span><strong>何时西医为主导</strong></div></div>
+                <div class="p-card-body">
+                  <ul class="p-bullets"><li>${shortCue(active.synergy?.westLeadWhen, 44)}</li></ul>
+                  <details class="p-raw-drawer"><summary>完整说明 ▾</summary><div class="p-raw-body">${fmtRich(active.synergy?.westLeadWhen)}</div></details>
+                </div>
+              </article>
+              <article class="p-card p-theme-mint">
+                <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">☯</span><strong>何时中医切入最划算</strong></div></div>
+                <div class="p-card-body">
+                  <ul class="p-bullets"><li>${shortCue(active.synergy?.tcmBestWhen, 44)}</li></ul>
+                  <details class="p-raw-drawer"><summary>完整说明 ▾</summary><div class="p-raw-body">${fmtRich(active.synergy?.tcmBestWhen)}</div></details>
+                </div>
+              </article>
+              <article class="p-card p-theme-rose">
+                <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">⚠</span><strong>中西结合避坑</strong></div></div>
+                <div class="p-card-body">
+                  <ul class="p-bullets"><li>${shortCue(active.synergy?.avoidPitfalls, 44)}</li></ul>
+                  <details class="p-raw-drawer"><summary>完整说明 ▾</summary><div class="p-raw-body">${fmtRich(active.synergy?.avoidPitfalls)}</div></details>
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -414,16 +427,15 @@
     const active = filtered.find((d) => d.id === state.dietActiveId) || filtered[0];
 
     return `
-      <div class="cw-hero-grid" style="margin-bottom:16px;">
-        <div class="cw-hero-img" data-lightbox-img="assets/images/real-disease-diet-plate.jpg" data-lightbox-title="16 大慢病与特殊人群每日三餐红黄绿灯饮食库" data-lightbox-caption="紧贴中国家庭买菜做饭实景：全谷杂粮、优质鱼蛋白、深绿叶菜、控盐勺与适体茶饮，绿黄红三灯一眼避雷。">
-          <img src="assets/images/real-disease-diet-plate.jpg" alt="中国家庭科学控盐均衡膳食实拍图" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">🥗 三餐红绿灯：</div>
+          <ul class="p-conclusion-list">
+            <li>点选 <strong>16 大慢病与特殊人群</strong>，一秒看清绿灯放心吃、黄灯限量吃、红灯踩雷禁区与精确克数一日食单</li>
+            <li>含 48 条家庭常见饮食谣言循证辟谣；合并肾病或严格限钾限碘者以主治营养医嘱为准</li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker">🥗 16 大慢病饮食红黑榜 · 96绿/80黄/96红 · 48条谣言辟谣 · 精确一日食单</span>
-          <h2 style="margin:0 0 6px;font-size:21px;color:#14532d;">${escHtml(dd.meta?.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:8px;">${escHtml(dd.meta?.subtitle)}</div>
-          <div style="font-size:13.1px;color:#78350f;"><strong>营养安全提示：</strong>${fmtRich(dd.meta?.note)}</div>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="assets/images/real-disease-diet-plate.jpg" data-lightbox-title="16 大慢病与特殊人群每日三餐红黄绿灯饮食库" data-lightbox-caption="全谷杂粮、优质鱼蛋白、深绿叶菜、控盐勺与适体茶饮示范。">🖼️ 查看控盐膳食实拍</button>
       </div>
 
       <div class="filter-toolbar" style="margin-bottom:12px;">
@@ -474,13 +486,16 @@
 
           <!-- 常见谣言辟谣 -->
           <div style="margin-bottom:18px;">
-            <h3 style="margin:0 0 10px;font-size:17.5px;color:#991b1b;">🔍 家庭高频饮食误区 / 谣言循证辟谣</h3>
-            <div class="cw-moves-grid">
-              ${(active.mythBusters || []).map((m) => `
-                <div class="info-card" style="border-left:4px solid #d97706;">
-                  <div style="font-weight:800;color:#9a3412;margin-bottom:5px;">❌ 误区：${escHtml(m.myth)}</div>
-                  <div style="font-size:13.3px;line-height:1.68;"><strong>✅ 真相：</strong>${fmtRich(m.truth)}</div>
-                </div>
+            <h3 style="margin:0 0 10px;font-size:17px;color:#18181b;">🔍 家庭高频饮食误区 / 谣言辟谣</h3>
+            <div class="p-grid-2">
+              ${(active.mythBusters || []).map((m, mi) => `
+                <article class="p-card p-theme-${PASTEL[mi % PASTEL.length]}">
+                  <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">❌</span><strong>${escHtml(m.myth)}</strong></div></div>
+                  <div class="p-card-body">
+                    <ul class="p-bullets"><li><strong>真相：</strong>${shortCue(m.truth, 44)}</li></ul>
+                    <details class="p-raw-drawer"><summary>展开完整科普辟谣 ▾</summary><div class="p-raw-body">${fmtRich(m.truth)}</div></details>
+                  </div>
+                </article>
               `).join('')}
             </div>
           </div>
@@ -551,15 +566,15 @@
       const shownBooks = ancShowAll ? list : list.slice((ancPage - 1) * ancPageSize, ancPage * ancPageSize);
 
       bodyHtml = `
-        <div class="cw-hero-grid" style="margin-bottom:14px;">
-          <div class="cw-hero-img" data-lightbox-img="assets/images/real-tcm-ancient-library.jpg" data-lightbox-title="中华历代中医古籍藏经阁名录（169部）" data-lightbox-caption="横跨先秦两汉至清末民国两千五百年传世医籍，其中 159 部同步实地核实收录于您的腾讯 ima《中医藏书》知识库。">
-            <img src="assets/images/real-tcm-ancient-library.jpg" alt="中华历代中医古籍藏经阁中式书房与百子药柜实拍图" />
+        <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+            <div class="p-conclusion-label">📚 古籍名录：</div>
+            <ul class="p-conclusion-list">
+              <li>全录先秦两汉至民国 <strong>${books.length} 部传世医籍</strong>，可按朝代、门类、关键词筛选或直达站内精讲</li>
+              <li>其中 <strong>${excerptCount} 部重点典籍</strong>支持直接展开原文、歌诀与白话心法（并支持中文语音朗读）</li>
+            </ul>
           </div>
-          <div>
-            <span class="home-meridian-kicker">📚 先秦两汉至清末民国 · 6大朝代 × 10大门类 · 同步标示 ima《中医藏书》159 部在库</span>
-            <h2 style="margin:0 0 6px;font-size:20.5px;color:#7c2d12;">中华历代中医古籍藏经阁名录（全录 ${books.length} 部 · ima在库 ${imaCount} 部）</h2>
-            <div style="font-size:13.3px;color:var(--text-muted);line-height:1.68;">${fmtRich(sup.meta?.imaNote || '')}</div>
-          </div>
+          <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="assets/images/real-tcm-ancient-library.jpg" data-lightbox-title="中华历代中医古籍藏经阁名录（169部）" data-lightbox-caption="横跨先秦两汉至清末民国两千五百年传世医籍。">🖼️ 查看藏经阁书房图</button>
         </div>
 
         <div class="filter-toolbar" style="margin-bottom:10px;">
@@ -650,24 +665,16 @@
         bodyHtml = `<div class="info-card">该补遗专题加载中…</div>`;
       } else {
         bodyHtml = `
-          ${vk && vk.photo && !vk.key ? `
-            <div class="cw-hero-grid" style="margin-bottom:16px;">
-              <div class="cw-hero-img" data-lightbox-img="${escHtml(vk.photo)}" data-lightbox-title="${escHtml(vk.title)}" data-lightbox-caption="${escHtml(vk.photoCap)}">
-                <img src="${escHtml(vk.photo)}" alt="${escHtml(vk.title)}" />
-              </div>
-              <div>
-                <h2 style="margin:0 0 6px;font-size:21px;color:#7c2d12;">${escHtml(mod.title)}</h2>
-                <div style="font-size:13.3px;color:var(--text-muted);margin-bottom:8px;">${escHtml(mod.subtitle)}</div>
-                <div style="font-size:13.7px;line-height:1.72;">${fmtRich(mod.overview)}</div>
-              </div>
+          <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+              <div class="p-conclusion-label">💡 专题概要：</div>
+              <ul class="p-conclusion-list">
+                <li><strong>${escHtml(mod.title)}</strong> — ${shortCue(mod.subtitle, 44)}</li>
+                <li>${shortCue(mod.overview, 52)}</li>
+              </ul>
             </div>
-          ` : `
-            <div class="meridian-overview-card" style="margin-bottom:16px;">
-              <h2 style="margin:0 0 6px;font-size:21px;color:#7c2d12;">${escHtml(mod.title)}</h2>
-              <div style="font-size:13.4px;color:var(--text-muted);margin-bottom:8px;">${escHtml(mod.subtitle)}</div>
-              <div style="font-size:13.8px;line-height:1.72;">${fmtRich(mod.overview)}</div>
-            </div>
-          `}
+            ${vk && vk.photo && !vk.key ? `<button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(vk.photo)}" data-lightbox-title="${escHtml(vk.title)}" data-lightbox-caption="${escHtml(vk.photoCap)}">🖼️ 查看实拍图</button>` : ''}
+          </div>
 
           ${vk && vk.key && vecs2[vk.key] ? `
             <div class="meridian-dual-visual" style="margin-bottom:18px;">

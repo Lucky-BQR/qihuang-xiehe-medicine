@@ -334,21 +334,27 @@
             <h2>🗺️ 30 秒看懂全站 7 大频道（想查什么，点哪一个一目了然）</h2>
             <p>顶部导航栏（手机端为底部 7 图标）按「西医 / 中医 / 经络 / 运动神经 / 经方古籍 / 实用工具」清晰分馆，点击下方任意按钮立刻直达：</p>
           </div>
-          <div class="guide-map-grid">
-            ${CHANNEL_MAPS.map((ch) => `
-              <div class="guide-map-card tone-${ch.color}">
-                <div class="guide-map-top">
-                  <span class="guide-map-icon">${ch.icon}</span>
-                  <div>
-                    <h3>${escHtml(ch.name)}</h3>
-                    <span class="guide-map-tag">${escHtml(ch.tag)}</span>
+          <div class="p-grid-3">
+            ${CHANNEL_MAPS.map((ch, chi) => {
+              const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+              return `
+                <article class="p-card p-theme-${pThemes[chi % pThemes.length]}">
+                  <div class="p-card-head">
+                    <div class="p-card-title-row"><span class="p-card-icon">${ch.icon}</span><strong>${escHtml(ch.name)}</strong></div>
+                    <span class="p-card-badge">${escHtml(ch.tag)}</span>
                   </div>
-                </div>
-                <div class="guide-map-what">${fmtRich(ch.what)}</div>
-                <div class="guide-map-when"><strong>👉 什么时候点这里：</strong>${escHtml(ch.when)}</div>
-                <button class="btn-outline guide-map-btn" ${ch.attr}>${escHtml(ch.btnText)}</button>
-              </div>
-            `).join('')}
+                  <div class="p-card-body">
+                    <ul class="p-bullets">
+                      <li><strong>能查什么：</strong>${fmtRich(ch.what)}</li>
+                      <li><strong>何时点：</strong>${escHtml(ch.when)}</li>
+                    </ul>
+                    <div class="p-card-footer">
+                      <button class="btn-outline" ${ch.attr}>${escHtml(ch.btnText)}</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
 
           <div class="guide-shortcut-banner">
@@ -386,18 +392,24 @@
               </div>
             </div>
 
-            <div class="guide-stepper">
-              ${activeRole.steps.map((st, idx) => `
-                <div class="guide-step-card">
-                  <div class="guide-step-badge">STEP 0${idx + 1}</div>
-                  <h4>${escHtml(st.title)}</h4>
-                  <p>${fmtRich(st.desc)}</p>
-                  <div class="guide-step-actions">
-                    <button class="btn-outline" ${st.attr}>${escHtml(st.btn)}</button>
-                    ${st.btn2 ? `<button class="btn-outline" ${st.attr2}>${escHtml(st.btn2)}</button>` : ''}
-                  </div>
-                </div>
-              `).join('')}
+            <div class="p-grid-2">
+              ${activeRole.steps.map((st, idx) => {
+                const pThemes = ['blue', 'mint', 'peach', 'sky'];
+                return `
+                  <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row"><span class="p-card-icon">0${idx + 1}</span><strong>${escHtml(st.title)}</strong></div>
+                    </div>
+                    <div class="p-card-body">
+                      <ul class="p-bullets"><li>${fmtRich(st.desc)}</li></ul>
+                      <div class="p-card-footer">
+                        <button class="btn-outline" ${st.attr}>${escHtml(st.btn)}</button>
+                        ${st.btn2 ? `<button class="btn-outline" ${st.attr2}>${escHtml(st.btn2)}</button>` : ''}
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           </div>
         </section>
@@ -410,18 +422,22 @@
             <p>这些隐藏技巧能帮你大幅提升阅读舒适度、省时省力，建议花 1 分钟扫一遍：</p>
           </div>
 
-          <div class="guide-tips-grid">
-            ${PRO_TIPS.map((tp) => `
-              <div class="guide-tip-card">
-                <div class="guide-tip-head">
-                  <span class="guide-tip-num">${tp.num}</span>
-                  <span class="guide-tip-ico">${tp.icon}</span>
-                  <h3>${escHtml(tp.title)}</h3>
-                </div>
-                <p>${fmtRich(tp.desc)}</p>
-                ${tp.actionText ? `<button class="btn-outline" style="margin-top:auto;align-self:flex-start;" ${tp.actionAttr}>${escHtml(tp.actionText)} →</button>` : ''}
-              </div>
-            `).join('')}
+          <div class="p-grid-2">
+            ${PRO_TIPS.map((tp, idx) => {
+              const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+              return `
+                <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                  <div class="p-card-head">
+                    <div class="p-card-title-row"><span class="p-card-icon">${tp.icon}</span><strong>${escHtml(tp.title)}</strong></div>
+                    <span class="p-card-badge">${tp.num}</span>
+                  </div>
+                  <div class="p-card-body">
+                    <ul class="p-bullets"><li>${fmtRich(tp.desc)}</li></ul>
+                    ${tp.actionText ? `<div class="p-card-footer"><button class="btn-outline" ${tp.actionAttr}>${escHtml(tp.actionText)} →</button></div>` : ''}
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
 
           <div class="guide-treasure-box">

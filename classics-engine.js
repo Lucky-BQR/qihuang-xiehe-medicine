@@ -414,16 +414,15 @@
       const shownJf = jfShowAll ? filteredJf : filteredJf.slice((jfPage - 1) * jfPageSize, jfPage * jfPageSize);
 
       bodyHtml = `
-        <div class="cw-hero-grid">
-          <div class="cw-hero-img" data-lightbox-img="${escHtml(jfMeta.heroImage || 'assets/images/tcm-jingfang-herb-scroll.jpg')}" data-lightbox-title="${escHtml(jfMeta.title || '仲景经方总馆')}" data-lightbox-caption="${escHtml(jfMeta.heroCaption || '')}">
-            <img src="${escHtml(jfMeta.heroImage || 'assets/images/tcm-jingfang-herb-scroll.jpg')}" alt="仲景经方煎药与九味本草工笔图" />
+        <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+            <div class="p-conclusion-label">💡 经方总纲：</div>
+            <ul class="p-conclusion-list">
+              <li>收录 <strong>${jfAll.length} 首仲景经方</strong>，支持汉制四派剂量实时换算与 18 项抓独症一键筛方</li>
+              <li>每张卡片显示药味折算、抓独方证与禁忌，完整六经腹诊与煎服法点击卡片下方展开</li>
+            </ul>
           </div>
-          <div>
-            <span class="home-meridian-kicker">📜 《伤寒论》×《金匮要略》· 胡希恕六经八纲 × 黄煌十大类方 × 汉制换算</span>
-            <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#7c2d12;">${escHtml(jfMeta.title || '仲景经方交互实战总馆')}</h2>
-            <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(jfMeta.subtitle || '')}</div>
-            <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(jfMeta.heroCaption || '')}</p>
-          </div>
+          <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(jfMeta.heroImage || 'assets/images/tcm-jingfang-herb-scroll.jpg')}" data-lightbox-title="${escHtml(jfMeta.title || '仲景经方总馆')}" data-lightbox-caption="${escHtml(jfMeta.heroCaption || '')}">🖼️ 查看经方本草工笔图</button>
         </div>
 
         <!-- 四幅仲景经方加减演化谱系中文矢量树（默认清爽收合，按需展开不拖长页面） -->
@@ -549,16 +548,15 @@
         const extSub = state.extSubTab || 'therapies';
 
         bodyHtml = `
-          <div class="cw-hero-grid">
-            <div class="cw-hero-img" data-lightbox-img="${escHtml(ext.externalHero?.image)}" data-lightbox-title="${escHtml(ext.externalHero?.title)}" data-lightbox-caption="${escHtml(ext.externalHero?.caption)}">
-              <img src="${escHtml(ext.externalHero?.image)}" alt="中医古琴五音与艾灸刮痧拔罐工笔图" />
+          <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+              <div class="p-conclusion-label">💡 外治核心：</div>
+              <ul class="p-conclusion-list">
+                <li>涵盖 <strong>艾灸、刮痧、拔罐、刺络放血、五音疗愈、穴位贴敷</strong> 及 <strong>八段锦真人八式</strong></li>
+                <li>含真实真人操作图（点击放大）与 20 症联合速查表，重点操作与禁忌已提炼为短句卡片</li>
+              </ul>
             </div>
-            <div>
-              <span class="home-meridian-kicker">🔥 艾灸 · 刮痧 · 拔罐 · 刺络放血 · 五音情志 · 八段锦真人跟练</span>
-              <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#1b4332;">${escHtml(ext.externalHero?.title)}</h2>
-              <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ext.externalHero?.subtitle)}</div>
-              <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ext.externalHero?.caption)}</p>
-            </div>
+            <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ext.externalHero?.image)}" data-lightbox-title="${escHtml(ext.externalHero?.title)}" data-lightbox-caption="${escHtml(ext.externalHero?.caption)}">🖼️ 查看五音外治工笔图</button>
           </div>
 
           <div class="subblock-nav-bar">
@@ -617,12 +615,41 @@
                   </div>
                 </div>
               ` : ''}
-              <div class="acu-row" style="margin-bottom:10px;"><strong>🧰 器械与介质准备：</strong>${fmtRich(activeTh.tools)}</div>
-              <div style="margin-bottom:14px;">
-                <strong style="font-size:14px;color:#44403c;">✋ 主流操作手法与规范参数：</strong>
-                <ul class="bullet-list" style="margin-top:6px;">
-                  ${(activeTh.methods || []).map((m) => `<li>${fmtRich(m)}</li>`).join('')}
-                </ul>
+              <div class="p-grid-2" style="margin-bottom:12px;">
+                <article class="p-card p-theme-mint">
+                  <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">✋</span><strong>操作要点与器械</strong></div></div>
+                  <div class="p-card-body">
+                    <ul class="p-bullets">
+                      <li><strong>器械准备：</strong>${shortCue(activeTh.tools, 42)}</li>
+                      ${(activeTh.methods || []).slice(0, 3).map((m) => `<li>${shortCue(m, 42)}</li>`).join('')}
+                    </ul>
+                    <details class="p-raw-drawer">
+                      <summary>展开完整 ${(activeTh.methods || []).length} 项操作规范与参数 ▾</summary>
+                      <div class="p-raw-body">
+                        <div><strong>🧰 器械与介质：</strong>${fmtRich(activeTh.tools)}</div>
+                        <ul class="bullet-list" style="margin-top:6px;">
+                          ${(activeTh.methods || []).map((m) => `<li>${fmtRich(m)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+                <article class="p-card p-theme-rose">
+                  <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🚨</span><strong>绝对禁忌与术后护理</strong></div></div>
+                  <div class="p-card-body">
+                    <ul class="p-bullets">
+                      <li><strong>核心禁忌：</strong>${shortCue(activeTh.contraindications, 44)}</li>
+                      <li><strong>术后护理：</strong>${shortCue(activeTh.aftercare, 44)}</li>
+                    </ul>
+                    <details class="p-raw-drawer">
+                      <summary>展开完整禁忌红线与护理细节 ▾</summary>
+                      <div class="p-raw-body">
+                        <div style="color:#991b1b;"><strong>🚨 绝对禁忌：</strong>${fmtRich(activeTh.contraindications)}</div>
+                        <div style="margin-top:6px;"><strong>🌿 术后护理：</strong>${fmtRich(activeTh.aftercare)}</div>
+                      </div>
+                    </details>
+                  </div>
+                </article>
               </div>
               ${activeTh.diagnostics && activeTh.diagnostics.headers ? `
                 <div class="extra-table-title">▸ ${escHtml(activeTh.diagnostics.title || '辨象与操作对照表')}</div>
@@ -633,8 +660,6 @@
                   </table>
                 </div>
               ` : ''}
-              <div class="acu-method-box has-danger" style="margin-top:14px;"><strong>🚨 绝对禁忌与安全红线：</strong>${fmtRich(activeTh.contraindications)}</div>
-              <div class="acu-pair-row" style="margin-top:10px;"><strong>🌿 术后护理要点：</strong>${fmtRich(activeTh.aftercare)}</div>
             </section>
           ` : ''}
           ` : ''}
@@ -840,8 +865,7 @@
   function renderRichSectionCard(sec, sIdx = 0) {
     return `
       <section class="meridian-article-card">
-        <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
-        ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
+        <h2 style="margin:0 0 8px;font-size:20px;color:#18181b;">${escHtml(sec.heading)}</h2>
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], 'cards', `rich-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
         ${sec.table && sec.table.headers ? `
@@ -862,22 +886,35 @@
             </table>
           </div>
         `).join('')}
-        ${(sec.caseStudies || []).map((cs) => `
-          <div class="case-card" style="margin-top:14px;">
-            <div class="case-card-title">🩺 临床医案与辨证启示：${escHtml(cs.title || '')}</div>
-            <div class="case-grid">
-              ${cs.patient ? `<div class="case-row"><strong>【对象与背景】</strong>${fmtRich(cs.patient)}</div>` : ''}
-              ${cs.presentation ? `<div class="case-row"><strong>【主诉与气候/证候】</strong>${fmtRich(cs.presentation)}</div>` : ''}
-              ${cs.scenario ? `<div class="case-row"><strong>【临床情境】</strong>${fmtRich(cs.scenario)}</div>` : ''}
-              ${cs.diagnosis ? `<div class="case-row"><strong>【辨证与运气判断】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
-              ${cs.analysis ? `<div class="case-row"><strong>【病机分析】</strong>${fmtRich(cs.analysis)}</div>` : ''}
-              ${cs.treatment ? `<div class="case-row"><strong>【处方与调治】</strong>${fmtRich(cs.treatment)}</div>` : ''}
-              ${cs.plan ? `<div class="case-row"><strong>【方案与处置】</strong>${fmtRich(cs.plan)}</div>` : ''}
-              ${cs.outcome ? `<div class="case-row"><strong>【转归随访】</strong>${fmtRich(cs.outcome)}</div>` : ''}
-              ${cs.takeaway ? `<div class="case-row"><strong>【核心启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
-            </div>
+        ${(sec.caseStudies || []).length ? `
+          <div class="p-grid-2" style="margin-top:14px;">
+            ${sec.caseStudies.map((cs, csi) => `
+              <article class="p-card p-theme-${PASTEL[csi % PASTEL.length]}">
+                <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🩺</span><strong>${escHtml(cs.title || '临床医案')}</strong></div></div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    ${cs.patient || cs.presentation || cs.scenario ? `<li><strong>病史情境：</strong>${shortCue(cs.patient || cs.presentation || cs.scenario, 42)}</li>` : ''}
+                    ${cs.diagnosis || cs.takeaway || cs.plan ? `<li><strong>辨治启示：</strong>${shortCue(cs.diagnosis || cs.takeaway || cs.plan, 42)}</li>` : ''}
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整医案与转归启示 ▾</summary>
+                    <div class="p-raw-body">
+                      ${cs.patient ? `<div><strong>【对象与背景】</strong>${fmtRich(cs.patient)}</div>` : ''}
+                      ${cs.presentation ? `<div style="margin-top:4px;"><strong>【主诉与气候/证候】</strong>${fmtRich(cs.presentation)}</div>` : ''}
+                      ${cs.scenario ? `<div style="margin-top:4px;"><strong>【临床情境】</strong>${fmtRich(cs.scenario)}</div>` : ''}
+                      ${cs.diagnosis ? `<div style="margin-top:4px;"><strong>【辨证与运气判断】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
+                      ${cs.analysis ? `<div style="margin-top:4px;"><strong>【病机分析】</strong>${fmtRich(cs.analysis)}</div>` : ''}
+                      ${cs.treatment ? `<div style="margin-top:4px;"><strong>【处方与调治】</strong>${fmtRich(cs.treatment)}</div>` : ''}
+                      ${cs.plan ? `<div style="margin-top:4px;"><strong>【方案与处置】</strong>${fmtRich(cs.plan)}</div>` : ''}
+                      ${cs.outcome ? `<div style="margin-top:4px;"><strong>【转归随访】</strong>${fmtRich(cs.outcome)}</div>` : ''}
+                      ${cs.takeaway ? `<div style="margin-top:4px;color:#14532d;"><strong>【核心启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `).join('')}
           </div>
-        `).join('')}
+        ` : ''}
         ${sec.pearl ? `<div class="pearl-box"><strong>💡 核心心法与理性边界：</strong>${fmtRich(sec.pearl)}</div>` : ''}
       </section>
     `;
@@ -1053,24 +1090,39 @@
         </div>
       </section>
 
-      <!-- 四大特殊人群合理用药红线专题 -->
-      ${(ds.specialPopulations || []).map((sp) => `
-        <section class="meridian-article-card">
-          <h2 style="margin:0 0 6px;font-size:19px;color:#1e3a8a;">${escHtml(sp.title)}</h2>
-          <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">${fmtRich(sp.summary)}</p>
-          <ul class="bullet-list">
-            ${(sp.rules || []).map((r) => `<li>${fmtRich(r)}</li>`).join('')}
-          </ul>
-          ${sp.table && sp.table.headers ? `
-            <div class="table-scroll" style="margin-top:10px;">
-              <table class="med-table">
-                <thead><tr>${sp.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
-                <tbody>${(sp.table.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-              </table>
+      <!-- 四大特殊人群合理用药红线专题（柔色精炼卡片 + 完整细则抽屉） -->
+      <div class="p-grid-2" style="margin-top:16px;">
+        ${(ds.specialPopulations || []).map((sp, spi) => `
+          <article class="p-card p-theme-${PASTEL[spi % PASTEL.length]}">
+            <div class="p-card-head">
+              <div class="p-card-title-row"><span class="p-card-icon">🛡️</span><strong>${escHtml(sp.title)}</strong></div>
             </div>
-          ` : ''}
-        </section>
-      `).join('')}
+            <div class="p-card-body">
+              <ul class="p-bullets">
+                <li><strong>核心原则：</strong>${shortCue(sp.summary, 42)}</li>
+                ${(sp.rules || []).slice(0, 3).map((r) => `<li>${shortCue(r, 42)}</li>`).join('')}
+              </ul>
+              <details class="p-raw-drawer">
+                <summary>展开全部 ${(sp.rules || []).length} 条细则与对照表 ▾</summary>
+                <div class="p-raw-body">
+                  <div style="margin-bottom:6px;">${fmtRich(sp.summary)}</div>
+                  <ul class="bullet-list">
+                    ${(sp.rules || []).map((r) => `<li>${fmtRich(r)}</li>`).join('')}
+                  </ul>
+                  ${sp.table && sp.table.headers ? `
+                    <div class="table-scroll" style="margin-top:10px;">
+                      <table class="med-table">
+                        <thead><tr>${sp.table.headers.map((h) => `<th>${escHtml(h)}</th>`).join('')}</tr></thead>
+                        <tbody>${(sp.table.rows || []).map((r) => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? `<strong>${fmtRich(c)}</strong>` : fmtRich(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+                      </table>
+                    </div>
+                  ` : ''}
+                </div>
+              </details>
+            </div>
+          </article>
+        `).join('')}
+      </div>
     `;
   }
 
@@ -1087,16 +1139,15 @@
     const hasRed = checkedFlags.length > 0 || (activeTree && activeTree.urgencyBase === 'critical');
 
     return `
-      <div class="cw-hero-grid">
-        <div class="cw-hero-img" data-lightbox-img="${escHtml(ext.firstAidHero?.image)}" data-lightbox-title="${escHtml(ext.firstAidHero?.title)}" data-lightbox-caption="${escHtml(ext.firstAidHero?.caption)}">
-          <img src="${escHtml(ext.firstAidHero?.image)}" alt="现代家庭急救三联医学插画" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">🚨 急救核心：</div>
+          <ul class="p-conclusion-list">
+            <li>点选下方 <strong>12 大家庭危急场景</strong>，勾选红旗立刻判别红黄灯并启动 <strong>110 次/分 CPR 节拍器</strong></li>
+            <li>含 <strong>成人 CPR / 成人与婴幼儿海姆立克真人实拍示范</strong>，危急时刻点击即可全屏放大对照</li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker" style="background:#fee2e2;color:#991b1b;border-color:#fecaca;">🚨 黄金四分钟 · CPR / AED / 海姆立克 / 卒中 BE-FAST / 12大场景交互分诊</span>
-          <h2 style="margin:0 0 8px;font-size:22px;color:#991b1b;">${escHtml(ext.firstAidHero?.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ext.firstAidHero?.subtitle)}</div>
-          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ext.firstAidHero?.caption)}</p>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ext.firstAidHero?.image)}" data-lightbox-title="${escHtml(ext.firstAidHero?.title)}" data-lightbox-caption="${escHtml(ext.firstAidHero?.caption)}">🖼️ 查看急救总图</button>
       </div>
 
       ${vecs2.FIRSTAID_FAST_CPR ? `
@@ -1233,16 +1284,15 @@
     });
 
     return `
-      <div class="cw-hero-grid">
-        <div class="cw-hero-img" data-lightbox-img="${escHtml(otc.heroImage)}" data-lightbox-title="${escHtml(otc.title)}" data-lightbox-caption="${escHtml(otc.heroCaption)}">
-          <img src="${escHtml(otc.heroImage)}" alt="家庭常备中成药匣工笔图" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">💊 买药必查：</div>
+          <ul class="p-conclusion-list">
+            <li>覆盖 <strong>80 种国民常备 OTC 中成药</strong>：对证舌脉、经方源头、最易买错踩坑与含隐形西药红线</li>
+            <li>不确定选哪款时，先点下方展开 <strong>「6 组最易买混姐妹药一表速辨」</strong></li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker">💊 药店买药前先查 1 分钟 · 80 种国民中成药经方溯源 × 防买错踩坑</span>
-          <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#7c2d12;">${escHtml(otc.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(otc.subtitle)}</div>
-          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(otc.heroCaption)}</p>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(otc.heroImage)}" data-lightbox-title="${escHtml(otc.title)}" data-lightbox-caption="${escHtml(otc.heroCaption)}">🖼️ 查看中成药匣图</button>
       </div>
 
       <!-- 6 组极易混淆买错的姐妹中成药速辨矩阵（清爽折叠，点开速辨） -->
@@ -1617,10 +1667,18 @@
         </div>
         <div class="p-card-body">
           <ul class="p-bullets">
-            <li><strong>当令节气（${escHtml(curTerm.name)}）：</strong>${fmtRich(escHtml(curTerm.diet))}；保健要穴 <strong>${fmtRich(escHtml(curTerm.acupoint))}</strong></li>
-            <li><strong>此刻子午流注：</strong>${curSlot ? `<strong>${escHtml(curSlot.branch)} · ${escHtml(curSlot.meridian)}</strong> — ${escHtml(curSlot.tip)}` : '顺应作息'}</li>
-            <li><strong>当步运气（${curStep ? escHtml(curStep.name) : ''}）：</strong>${curStep ? `客${escHtml(curStep.keQi)} → <strong>${escHtml(curStep.rel.tag)}</strong>` : ''}${wyRes ? `（${escHtml(wyRes.stemObj.yunName)}）` : ''}</li>
+            <li><strong>当令节气（${escHtml(curTerm.name)}）：</strong>${shortCue(curTerm.diet, 38)}；要穴 <strong>${shortCue(curTerm.acupoint, 24)}</strong></li>
+            <li><strong>此刻子午流注：</strong>${curSlot ? `<strong>${escHtml(curSlot.branch)} · ${escHtml(curSlot.meridian)}</strong> — ${shortCue(curSlot.tip, 28)}` : '顺应作息'}</li>
+            <li><strong>当步运气（${curStep ? escHtml(curStep.name) : ''}）：</strong>${curStep ? `客${escHtml(curStep.keQi)} → <strong>${escHtml(curStep.rel.tag)}</strong>` : ''}</li>
           </ul>
+          <details class="p-raw-drawer">
+            <summary>展开今日饮食、导引与岁气完整建议 ▾</summary>
+            <div class="p-raw-body">
+              <div><strong>当令食养（${escHtml(curTerm.name)}）：</strong>${fmtRich(escHtml(curTerm.diet))}</div>
+              <div style="margin-top:4px;"><strong>节气要穴与导引：</strong>${fmtRich(escHtml(curTerm.acupoint))} ｜ ${fmtRich(escHtml(curTerm.daoyin))}</div>
+              ${wyRes ? `<div style="margin-top:4px;"><strong>岁气调养：</strong>${fmtRich(escHtml(wyRes.stemObj.regimen))}</div>` : ''}
+            </div>
+          </details>
           <div class="daily-trio-grid" style="margin-top:10px;">
             ${pickPt ? `
               <button class="daily-pick-btn" data-jump-meridian="${escHtml(pickPt.meridianId)}">
@@ -1659,78 +1717,108 @@
     const holoList = (ph.hologramPairs || []).filter((x) => state.holoCategory === '全部' || x.category === state.holoCategory);
 
     return `
-      <div class="cw-hero-grid">
-        <div class="cw-hero-img" data-lightbox-img="${escHtml(ph.heroImage)}" data-lightbox-title="${escHtml(ph.title)}" data-lightbox-caption="${escHtml(ph.heroCaption)}">
-          <img src="${escHtml(ph.heroImage)}" alt="小儿推拿与经络理筋工笔图" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">👶 儿推与全息：</div>
+          <ul class="p-conclusion-list">
+            <li>完整收录 <strong>小儿推拿 20 大特定穴补泻方向</strong>（配手掌实拍图与方向总图）及 <strong>5 大儿科组合</strong></li>
+            <li>附 <strong>16 组上病下治/左病右治全息止痛</strong>、第二掌骨侧 11 穴与腕踝针 6 纵区，详注收于折叠抽屉</li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker">👶 小儿推拿 20 大特定穴方向 × 🦴 远端全息对称止痛 × 腕踝针 12 区</span>
-          <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#1b4332;">${escHtml(ph.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ph.subtitle)}</div>
-          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ph.heroCaption)}</p>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ph.heroImage)}" data-lightbox-title="${escHtml(ph.title)}" data-lightbox-caption="${escHtml(ph.heroCaption)}">🖼️ 查看儿推真人特写图</button>
       </div>
 
-      <div class="cw-vectors-2col">
-        ${vecs2.PEDIATRIC_TUINA_MAP ? `
-          <div class="meridian-svg-wrap" data-lightbox-cvec="PEDIATRIC_TUINA_MAP" data-lightbox-title="小儿推拿核心特定穴方向补泻总图">
-            ${vecs2.PEDIATRIC_TUINA_MAP}
-            <div class="meridian-svg-hint"><span>📐 小儿推拿 20 穴补泻方向总图</span><span>🔍 放大</span></div>
-          </div>
-        ` : ''}
-        ${vecs2.HOLOGRAM_PAIN_MAP ? `
-          <div class="meridian-svg-wrap" data-lightbox-cvec="HOLOGRAM_PAIN_MAP" data-lightbox-title="人体远端全息对称止痛对应总图">
-            ${vecs2.HOLOGRAM_PAIN_MAP}
-            <div class="meridian-svg-hint"><span>📐 上病下治 · 左病右治全息对应总图</span><span>🔍 放大</span></div>
-          </div>
-        ` : ''}
-      </div>
+      <details class="p-raw-drawer" style="margin-bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;">
+        <summary style="font-size:14px;color:#18181b;">📐 展开查看：小儿推拿 20 穴方向总图 & 人体远端全息对称止痛总图（2 幅） ▾</summary>
+        <div class="cw-vectors-2col" style="margin-top:12px;margin-bottom:0;">
+          ${vecs2.PEDIATRIC_TUINA_MAP ? `
+            <div class="meridian-svg-wrap" data-lightbox-cvec="PEDIATRIC_TUINA_MAP" data-lightbox-title="小儿推拿核心特定穴方向补泻总图">
+              ${vecs2.PEDIATRIC_TUINA_MAP}
+              <div class="meridian-svg-hint"><span>📐 小儿推拿 20 穴补泻方向总图</span><span>🔍 放大</span></div>
+            </div>
+          ` : ''}
+          ${vecs2.HOLOGRAM_PAIN_MAP ? `
+            <div class="meridian-svg-wrap" data-lightbox-cvec="HOLOGRAM_PAIN_MAP" data-lightbox-title="人体远端全息对称止痛对应总图">
+              ${vecs2.HOLOGRAM_PAIN_MAP}
+              <div class="meridian-svg-hint"><span>📐 上病下治 · 左病右治全息对应总图</span><span>🔍 放大</span></div>
+            </div>
+          ` : ''}
+        </div>
+      </details>
 
-      <!-- 一、小儿推拿 20 大特定穴方向全谱 -->
+      <!-- 一、小儿推拿 20 大特定穴方向全谱（清爽马卡龙短句卡片 + 零删减抽屉） -->
       <section class="meridian-article-card">
-        <h2 style="margin:0 0 8px;font-size:20px;color:#1b4332;">一、小儿推拿 20 大经典特定穴定位与精准补泻方向</h2>
+        <h2 style="margin:0 0 8px;font-size:19px;color:#18181b;">一、小儿推拿 20 大经典特定穴定位与精准补泻方向</h2>
         <div class="chip-group" style="margin-bottom:14px;">
           ${pedRegions.map((rg) => `<button class="chip ${state.pedRegion === rg ? 'active' : ''}" data-ped-region="${escHtml(rg)}">${escHtml(rg)}</button>`).join('')}
         </div>
-        <div class="acu-361-grid">
+        <div class="p-grid-2">
           ${pedList.map((pt, idx) => `
-            <div class="acu-361-card">
-              <div class="acu-card-head">
-                <div class="acu-card-title">
-                  <span class="acu-code-badge" style="background:#15803d;">${idx + 1}</span>
-                  <span class="acu-name-zh">${escHtml(pt.name)}</span>
+            <article class="p-card p-theme-${PASTEL[idx % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row">
+                  <span class="p-card-icon">${idx + 1}</span>
+                  <strong>${escHtml(pt.name)}</strong>
                 </div>
-                <span class="acu-region-pill">${escHtml(pt.region)} · ${escHtml(pt.count)}</span>
+                <span class="p-card-badge">${escHtml(pt.region)} · ${shortCue(pt.count, 10)}</span>
               </div>
-              <div class="acu-row"><strong>【定位】</strong>${fmtRich(pt.location)}</div>
-              <div class="acu-pair-row"><strong>🧭 方向与补泻：</strong>${fmtRich(pt.direction)}</div>
-              <div class="acu-row"><strong>【主治】</strong>${fmtRich(pt.indications)}</div>
-              <div class="acu-method-box has-danger"><strong>⚠ 注意：</strong>${fmtRich(pt.caution)}</div>
-            </div>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>定位：</strong>${shortCue(pt.location, 42)}</li>
+                  <li><strong>方向补泻：</strong>${shortCue(pt.direction, 42)}</li>
+                  <li><strong>主治：</strong>${shortCue(pt.indications, 42)}</li>
+                  <li><strong>频次注意：</strong>${shortCue(pt.count, 20)}；${shortCue(pt.caution, 24)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开完整定位、补泻手法与红线注意 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>⏱ 常用频次：</strong>${fmtRich(pt.count)}</div>
+                    <div style="margin-top:5px;"><strong>【定位】</strong>${fmtRich(pt.location)}</div>
+                    <div style="margin-top:5px;"><strong>🧭 方向与补泻：</strong>${fmtRich(pt.direction)}</div>
+                    <div style="margin-top:5px;"><strong>【主治】</strong>${fmtRich(pt.indications)}</div>
+                    <div style="margin-top:5px;color:#991b1b;"><strong>⚠ 注意：</strong>${fmtRich(pt.caution)}</div>
+                  </div>
+                </details>
+              </div>
+            </article>
           `).join('')}
         </div>
       </section>
 
       <!-- 二、五大儿科高频推拿方案 ＋ 8条儿科急诊红线 -->
       <section class="meridian-article-card">
-        <h2 style="margin:0 0 10px;font-size:20px;color:#7c2d12;">二、小儿五大高频证候居家推拿组合与 8 条急诊红线</h2>
-        <div class="cw-safety-alert">
-          <strong>🚨 婴幼儿必须立即去儿科急诊的 8 条绝对红线：</strong>
-          <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px;">
+        <h2 style="margin:0 0 10px;font-size:19px;color:#18181b;">二、小儿五大高频证候居家推拿组合与 8 条急诊红线</h2>
+        <details class="p-raw-drawer" style="margin-top:0;margin-bottom:14px;border-top:none;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;">
+          <summary style="color:#991b1b;font-size:13.5px;">🚨 婴幼儿必须立即去儿科急诊的 ${(ph.pediatricRedFlags || []).length} 条绝对红线（点击展开） ▾</summary>
+          <ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:#7f1d1d;">
             ${(ph.pediatricRedFlags || []).map((rf) => `<li>${fmtRich(rf)}</li>`).join('')}
           </ul>
-        </div>
-        <div class="cw-moves-grid">
-          ${(ph.pediatricProtocols || []).map((pr) => `
-            <div class="cw-move-card">
-              <h3>👶 ${escHtml(pr.name)}</h3>
-              <div class="acu-pair-row"><strong>基础推拿主方：</strong>${fmtRich(pr.baseFormula)}</div>
-              <ul class="bullet-list" style="margin:4px 0;">
-                ${(pr.variants || []).map((v) => `<li>${fmtRich(v)}</li>`).join('')}
-              </ul>
-              <div class="acu-row"><strong>🏠 居家护理：</strong>${fmtRich(pr.homeCare)}</div>
-              <div class="acu-method-box has-danger"><strong>🚨 急诊红灯：</strong>${fmtRich(pr.redFlag)}</div>
-            </div>
+        </details>
+        <div class="p-grid-2">
+          ${(ph.pediatricProtocols || []).map((pr, pri) => `
+            <article class="p-card p-theme-${PASTEL[pri % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">👶</span><strong>${escHtml(pr.name)}</strong></div>
+              </div>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>主方：</strong>${shortCue(pr.baseFormula, 42)}</li>
+                  <li><strong>护理：</strong>${shortCue(pr.homeCare, 42)}</li>
+                  <li><strong>红灯：</strong>${shortCue(pr.redFlag, 42)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开完整推拿加减、护理与急诊红灯 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>基础推拿主方：</strong>${fmtRich(pr.baseFormula)}</div>
+                    <ul class="bullet-list" style="margin:6px 0;">
+                      ${(pr.variants || []).map((v) => `<li>${fmtRich(v)}</li>`).join('')}
+                    </ul>
+                    <div><strong>🏠 居家护理：</strong>${fmtRich(pr.homeCare)}</div>
+                    <div style="margin-top:5px;color:#991b1b;"><strong>🚨 急诊红灯：</strong>${fmtRich(pr.redFlag)}</div>
+                  </div>
+                </details>
+              </div>
+            </article>
           `).join('')}
         </div>
       </section>
@@ -1871,16 +1959,15 @@
     const ldlPass = curStrata ? ldlVal < curStrata.targetVal : true;
 
     return `
-      <div class="cw-hero-grid">
-        <div class="cw-hero-img" data-lightbox-img="${escHtml(ltg.hero?.image)}" data-lightbox-title="${escHtml(ltg.hero?.title)}" data-lightbox-caption="${escHtml(ltg.hero?.caption)}">
-          <img src="${escHtml(ltg.hero?.image)}" alt="临床化验单判读与智能导诊医学插画" />
+      <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+          <div class="p-conclusion-label">🧪 化验判读：</div>
+          <ul class="p-conclusion-list">
+            <li>支持 <strong>血常规+CRP 细菌病毒推演</strong>、<strong>乙肝两对半 5 项秒解</strong> 与 <strong>血脂 LDL-C 分层达标计算</strong></li>
+            <li>底部附 6 大常用化验单看图识数全表，填数或点选预设一键出结论</li>
+          </ul>
         </div>
-        <div>
-          <span class="home-meridian-kicker">🧪 血常规+CRP细菌病毒判读 · 乙肝两对半秒解 · 血脂LDL-C分层 · 6大化验详表</span>
-          <h2 style="margin:0 0 8px;font-size:22px;color:#1e3a8a;">${escHtml(ltg.hero?.title)}</h2>
-          <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(ltg.hero?.subtitle)}</div>
-          <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(ltg.hero?.caption)}</p>
-        </div>
+        <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ltg.hero?.image)}" data-lightbox-title="${escHtml(ltg.hero?.title)}" data-lightbox-caption="${escHtml(ltg.hero?.caption)}">🖼️ 查看检验导诊图</button>
       </div>
 
       <!-- 交互工具 1：血常规 + CRP 细菌/病毒/贫血/血小板实时判读 -->
@@ -2009,23 +2096,34 @@
           </div>
         ` : ''}
 
-        <div class="cw-moves-grid">
-          ${items.length ? items.map((s) => `
-            <div class="cw-move-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <h3 style="color:#1e3a8a;">${escHtml(s.title)}</h3>
-                <span class="badge">${escHtml(s.regName)}</span>
+        <div class="p-grid-2">
+          ${items.length ? items.map((s, si) => `
+            <article class="p-card p-theme-${PASTEL[si % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">🧭</span><strong>${escHtml(s.title)}</strong></div>
+                <span class="p-card-badge">${escHtml(s.regName)}</span>
               </div>
-              <div class="acu-pair-row"><strong>🏥 首选科室：</strong>${escHtml(s.primaryDept)} ｜ <strong>备选：</strong>${escHtml(s.backupDept)}</div>
-              <div class="acu-row"><strong>📋 检查前准备：</strong>${fmtRich(s.prep)}</div>
-              <div>
-                <strong style="font-size:13px;color:#44403c;">💬 进诊室必跟医生说清的 5 句话：</strong>
-                <ol class="cw-move-steps">
-                  ${(s.fiveQuestions || []).map((q) => `<li>${fmtRich(q)}</li>`).join('')}
-                </ol>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>首选科室：</strong>${escHtml(s.primaryDept)}（备选：${escHtml(s.backupDept)}）</li>
+                  <li><strong>检查准备：</strong>${shortCue(s.prep, 42)}</li>
+                  <li><strong>急诊红线：</strong>${shortCue(s.emergencyRedFlag, 42)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开进诊室必问 5 句话、检查准备与急诊红线 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>📋 检查前准备：</strong>${fmtRich(s.prep)}</div>
+                    <div style="margin-top:6px;">
+                      <strong>💬 进诊室必跟医生说清的 5 句话：</strong>
+                      <ol class="cw-move-steps" style="margin-top:4px;">
+                        ${(s.fiveQuestions || []).map((q) => `<li>${fmtRich(q)}</li>`).join('')}
+                      </ol>
+                    </div>
+                    <div style="margin-top:6px;color:#991b1b;"><strong>🚨 何时直接冲急诊：</strong>${fmtRich(s.emergencyRedFlag)}</div>
+                  </div>
+                </details>
               </div>
-              <div class="acu-method-box has-danger"><strong>🚨 何时直接冲急诊 / 拨 120：</strong>${fmtRich(s.emergencyRedFlag)}</div>
-            </div>
+            </article>
           `).join('') : '<div class="info-card">未找到匹配症状，请换用更简短的关键词。</div>'}
         </div>
       </div>

@@ -1742,20 +1742,38 @@
           </div>
           <input id="checkupSearchInput" class="inline-input" type="text" value="${escHtml(state.checkupKeyword)}" placeholder="搜体检异常词：如 结节、脂肪肝、HPV、CEA、尿酸、幽门..." />
         </div>
-        ${filtered.map((x) => `
-          <div class="checkup-card level-${x.level}">
-            <div class="match-pattern-head">
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <h4 style="margin:0;font-size:16px;color:var(--text);">${escHtml(x.name)}</h4>
-                <span class="badge">${badgeMap[x.level] || ''}</span>
-                <span class="badge" style="background:#eff6ff;color:#1e3a8a;">推荐挂号：${escHtml(x.dept)}</span>
-              </div>
-              <button class="btn-outline" data-jump-system="western" data-jump-course="${x.courseId}">📖 看详尽指南 →</button>
-            </div>
-            <div class="match-line"><strong>真相解读：</strong>${escHtml(x.summary)}</div>
-            <div class="match-line" style="color:#0f766e;"><strong>下一步行动路线：</strong>${escHtml(x.action)}</div>
-          </div>
-        `).join('')}
+        <div class="p-grid-2">
+          ${filtered.map((x, xi) => {
+            const pThemes = ['blue', 'mint', 'peach', 'sky', 'lav', 'rose'];
+            const theme = x.level === 'danger' ? 'rose' : (x.level === 'ok' ? 'mint' : pThemes[xi % pThemes.length]);
+            const sX = (str) => escHtml(String(str || '').split(/[。！？；]/)[0].slice(0, 42));
+            return `
+              <article class="p-card p-theme-${theme}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row"><span class="p-card-icon">🩺</span><strong>${escHtml(x.name)}</strong></div>
+                  <span class="p-card-badge">${badgeMap[x.level] || ''}</span>
+                </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>推荐挂号：</strong>${escHtml(x.dept)}</li>
+                    <li><strong>真相解读：</strong>${sX(x.summary)}</li>
+                    <li><strong>行动路线：</strong>${sX(x.action)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整解读与指南 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>真相解读：</strong>${escHtml(x.summary)}</div>
+                      <div style="margin-top:5px;color:#0f766e;"><strong>行动路线：</strong>${escHtml(x.action)}</div>
+                    </div>
+                  </details>
+                  <div class="p-card-footer">
+                    <button class="btn-outline" data-jump-system="western" data-jump-course="${x.courseId}">📖 看详尽指南 →</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
       `;
     } else if (tab === 'exam') {
       const wbCount = Object.keys(state.progress.wrongBook || {}).length;
@@ -2027,16 +2045,34 @@
           </div>
           <input id="herbSearchInput" class="inline-input" type="text" value="${escHtml(state.herbKeyword)}" placeholder="搜药名/归经/功效：如 麻黄、补气、活血、痛经..." />
         </div>
-        <div class="cards-grid-3">
-          ${shownHerbs.map((h) => `
-            <div class="info-card">
-              <h4>${escHtml(h.name)} <span class="badge">${escHtml(h.category)}</span></h4>
-              <div style="font-size:12.5px;color:#92400e;font-weight:700;margin-bottom:6px;">性味：${escHtml(h.nature)} ｜ 归经：${escHtml(h.meridian)}</div>
-              <div style="font-size:13.5px;margin-bottom:5px;"><strong>功效：</strong>${escHtml(h.effects)}</div>
-              <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px;"><strong>主治：</strong>${escHtml(h.indications)}</div>
-              <div style="font-size:12.5px;color:#991b1b;background:#fef2f2;padding:6px 9px;border-radius:7px;"><strong>⚠ 炮制与禁忌：</strong>${fmtRich(h.caution)}</div>
-            </div>
-          `).join('')}
+        <div class="p-grid-3">
+          ${shownHerbs.map((h, hi) => {
+            const pThemes = ['mint', 'blue', 'peach', 'sky', 'lav', 'rose'];
+            const sH = (s) => escHtml(String(s || '').split(/[。！？；]/)[0].slice(0, 34));
+            return `
+              <article class="p-card p-theme-${pThemes[hi % pThemes.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row"><span class="p-card-icon">🪴</span><strong>${escHtml(h.name)}</strong></div>
+                  <span class="p-card-badge">${escHtml(h.category)}</span>
+                </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>性味归经：</strong>${escHtml(h.nature)} ｜ ${escHtml(h.meridian)}</li>
+                    <li><strong>核心功效：</strong>${sH(h.effects)}</li>
+                    <li><strong>主治与忌：</strong>${sH(h.indications)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整主治、炮制与禁忌 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>功效：</strong>${escHtml(h.effects)}</div>
+                      <div style="margin-top:4px;"><strong>主治：</strong>${escHtml(h.indications)}</div>
+                      <div style="margin-top:4px;color:#991b1b;"><strong>⚠ 炮制与禁忌：</strong>${fmtRich(h.caution)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, hPage, hPageSize, 'herbs', hShowAll) : ''}
       `;
@@ -2057,24 +2093,40 @@
           <div style="font-size:13.5px;color:var(--text-muted);">共收录 <strong>${t.formulas.length}</strong> 首《伤寒论》《金匮要略》《温病条辨》及经典名方完整君臣佐使拆解（本页展示 <strong>${shownFormulas.length}</strong> 首）</div>
           <input id="formulaSearchInput" class="inline-input" type="text" value="${escHtml(state.formulaKeyword)}" placeholder="搜方名/主治/药味：如 柴胡、失眠、黄芪、水肿..." />
         </div>
-        <div class="cards-grid-3">
-          ${shownFormulas.map((f) => `
-            <div class="info-card">
-              <h4>${escHtml(f.name)} <span class="badge">${escHtml(f.category)}</span></h4>
-              <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">出处：${escHtml(f.source)}</div>
-              <div style="font-size:12.8px;background:#faf7f0;border-left:3px solid #b45309;padding:7px 10px;border-radius:0 7px 7px 0;margin-bottom:10px;font-family:var(--font-serif);">
-                <strong>方歌：</strong>${escHtml(f.song)}
-              </div>
-              <div class="formula-role-list">
-                ${f.roles.map((r) => {
-                  const cls = r.role === '君' ? 'role-jun' : (r.role === '臣' ? 'role-chen' : (r.role.includes('佐') ? 'role-zuo' : 'role-shi'));
-                  return `<div class="role-row"><span class="role-pill ${cls}">${escHtml(r.role)}</span><span><strong>${escHtml(r.herbs)}</strong> — ${escHtml(r.desc)}</span></div>`;
-                }).join('')}
-              </div>
-              <div style="font-size:13px;margin-top:8px;"><strong>主治：</strong>${fmtRich(f.indications)}</div>
-              <div style="font-size:12px;color:#78350f;margin-top:6px;"><strong>临证要点：</strong>${escHtml(f.note)}</div>
-            </div>
-          `).join('')}
+        <div class="p-grid-2">
+          ${shownFormulas.map((f, fi) => {
+            const pThemes = ['peach', 'blue', 'mint', 'sky', 'lav', 'rose'];
+            const sF = (s) => escHtml(String(s || '').replace(/\*\*/g, '').split(/[。！？；]/)[0].slice(0, 42));
+            return `
+              <article class="p-card p-theme-${pThemes[fi % pThemes.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row"><span class="p-card-icon">📜</span><strong>${escHtml(f.name)}</strong></div>
+                  <span class="p-card-badge">${escHtml(f.category)} · ${escHtml(f.source)}</span>
+                </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>方歌：</strong>${sF(f.song)}</li>
+                    <li><strong>主治：</strong>${sF(f.indications)}</li>
+                    <li><strong>要点：</strong>${sF(f.note)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开君臣佐使拆解、方歌与完整主治 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>方歌：</strong>${escHtml(f.song)}</div>
+                      <div class="formula-role-list" style="margin:8px 0;">
+                        ${f.roles.map((r) => {
+                          const cls = r.role === '君' ? 'role-jun' : (r.role === '臣' ? 'role-chen' : (r.role.includes('佐') ? 'role-zuo' : 'role-shi'));
+                          return `<div class="role-row"><span class="role-pill ${cls}">${escHtml(r.role)}</span><span><strong>${escHtml(r.herbs)}</strong> — ${escHtml(r.desc)}</span></div>`;
+                        }).join('')}
+                      </div>
+                      <div><strong>主治：</strong>${fmtRich(f.indications)}</div>
+                      <div style="margin-top:4px;color:#78350f;"><strong>临证要点：</strong>${escHtml(f.note)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
         ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, fPage, fPageSize, 'formulas', fShowAll) : ''}
       `;
@@ -2120,16 +2172,33 @@
           </div>
           <input id="acupointSearchInput" class="inline-input" type="text" value="${escHtml(state.acupointKeyword)}" placeholder="搜穴位/董氏奇穴/主治：如 灵骨、失眠、腰痛、胃经..." />
         </div>
-        <div class="cards-grid-3">
-          ${list.map((a) => `
-            <div class="info-card">
-              <h4>${escHtml(a.name)} <span class="badge">${escHtml(a.meridian)}</span></h4>
-              <div style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:6px;">特定穴：${escHtml(a.special)}</div>
-              <div style="font-size:13px;margin-bottom:5px;"><strong>定位：</strong>${escHtml(a.location)}</div>
-              <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px;"><strong>主治：</strong>${escHtml(a.indications)}</div>
-              <div style="font-size:12.5px;color:#1b4332;background:#ecfdf5;padding:6px 9px;border-radius:7px;"><strong>要点：</strong>${fmtRich(a.note)}</div>
-            </div>
-          `).join('')}
+        <div class="p-grid-3">
+          ${list.map((a, ai) => {
+            const pThemes = ['mint', 'peach', 'blue', 'sky', 'lav', 'rose'];
+            return `
+              <article class="p-card p-theme-${pThemes[ai % pThemes.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row"><span class="p-card-icon">📍</span><strong>${escHtml(a.name)}</strong></div>
+                  <span class="p-card-badge">${escHtml(a.meridian)}</span>
+                </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>定位：</strong>${escHtml(String(a.location || '').split(/[。；]/)[0].slice(0, 36))}</li>
+                    <li><strong>主治：</strong>${escHtml(String(a.indications || '').split(/[。；]/)[0].slice(0, 36))}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开特定穴、指压要点 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>特定穴：</strong>${escHtml(a.special)}</div>
+                      <div style="margin-top:4px;"><strong>定位：</strong>${escHtml(a.location)}</div>
+                      <div style="margin-top:4px;"><strong>主治：</strong>${escHtml(a.indications)}</div>
+                      <div style="margin-top:4px;color:#14532d;"><strong>要点：</strong>${fmtRich(a.note)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
     } else if (tab === 'labs') {
@@ -2249,31 +2318,35 @@
   function renderAcupointCard(pt, showMeridianBadge) {
     const specials = Array.isArray(pt.special) ? pt.special : (pt.special ? [pt.special] : []);
     const isDanger = /严禁|禁针|禁刺|高危|气胸|延髓|动脉|孕妇|禁深刺|脊髓/.test(pt.method || '');
+    const theme = isDanger ? 'rose' : (specials.length ? 'peach' : 'mint');
+    const sPt = (s) => escHtml(String(s || '').replace(/\*\*/g, '').split(/[。！？；]/)[0].slice(0, 38));
     return `
-      <div class="acu-361-card ${specials.length ? 'is-special' : ''}">
-        <div class="acu-card-head">
-          <div class="acu-card-title">
-            <span class="acu-code-badge">${escHtml(pt.code)}</span>
-            <span class="acu-name-zh">${escHtml(pt.name)}</span>
-            ${pt.pinyin ? `<span class="acu-pinyin">${escHtml(pt.pinyin)}</span>` : ''}
+      <article class="p-card p-theme-${theme}">
+        <div class="p-card-head">
+          <div class="p-card-title-row">
+            <span class="p-card-icon">${escHtml(pt.code)}</span>
+            <strong>${escHtml(pt.name)}</strong>
           </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-            ${showMeridianBadge && pt.meridianShort ? `<span class="badge">${escHtml(pt.meridianShort)}</span>` : ''}
-            ${pt.region ? `<span class="acu-region-pill">${escHtml(pt.region)}</span>` : ''}
-          </div>
+          <span class="p-card-badge">${showMeridianBadge && pt.meridianShort ? `${escHtml(pt.meridianShort)} · ` : ''}${escHtml(pt.region || '')}</span>
         </div>
-        ${specials.length ? `
-          <div class="acu-special-row">
-            ${specials.map((sp) => `<span class="acu-special-tag">★ ${escHtml(sp)}</span>`).join('')}
-          </div>
-        ` : ''}
-        <div class="acu-row"><strong>【精准定位】</strong>${fmtRich(pt.location)}</div>
-        <div class="acu-row"><strong>【核心主治】</strong>${fmtRich(pt.indications)}</div>
-        <div class="acu-method-box ${isDanger ? 'has-danger' : ''}">
-          <strong>${isDanger ? '⚠ 【操作与安全红线】' : '🖐 【操作与指压】'}</strong>${fmtRich(pt.method)}
+        <div class="p-card-body">
+          <ul class="p-bullets">
+            <li><strong>定位：</strong>${sPt(pt.location)}</li>
+            <li><strong>主治：</strong>${sPt(pt.indications)}</li>
+            <li><strong>${isDanger ? '安全操作：' : '指压手法：'}</strong>${sPt(pt.method)}</li>
+          </ul>
+          <details class="p-raw-drawer">
+            <summary>展开完整定位、特定穴、指压与经典配穴 ▾</summary>
+            <div class="p-raw-body">
+              ${specials.length ? `<div><strong>★ 特定穴：</strong>${specials.map((sp) => escHtml(sp)).join('、')}</div>` : ''}
+              <div style="margin-top:4px;"><strong>【精准定位】</strong>${fmtRich(pt.location)}</div>
+              <div style="margin-top:4px;"><strong>【核心主治】</strong>${fmtRich(pt.indications)}</div>
+              <div style="margin-top:4px;color:${isDanger ? '#991b1b' : '#14532d'};"><strong>${isDanger ? '⚠ 操作与安全红线：' : '🖐 操作与指压：'}</strong>${fmtRich(pt.method)}</div>
+              ${pt.pair ? `<div style="margin-top:4px;"><strong>🔗 经典配穴：</strong>${fmtRich(pt.pair)}</div>` : ''}
+            </div>
+          </details>
         </div>
-        ${pt.pair ? `<div class="acu-pair-row"><strong>🔗 经典配穴：</strong>${fmtRich(pt.pair)}</div>` : ''}
-      </div>
+      </article>
     `;
   }
 
@@ -2604,10 +2677,9 @@
 
           ${cwSub === 'articles' ? (cw.sections || []).map((sec, sIdx) => `
             <section class="meridian-article-card">
-              <h2 style="margin:0 0 8px;font-size:20px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
-              ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:14px;">${fmtRich(sec.lead)}</div>` : ''}
+              <h2 style="margin:0 0 8px;font-size:20px;color:#18181b;">${escHtml(sec.heading)}</h2>
               ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
-              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], state.courseReadMode, `cw-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
+              ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs || [], state.courseReadMode || 'cards', `cw-${sIdx}`) : `<div class="textbook-prose">${(sec.paragraphs || []).map((p) => `<p>${fmtRich(p)}</p>`).join('')}</div>`}
               ${sec.table && sec.table.headers ? `
                 ${sec.table.title ? `<div class="extra-table-title">▸ ${escHtml(sec.table.title)}</div>` : ''}
                 <div class="table-scroll">
@@ -2630,25 +2702,43 @@
                   </table>
                 </div>
               `).join('')}
-              ${(sec.caseStudies || []).map((cs) => `
-                <div class="case-card" style="margin-top:14px;">
-                  <div class="case-card-title">🩺 理性调养与风险辨识实录：${escHtml(cs.title || '')}</div>
-                  <div class="case-grid">
-                    ${cs.patient ? `<div class="case-row"><strong>【对象背景】</strong>${fmtRich(cs.patient)}</div>` : ''}
-                    ${cs.background ? `<div class="case-row"><strong>【对象背景】</strong>${fmtRich(cs.background)}</div>` : ''}
-                    ${cs.scenario ? `<div class="case-row"><strong>【表现情境】</strong>${fmtRich(cs.scenario)}</div>` : ''}
-                    ${cs.presentation ? `<div class="case-row"><strong>【主要表现】</strong>${fmtRich(cs.presentation)}</div>` : ''}
-                    ${cs.exam ? `<div class="case-row"><strong>【评估观察】</strong>${fmtRich(cs.exam)}</div>` : ''}
-                    ${cs.diagnosis ? `<div class="case-row"><strong>【辨析判断】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
-                    ${cs.analysis ? `<div class="case-row"><strong>【机理剖析】</strong>${fmtRich(cs.analysis)}</div>` : ''}
-                    ${cs.plan ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.plan)}</div>` : ''}
-                    ${cs.treatment ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
-                    ${cs.management ? `<div class="case-row"><strong>【调养/处置方案】</strong>${fmtRich(cs.management)}</div>` : ''}
-                    ${cs.outcome ? `<div class="case-row"><strong>【跟踪转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
-                    ${cs.takeaway ? `<div class="case-row"><strong>【核心启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
-                  </div>
+              ${(sec.caseStudies || []).length ? `
+                <div class="p-grid-2" style="margin-top:14px;">
+                  ${sec.caseStudies.map((cs, csi) => {
+                    const pThemes = ['mint', 'blue', 'peach', 'sky', 'lav', 'rose'];
+                    const sum1 = String(cs.patient || cs.background || cs.scenario || cs.presentation || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 40);
+                    const sum2 = String(cs.diagnosis || cs.takeaway || cs.plan || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 40);
+                    return `
+                      <article class="p-card p-theme-${pThemes[csi % pThemes.length]}">
+                        <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🩺</span><strong>${escHtml(cs.title || '临床医案')}</strong></div></div>
+                        <div class="p-card-body">
+                          <ul class="p-bullets">
+                            ${sum1 ? `<li><strong>背景情境：</strong>${escHtml(sum1)}</li>` : ''}
+                            ${sum2 ? `<li><strong>辨治启示：</strong>${escHtml(sum2)}</li>` : ''}
+                          </ul>
+                          <details class="p-raw-drawer">
+                            <summary>展开完整实录、辨析与转归 ▾</summary>
+                            <div class="p-raw-body">
+                              ${cs.patient ? `<div><strong>【对象背景】</strong>${fmtRich(cs.patient)}</div>` : ''}
+                              ${cs.background ? `<div style="margin-top:4px;"><strong>【对象背景】</strong>${fmtRich(cs.background)}</div>` : ''}
+                              ${cs.scenario ? `<div style="margin-top:4px;"><strong>【表现情境】</strong>${fmtRich(cs.scenario)}</div>` : ''}
+                              ${cs.presentation ? `<div style="margin-top:4px;"><strong>【主要表现】</strong>${fmtRich(cs.presentation)}</div>` : ''}
+                              ${cs.exam ? `<div style="margin-top:4px;"><strong>【评估观察】</strong>${fmtRich(cs.exam)}</div>` : ''}
+                              ${cs.diagnosis ? `<div style="margin-top:4px;"><strong>【辨析判断】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
+                              ${cs.analysis ? `<div style="margin-top:4px;"><strong>【机理剖析】</strong>${fmtRich(cs.analysis)}</div>` : ''}
+                              ${cs.plan ? `<div style="margin-top:4px;"><strong>【调养/处置方案】</strong>${fmtRich(cs.plan)}</div>` : ''}
+                              ${cs.treatment ? `<div style="margin-top:4px;"><strong>【调养/处置方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
+                              ${cs.management ? `<div style="margin-top:4px;"><strong>【调养/处置方案】</strong>${fmtRich(cs.management)}</div>` : ''}
+                              ${cs.outcome ? `<div style="margin-top:4px;"><strong>【跟踪转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
+                              ${cs.takeaway ? `<div style="margin-top:4px;color:#14532d;"><strong>【核心启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
+                            </div>
+                          </details>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
                 </div>
-              `).join('')}
+              ` : ''}
               ${sec.pearl ? `<div class="pearl-box"><strong>💡 核心心法与理性边界：</strong>${fmtRich(sec.pearl)}</div>` : ''}
             </section>
           `).join('') : ''}

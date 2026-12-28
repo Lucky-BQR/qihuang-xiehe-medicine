@@ -214,61 +214,50 @@
           </section>
         ` : ''}
 
-        <!-- 一肌一图解紧凑双栏卡片（左 258px Netter 真实解剖局部放大特写 × 右零重复紧凑四格干货） -->
         <div class="rehab-muscle-cards">
-          ${shownMuscles.length ? shownMuscles.map((m) => {
-            const isTight = /易紧张|短缩|作恶者/.test(m.roleType || '');
+          ${shownMuscles.length ? shownMuscles.map((m, mi) => {
+            const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
             const isFocused = focusId === m.id;
+            const sM = (str) => escHtml(trimText(String(str || '').split(/[。！？；]/)[0], 38));
             return `
-              <article class="rehab-muscle-card ${isFocused ? 'is-focused' : ''}" id="muscle-card-${escHtml(m.id)}">
-                <div class="rmc-head">
-                  <div style="min-width:0;flex:1;">
-                    <div class="rmc-title-row">
-                      <h3>${escHtml(m.name)}</h3>
-                      <span class="rmc-en">${escHtml(m.enName)}</span>
-                      <span class="badge">${fmtRich(escHtml(m.shortTag))}</span>
-                    </div>
-                    <div class="rmc-meta-strip">
-                      <span class="rmc-role-pill ${isTight ? 'tight' : 'weak'}">${fmtRich(escHtml(m.roleType))}</span>
-                      <span class="rmc-meta-pill m-nerve">⚡ 神经：${fmtRich(escHtml(m.nerve))}</span>
-                      <span class="rmc-meta-pill m-chain">🔗 筋膜链：${fmtRich(escHtml(m.fasciaChain))}</span>
-                    </div>
+              <article class="p-card p-theme-${pThemes[mi % pThemes.length]} ${isFocused ? 'is-focused' : ''}" id="muscle-card-${escHtml(m.id)}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row">
+                    <span class="p-card-icon">💪</span>
+                    <strong>${escHtml(m.name)}（${escHtml(m.enName)}）</strong>
                   </div>
-                  <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-rehab-svg-zoom="${escHtml(m.id)}">🔍 放大定位图</button>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="p-card-badge">${escHtml(trimText(m.shortTag, 14))}</span>
+                    <button class="btn-outline" style="padding:2px 8px;font-size:11.5px;background:#fff;" data-rehab-svg-zoom="${escHtml(m.id)}">🔍 放大定位</button>
+                  </div>
                 </div>
-
-                <!-- 紧凑左图右文双栏主体：左侧精致骨骼人形高亮定位图 × 右侧零重复四格干货 -->
-                <div class="rmc-body-layout">
-                  <div class="rmc-human-col">
-                    <div class="rmc-human-card" data-rehab-svg-zoom="${escHtml(m.id)}" title="点击放大查看人体定位与激痛牵涉热区">
-                      ${buildMuscleSvg(m)}
-                    </div>
-                  </div>
-
-                  <div class="rmc-detail-col">
-                    <div class="rmc-info-grid">
-                      <div class="rmc-info-box">
-                        <strong>🦴 起止点与核心功能</strong>
-                        <div>• <b>起点：</b>${fmtRich(m.origin)}</div>
-                        <div>• <b>止点：</b>${fmtRich(m.insertion)}</div>
-                        <div>• <b>功能：</b>${fmtRich(m.biomechanics)}</div>
-                      </div>
-                      <div class="rmc-info-box">
-                        <strong>🔥 激痛牵涉痛与 30 秒自测</strong>
-                        <div>• <b>牵涉痛：</b>${fmtRich(m.triggerPoint)}</div>
-                        <div>• <b>自测：</b>${fmtRich(m.selfTest)}</div>
-                      </div>
-                      <div class="rmc-info-box">
-                        <strong>🔵 精准松解与拉伸</strong>
-                        <div>${fmtRich(m.releaseStretch)}</div>
-                      </div>
-                      <div class="rmc-info-box">
-                        <strong>🟢 靶向激活与强化</strong>
-                        <div>${fmtRich(m.strengthen)}</div>
+                <div class="p-card-body">
+                  <div class="rmc-body-layout">
+                    <div class="rmc-human-col">
+                      <div class="rmc-human-card" data-rehab-svg-zoom="${escHtml(m.id)}" title="点击放大定位图">
+                        ${buildMuscleSvg(m)}
                       </div>
                     </div>
-                    <div class="acu-method-box has-danger" style="margin-top:9px;padding:6px 10px;font-size:12.4px;">
-                      <strong>🚨 安全边界与禁忌红线：</strong>${fmtRich(m.redFlag)}
+                    <div class="rmc-detail-col">
+                      <ul class="p-bullets">
+                        <li><strong>角色/神经：</strong>${fmtRich(m.roleType)} ｜ ${sM(m.nerve)}</li>
+                        <li><strong>起止功能：</strong>${sM(m.biomechanics)}</li>
+                        <li><strong>激痛牵涉：</strong>${sM(m.triggerPoint)}</li>
+                        <li><strong>松解/强化：</strong>${sM(m.releaseStretch)}；${sM(m.strengthen)}</li>
+                      </ul>
+                      <details class="p-raw-drawer">
+                        <summary>展开起止点、自测、拉伸强化与安全红线 ▾</summary>
+                        <div class="p-raw-body">
+                          <div><strong>🦴 起点：</strong>${fmtRich(m.origin)}</div>
+                          <div style="margin-top:4px;"><strong>🦴 止点：</strong>${fmtRich(m.insertion)}</div>
+                          <div style="margin-top:4px;"><strong>⚙️ 功能：</strong>${fmtRich(m.biomechanics)}</div>
+                          <div style="margin-top:4px;"><strong>🔥 激痛牵涉：</strong>${fmtRich(m.triggerPoint)}</div>
+                          <div style="margin-top:4px;"><strong>🧪 30秒自测：</strong>${fmtRich(m.selfTest)}</div>
+                          <div style="margin-top:4px;"><strong>🔵 拉伸松解：</strong>${fmtRich(m.releaseStretch)}</div>
+                          <div style="margin-top:4px;"><strong>🟢 激活强化：</strong>${fmtRich(m.strengthen)}</div>
+                          <div style="margin-top:4px;color:#991b1b;"><strong>🚨 安全红线：</strong>${fmtRich(m.redFlag)}</div>
+                        </div>
+                      </details>
                     </div>
                   </div>
                 </div>
@@ -504,15 +493,16 @@
                   <div class="p-card-body">
                     ${NSV ? NSV.renderPeripheralNerveDual(pn) : ''}
                     <ul class="p-bullets" style="margin-top:8px;">
-                      <li><strong>卡压隘口：</strong>${fmtInline(pn.entrapmentSites, ' → ')}</li>
+                      <li><strong>卡压隘口：</strong>${escHtml(trimText((pn.entrapmentSites || []).join(' → '), 36))}</li>
                       <li><strong>麻痛特征：</strong>${sC(pn.symptoms)}</li>
                       <li><strong>张力测试：</strong>${sC(pn.tensionTest)}</li>
                       <li><strong>剂量红线：</strong>${sC(pn.dosage)}</li>
                     </ul>
                     <details class="p-raw-drawer">
-                      <summary>展开 Slider 滑动术 / Tensioner 张力术完整步骤与禁忌 ▾</summary>
+                      <summary>展开卡压点、Slider/Tensioner 完整步骤与禁忌 ▾</summary>
                       <div class="p-raw-body">
-                        <div><strong>🖐️ 麻痛与肌无力：</strong>${fmtRich(pn.symptoms)}</div>
+                        <div><strong>🚧 多点易卡压解剖隘口：</strong>${fmtInline(pn.entrapmentSites, ' → ')}</div>
+                        <div style="margin-top:6px;"><strong>🖐️ 麻痛与肌无力：</strong>${fmtRich(pn.symptoms)}</div>
                         <div style="margin-top:6px;"><strong>🟢 急性期 · 滑动术（Slider）：</strong>${fmtStepsHtml(pn.sliderSteps)}</div>
                         <div style="margin-top:6px;"><strong>🔵 慢性期 · 张力术（Tensioner）：</strong>${fmtStepsHtml(pn.tensionerSteps)}</div>
                         <div style="margin-top:6px;"><strong>⏱ 安全剂量：</strong>${fmtRich(pn.dosage)}</div>
@@ -644,15 +634,31 @@
             </div>
             ${NSV ? NSV.renderVagusVisual() : ''}
             <div class="meridian-flow-box">${fmtRich(vg.coreDistinction)}</div>
-            <div class="guide-stepper" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
-              ${(vg.steps || []).map((st) => `
-                <div class="guide-step-card">
-                  <div class="guide-step-badge">STEP 0${st.stepNum} · ${escHtml(st.duration)}</div>
-                  <h4>${escHtml(st.title)}</h4>
-                  <p>${fmtRich(st.method)}</p>
-                  <div style="font-size:12px;color:var(--accent);margin-top:auto;padding-top:6px;border-top:1px dashed var(--border);"><strong>神经机制：</strong>${fmtRich(st.neuroMechanism)}</div>
-                </div>
-              `).join('')}
+            <div class="p-grid-2" style="margin-top:12px;">
+              ${(vg.steps || []).map((st, si) => {
+                const pThemes = ['mint', 'sky', 'blue', 'peach', 'lav'];
+                return `
+                  <article class="p-card p-theme-${pThemes[si % pThemes.length]}">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row"><span class="p-card-icon">0${st.stepNum}</span><strong>${escHtml(st.title)}</strong></div>
+                      <span class="p-card-badge">${escHtml(st.duration)}</span>
+                    </div>
+                    <div class="p-card-body">
+                      <ul class="p-bullets">
+                        <li><strong>实操：</strong>${escHtml(trimText(st.method, 44))}</li>
+                        <li><strong>机制：</strong>${escHtml(trimText(st.neuroMechanism, 40))}</li>
+                      </ul>
+                      <details class="p-raw-drawer">
+                        <summary>展开完整动作与神经机理 ▾</summary>
+                        <div class="p-raw-body">
+                          <div>${fmtRich(st.method)}</div>
+                          <div style="margin-top:5px;"><strong>神经机制：</strong>${fmtRich(st.neuroMechanism)}</div>
+                        </div>
+                      </details>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           </section>
         ` : ''}
