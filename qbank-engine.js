@@ -184,9 +184,15 @@
 
     const extraPools = [
       ...(window.QBANK_EXTRA_WEST || []),
+      ...(window.QBANK_EXTRA_WEST_2 || []),
+      ...(window.QBANK_EXTRA_WEST_3 || []),
       ...(window.QBANK_EXTRA_TCM_A || []),
       ...(window.QBANK_EXTRA_TCM_B || []),
-      ...(window.QBANK_EXTRA_PRACTICAL || [])
+      ...(window.QBANK_EXTRA_PRACTICAL || []),
+      ...(window.QBANK_GEN_TCM_HERBS || []),
+      ...(window.QBANK_GEN_FORMULAS_CLASSICS || []),
+      ...(window.QBANK_GEN_MERIDIANS || []),
+      ...(window.QBANK_GEN_WEST_REHAB || [])
     ];
     extraPools.forEach((item) => {
       all.push({
@@ -198,7 +204,7 @@
     return all;
   }
 
-  function getFilteredPool(all, state) {
+  function getFilteredPool(all, state, ignoreStage = false) {
     const qb = state.qbank || {};
     const mode = qb.mode || 'practice';
     const cat = qb.cat || 'all';
@@ -209,7 +215,7 @@
     const favMap = (progress.qbank && progress.qbank.favs) || {};
     const wrongMap = progress.wrongBook || {};
 
-    return all.filter((item) => {
+    const base = all.filter((item) => {
       if (mode === 'highyield' && !item.highYield) return false;
       if (mode === 'wrong' && !wrongMap[item.uid]) return false;
       if (mode === 'fav' && !favMap[item.uid]) return false;
@@ -221,6 +227,14 @@
       }
       return true;
     });
+    if (ignoreStage) return base;
+    const st = Number(qb.stage) || 0;
+    if (st > 0 && base.length > 35) {
+      const start = (st - 1) * 30;
+      const sliced = base.slice(start, start + 30);
+      if (sliced.length) return sliced;
+    }
+    return base;
   }
 
   function buildJumpBtnHtml(item) {
@@ -403,7 +417,10 @@
     const favCount = all.filter((x) => favMap[x.uid]).length;
     const hyCount = all.filter((x) => x.highYield).length;
 
-    const pool = mode === 'mock' ? [] : getFilteredPool(all, state);
+    const basePool = mode === 'mock' ? [] : getFilteredPool(all, state, true);
+    const totalStages = basePool.length > 35 ? Math.ceil(basePool.length / 30) : 0;
+    const activeStage = (totalStages > 0 && Number(qb.stage) > 0 && Number(qb.stage) <= totalStages) ? Number(qb.stage) : 0;
+    const pool = activeStage > 0 ? basePool.slice((activeStage - 1) * 30, activeStage * 30) : basePool;
     const curIdx = pool.length ? Math.max(0, Math.min(pool.length - 1, Number(qb.idx) || 0)) : 0;
     const item = pool[curIdx] || null;
     const isRecite = mode === 'recite';
@@ -496,8 +513,16 @@
           `}
         </article>
 
-        <!-- 可折叠答题卡方阵 -->
-        ${sheetOpen ? `
+        <!-- 可折叠答题卡方阵（超100题自动分百题页渲染，零卡顿） -->
+        ${sheetOpen ? (() => {
+          const sheetPageSize = 100;
+          const sheetPages = Math.max(1, Math.ceil(pool.length / sheetPageSize));
+          const curSheetPage = (typeof qb.sheetPage === 'number' && qb.sheetPage >= 0 && qb.sheetPage < sheetPages)
+            ? qb.sheetPage
+            : Math.floor(curIdx / sheetPageSize);
+          const sStart = curSheetPage * sheetPageSize;
+          const sEnd = Math.min(pool.length, sStart + sheetPageSize);
+          return `
           <section class="qb-sheet-panel">
             <div class="qb-sheet-head">
               <strong>📋 答题卡导航（共 ${pool.length} 题）</strong>
@@ -508,8 +533,18 @@
                 <button class="btn-outline qb-mini-btn" data-qb-togglesheet="1">收起 ✕</button>
               </div>
             </div>
+            ${sheetPages > 1 && sheetFilter === 'all' ? `
+              <div class="chip-group" style="margin-bottom:10px;">
+                ${Array.from({ length: sheetPages }, (_, pi) => {
+                  const pFrom = pi * sheetPageSize + 1;
+                  const pTo = Math.min(pool.length, (pi + 1) * sheetPageSize);
+                  return `<button class="chip ${pi === curSheetPage ? 'active' : ''}" style="padding:4px 10px;font-size:12px;" data-qb-sheetpage="${pi}">${pFrom}–${pTo}</button>`;
+                }).join('')}
+              </div>
+            ` : ''}
             <div class="qb-sheet-grid">
               ${pool.map((pItem, pIdx) => {
+                if (sheetFilter === 'all' && sheetPages > 1 && (pIdx < sStart || pIdx >= sEnd)) return '';
                 const rec = doneMap[pItem.uid];
                 if (sheetFilter === 'todo' && rec) return '';
                 if (sheetFilter === 'err' && (!rec || rec.correct)) return '';
@@ -518,7 +553,8 @@
               }).join('')}
             </div>
           </section>
-        ` : ''}
+          `;
+        })() : ''}
 
         <!-- 底部单手操作栏（适配电脑与手机端底部Tab之上） -->
         <div class="qb-bottom-bar">
@@ -585,7 +621,19 @@
             }).join('')}
           </div>
           <div class="qb-search-row">
-            <input id="qbSearchInput" class="inline-input" style="flex:1;min-width:180px;" type="text" value="${escHtml(qb.kw || '')}" placeholder="搜题目/考点/病名：如 心梗、半夏、肺结节、L5、桂枝汤..." />
+            <input id="qbSearchInput" class="inline-input" style="flex:1;min-width:170px;" type="text" value="${escHtml(qb.kw || '')}" placeholder="搜题目/考点/病名：如 心梗、半夏、肺结节、L5、桂枝汤..." />
+            ${totalStages > 1 ? `
+              <select id="qbStageSelect" class="qb-stage-select" aria-label="按30题小关分段刷题">
+                <option value="0" ${activeStage === 0 ? 'selected' : ''}>🎯 全部连刷 (${basePool.length}题)</option>
+                ${Array.from({ length: totalStages }, (_, si) => {
+                  const stNum = si + 1;
+                  const fIdx = si * 30 + 1;
+                  const tIdx = Math.min(basePool.length, stNum * 30);
+                  const stDone = basePool.slice(si * 30, tIdx).filter((x) => doneMap[x.uid]).length;
+                  return `<option value="${stNum}" ${activeStage === stNum ? 'selected' : ''}>第 ${stNum} 关 (${fIdx}–${tIdx}题 · 已刷${stDone}/${tIdx - fIdx + 1})</option>`;
+                }).join('')}
+              </select>
+            ` : ''}
             <button class="chip ${qb.onlyUnanswered ? 'active' : ''}" data-qb-unanswered="1">只看未做</button>
           </div>
         </div>

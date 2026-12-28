@@ -9780,13 +9780,13 @@ body.dark-mode .tg-quiz-explain.is-err { background: #2e1518; color: #fecaca; }
 /* ==========================================================================
    v4.00 全站统一「高留白 · 柔色马卡龙精炼卡片 · 核心结论」阅读美学系统
    ========================================================================== */
-body.theme-home,
-body.theme-western,
-body.theme-tcm,
-body.theme-meridians,
-body.theme-rehab,
-body.theme-tongue,
-body.theme-classics {
+body.theme-home:not(.dark-mode),
+body.theme-western:not(.dark-mode),
+body.theme-tcm:not(.dark-mode),
+body.theme-meridians:not(.dark-mode),
+body.theme-rehab:not(.dark-mode),
+body.theme-tongue:not(.dark-mode),
+body.theme-classics:not(.dark-mode) {
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-soft: #f3f4f6;
@@ -9795,10 +9795,10 @@ body.theme-classics {
   --text-muted: #52525b;
 }
 
-body.theme-tcm .topbar,
-body.theme-meridians .topbar,
-body.theme-classics .topbar,
-body.theme-tongue .topbar {
+body.theme-tcm:not(.dark-mode) .topbar,
+body.theme-meridians:not(.dark-mode) .topbar,
+body.theme-classics:not(.dark-mode) .topbar,
+body.theme-tongue:not(.dark-mode) .topbar {
   background: rgba(255, 255, 255, 0.94);
 }
 
@@ -10148,12 +10148,114 @@ body.theme-tongue .topbar {
   background: #eff6ff;
 }
 
-/* 暗黑模式协调适配 v4.00 */
+/* 暗黑模式协调适配 v4.06（全局变量 + 顶栏 + 按钮芯片 + 题库专修） */
+body.dark-mode,
+body.dark-mode.theme-home,
+body.dark-mode.theme-western,
+body.dark-mode.theme-rehab,
+body.dark-mode.theme-tongue {
+  --bg: #0f141d;
+  --surface: #18181b;
+  --surface-soft: #27272a;
+  --border: #3f3f46;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #60a5fa;
+  --accent-2: #34d399;
+  --accent-soft: #1e293b;
+}
+body.dark-mode.theme-tcm,
+body.dark-mode.theme-meridians,
+body.dark-mode.theme-classics {
+  --bg: #141210;
+  --surface: #1c1917;
+  --surface-soft: #292524;
+  --border: #44403c;
+  --text: #f5f0e8;
+  --text-muted: #a8a29e;
+  --accent: #f59e0b;
+  --accent-2: #34d399;
+  --accent-soft: #292118;
+}
+body.dark-mode .topbar {
+  background: rgba(15, 20, 29, 0.95) !important;
+  border-bottom-color: #27272a !important;
+}
+body.dark-mode .brand-title { color: #f4f4f5 !important; }
+body.dark-mode .brand-sub { color: #9ca3af !important; }
+body.dark-mode .main-nav {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+body.dark-mode .nav-pill { color: #cbd5e1 !important; }
+body.dark-mode .nav-pill:hover { background: rgba(255, 255, 255, 0.08) !important; color: #ffffff !important; }
+body.dark-mode .nav-pill.active { background: #2563eb !important; color: #ffffff !important; }
+body.dark-mode .search-trigger,
+body.dark-mode .icon-tool-btn,
+body.dark-mode .prefs-popover {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e4e4e7 !important;
+}
+body.dark-mode .search-trigger kbd {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+body.dark-mode .btn-outline,
+body.dark-mode .chip,
+body.dark-mode .inline-input,
+body.dark-mode .tg-subnav-btn,
+body.dark-mode .meridian-subtab,
+body.dark-mode .tool-tab,
+body.dark-mode .mode-tab-btn,
+body.dark-mode .exam-btn {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #e4e4e7 !important;
+}
+body.dark-mode .btn-outline:hover,
+body.dark-mode .chip:hover {
+  border-color: #60a5fa !important;
+  color: #93c5fd !important;
+}
+body.dark-mode .chip.active,
+body.dark-mode .tg-subnav-btn.active,
+body.dark-mode .meridian-subtab.active,
+body.dark-mode .tool-tab.active,
+body.dark-mode .mode-tab-btn.active,
+body.dark-mode .exam-btn.active {
+  background: #1e3a8a !important;
+  border-color: #3b82f6 !important;
+  color: #dbeafe !important;
+}
+body.dark-mode .badge {
+  background: #27272a;
+  border-color: #3f3f46;
+  color: #93c5fd;
+}
+body.dark-mode .article-summary-box,
+body.dark-mode .pearl-box,
+body.dark-mode .meridian-flow-box,
+body.dark-mode .mm-shell,
+body.dark-mode .mm-shell.mm-west,
+body.dark-mode .mm-shell.mm-tcm {
+  background: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #e4e4e7 !important;
+}
+body.dark-mode .site-footer {
+  background: #0b0f17 !important;
+  border-top-color: #1f2937 !important;
+  color: #9ca3af !important;
+}
 body.dark-mode .p-page-header h1,
 body.dark-mode .p-sec-heading,
 body.dark-mode .p-conclusion-label,
 body.dark-mode .p-bullets li strong,
-body.dark-mode .home-tool-chip strong { color: #f4f4f5; }
+body.dark-mode .home-tool-chip strong,
+body.dark-mode .exam-toolbar h3,
+body.dark-mode .deepdive-banner h2 { color: #f4f4f5 !important; }
 body.dark-mode .p-page-sub,
 body.dark-mode .home-tool-chip span,
 body.dark-mode .p-raw-drawer summary { color: #a1a1aa; }
@@ -10174,6 +10276,10 @@ body.dark-mode .p-theme-mint .p-card-head  { background: #132a20; color: #86efac
 body.dark-mode .p-theme-peach .p-card-head { background: #2d1f14; color: #fdba74; }
 body.dark-mode .p-theme-lav .p-card-head   { background: #241b35; color: #c4b5fd; }
 body.dark-mode .p-theme-rose .p-card-head  { background: #2e1622; color: #f9a8d4; }
+body.dark-mode .p-card-badge {
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
 body.dark-mode .tg-real-photo-frame,
 body.dark-mode .tg-real-photo-cap,
 body.dark-mode .tg-visual-clean,
@@ -10321,6 +10427,24 @@ body.dark-mode .tg-clean-atlas-box { background: #27272a; border-color: #3f3f46;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.qb-stage-select {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 10px;
+  max-width: 100%;
+}
+
+body.dark-mode .qb-stage-select {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #f4f4f5 !important;
 }
 
 .qb-question-card {
@@ -10660,15 +10784,26 @@ body.dark-mode .qb-mock-setup,
 body.dark-mode .qb-empty-card,
 body.dark-mode .qb-mock-bar,
 body.dark-mode .qb-bottom-bar {
-  background: #18181b;
-  border-color: #27272a;
-  color: #f4f4f5;
+  background: #18181b !important;
+  border-color: #27272a !important;
+  color: #f4f4f5 !important;
+}
+body.dark-mode .qb-stat-lbl,
+body.dark-mode .qb-hint-tip,
+body.dark-mode .qb-setup-label {
+  color: #a1a1aa !important;
+}
+body.dark-mode .qb-stat-bar {
+  background: #27272a;
 }
 body.dark-mode .qb-stat-val,
 body.dark-mode .qb-stem,
 body.dark-mode .qb-explain-body {
   color: #f4f4f5;
 }
+body.dark-mode .qb-num-pill { background: #1e3a8a; color: #93c5fd; }
+body.dark-mode .qb-hy-pill { background: #451a03; color: #fcd34d; }
+body.dark-mode .qb-wrong-pill { background: #450a0a; color: #fca5a5; }
 body.dark-mode .qb-mode-btn,
 body.dark-mode .qb-opt-btn,
 body.dark-mode .qb-nav-btn,
@@ -10677,11 +10812,32 @@ body.dark-mode .qb-sheet-dot {
   border-color: #3f3f46;
   color: #e4e4e7;
 }
-body.dark-mode .qb-opt-btn.is-correct { background: #14532d; border-color: #22c55e; color: #dcfce7; }
-body.dark-mode .qb-opt-btn.is-wrong { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+body.dark-mode .qb-mode-btn:hover,
+body.dark-mode .qb-opt-btn:hover {
+  background: #1e293b;
+  border-color: #60a5fa;
+}
+body.dark-mode .qb-mode-btn.active,
+body.dark-mode .qb-nav-btn.is-next,
+body.dark-mode .qb-sheet-dot.is-cur {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+body.dark-mode .qb-opt-btn.is-selected {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #dbeafe;
+}
+body.dark-mode .qb-opt-btn.is-correct,
+body.dark-mode .qb-sheet-dot.is-ok { background: #14532d !important; border-color: #22c55e !important; color: #dcfce7 !important; }
+body.dark-mode .qb-opt-btn.is-wrong,
+body.dark-mode .qb-sheet-dot.is-err { background: #7f1d1d !important; border-color: #ef4444 !important; color: #fee2e2 !important; }
 body.dark-mode .qb-keypoint-box { background: #292111; border-color: #92400e; color: #fde68a; }
 body.dark-mode .qb-explain-box.is-ok { background: #122a1b; border-color: #166534; }
+body.dark-mode .qb-explain-box.is-ok .qb-explain-head { color: #86efac; }
 body.dark-mode .qb-explain-box.is-err { background: #2c1215; border-color: #991b1b; }
+body.dark-mode .qb-explain-box.is-err .qb-explain-head { color: #fca5a5; }
 
 /* 移动端深度单手适配 */
 @media (max-width: 1120px) {

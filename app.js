@@ -312,10 +312,12 @@
       mode: 'practice', // 'practice' | 'recite' | 'highyield' | 'wrong' | 'fav' | 'mock'
       cat: 'all',
       kw: '',
+      stage: 0,
       onlyUnanswered: false,
       idx: 0,
       sheetOpen: false,
       sheetFilter: 'all',
+      sheetPage: -1,
       mock: { started: false, scope: 'all', count: 20, list: [], answers: {}, submitted: false }
     },
     calc: {
@@ -497,7 +499,7 @@
     cases: 127,
     classics: 502,
     deepTopics: 252,
-    quizzes: 584,
+    quizzes: 3002,
     wanChars: '285.6',
     totalSvg: 86,
     totalImages: 94,
@@ -518,8 +520,8 @@
     tongue: '中医舌诊全图谱总馆（真实临床实拍 · 舌下络脉 · 18复合实战 · 30方证 · 7部古籍）',
     classics: '经方运气总馆（112 经方 · 历代古籍藏经阁与四大补遗 · 外治与家庭书房）',
     tools: '工具避坑实验室（报告白话翻译 · 24慢病对照 · 16慢病饮食 · 冲突扫雷 · 中成药）',
-    qbank: '医学高频考点刷题库（584 题 · 重点提炼 · 实拍舌象 · 错题收藏）',
-    exam: '全站 584 题高频医学题库',
+    qbank: '医学高频考点刷题库（3,002 题 · 重点提炼 · 实拍舌象 · 错题收藏）',
+    exam: '全站 3,002 题高频医学题库',
     ima: '历代古籍书目与延伸参考书库',
     all: '全站 72 卷医学全书与古籍名录全文索引'
   };
@@ -614,7 +616,7 @@
       const tp = { imaging: '检查报告白话翻译与防筛', dualtrack: '24慢病中西同屏对照', diet: '16慢病红黄绿灯饮食', drugsafety: '中西药冲突避坑', firstaid: '家庭急症分诊', otc: '80种中成药避坑', tongue: '舌诊自检与28脉', labcalc: '化验单交互判读', triage: '医院智能导诊', calc: '西医临床计算器', checkup: '体检异常速查', constitution: '九种体质测评', tcmguide: '辨证选方选穴', exam: '全站模拟考场' };
       label = `工具实验室 · ${tp[state.activeToolTab] || '全科词典'}`;
     } else if (state.view === 'qbank') {
-      label = '医学高频考点刷题库 (584题)';
+      label = '医学高频考点刷题库 (3002题)';
     } else return;
     state.progress.lastVisited = { label, hash: buildHashFromState() };
     saveProgress();
@@ -1811,7 +1813,7 @@
             <h3 style="margin:0;font-size:18px;">🎓 执业医师 / 经方临床随机模拟考场（全站总题库 ${SITE_STATS.quizzes} 题）</h3>
             <div style="font-size:13px;opacity:0.88;margin-top:4px;">自由选择抽卷范围，交卷自动判分并把做错的临床病例题收入个人错题本（当前错题本：${wbCount} 题）</div>
             <div style="margin-top:8px;">
-              <button class="btn-outline" style="background:#fff;color:#1d4ed8;border-color:#93c5fd;font-size:12.5px;padding:5px 12px;" data-go-view="qbank">📝 打开完整 584 题刷题库中心（分科刷题 / 背题 / 重点 / 答题卡） →</button>
+              <button class="btn-outline" style="background:#fff;color:#1d4ed8;border-color:#93c5fd;font-size:12.5px;padding:5px 12px;" data-go-view="qbank">📝 打开完整 3,002 题刷题库中心（分科刷题 / 背题 / 重点 / 答题卡） →</button>
             </div>
           </div>
           <div class="exam-mode-btns">
@@ -3824,11 +3826,22 @@
     if (qbKwInput) {
       qbKwInput.addEventListener('input', (e) => {
         state.qbank.kw = e.target.value;
+        state.qbank.stage = 0;
         state.qbank.idx = 0;
+        state.qbank.sheetPage = -1;
         const pos = e.target.selectionStart;
         render();
         const refreshed = document.getElementById('qbSearchInput');
         if (refreshed) { refreshed.focus(); refreshed.setSelectionRange(pos, pos); }
+      });
+    }
+    const qbStageSel = document.getElementById('qbStageSelect');
+    if (qbStageSel) {
+      qbStageSel.addEventListener('change', (e) => {
+        state.qbank.stage = Number(e.target.value) || 0;
+        state.qbank.idx = 0;
+        state.qbank.sheetPage = -1;
+        render();
       });
     }
     map.forEach(([id, key]) => {
@@ -5015,8 +5028,10 @@
     const qbMode = target.closest('[data-qb-mode]');
     if (qbMode) {
       state.qbank.mode = qbMode.dataset.qbMode;
+      state.qbank.stage = 0;
       state.qbank.idx = 0;
       state.qbank.sheetOpen = false;
+      state.qbank.sheetPage = -1;
       syncUrlHash();
       render();
       return;
@@ -5024,13 +5039,17 @@
     const qbCat = target.closest('[data-qb-cat]');
     if (qbCat) {
       state.qbank.cat = qbCat.dataset.qbCat;
+      state.qbank.stage = 0;
       state.qbank.idx = 0;
+      state.qbank.sheetPage = -1;
       render();
       return;
     }
     if (target.closest('[data-qb-unanswered]')) {
       state.qbank.onlyUnanswered = !state.qbank.onlyUnanswered;
+      state.qbank.stage = 0;
       state.qbank.idx = 0;
+      state.qbank.sheetPage = -1;
       render();
       return;
     }
@@ -5038,8 +5057,10 @@
       state.qbank.mode = 'practice';
       state.qbank.cat = 'all';
       state.qbank.kw = '';
+      state.qbank.stage = 0;
       state.qbank.onlyUnanswered = false;
       state.qbank.idx = 0;
+      state.qbank.sheetPage = -1;
       render();
       return;
     }
@@ -5121,12 +5142,20 @@
     }
     if (target.closest('[data-qb-togglesheet]')) {
       state.qbank.sheetOpen = !state.qbank.sheetOpen;
+      state.qbank.sheetPage = -1;
+      render();
+      return;
+    }
+    const qbSp = target.closest('[data-qb-sheetpage]');
+    if (qbSp) {
+      state.qbank.sheetPage = Number(qbSp.dataset.qbSheetpage) || 0;
       render();
       return;
     }
     const qbSf = target.closest('[data-qb-sheetfilter]');
     if (qbSf) {
       state.qbank.sheetFilter = qbSf.dataset.qbSheetfilter;
+      state.qbank.sheetPage = -1;
       render();
       return;
     }

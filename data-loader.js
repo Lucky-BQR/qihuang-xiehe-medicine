@@ -1,7 +1,7 @@
 // 岐黄 · 协和 医学全科图文典藏 — 分馆按需动态懒加载引擎 & PWA 一键全站离线包下载器
 // 特性：基于动态 <script> 注入，既让首屏体积骤降 85%+ 秒开，又 100% 兼容电脑离线双击 file:// 零报错运行
 (function () {
-  const CACHE_NAME = 'qihuang-xiehe-v405';
+  const CACHE_NAME = 'qihuang-xiehe-v406';
 
   // 首屏已随 index.html 同步载入的轻壳核心脚本
   const CORE_SYNC_SCRIPTS = [
@@ -129,9 +129,15 @@
   const QBANK_EXTRA_FILES = [
     './data/tongue-atlas-clinical.js',
     './data/qbank-western-extra.js',
+    './data/qbank-western-extra-2.js',
+    './data/qbank-western-extra-3.js',
     './data/qbank-tcm-extra-a.js',
     './data/qbank-tcm-extra-b.js',
-    './data/qbank-rehab-practical.js'
+    './data/qbank-rehab-practical.js',
+    './data/qbank-gen-tcm-herbs.js',
+    './data/qbank-gen-formulas-classics.js',
+    './data/qbank-gen-meridians.js',
+    './data/qbank-gen-west-rehab.js'
   ];
 
   const QBANK_CORE_FILES = [
