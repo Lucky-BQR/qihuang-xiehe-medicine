@@ -623,19 +623,59 @@
           <div class="qb-search-row">
             <input id="qbSearchInput" class="inline-input" style="flex:1;min-width:170px;" type="text" value="${escHtml(qb.kw || '')}" placeholder="搜题目/考点/病名：如 心梗、半夏、肺结节、L5、桂枝汤..." />
             ${totalStages > 1 ? `
-              <select id="qbStageSelect" class="qb-stage-select" aria-label="按30题小关分段刷题">
-                <option value="0" ${activeStage === 0 ? 'selected' : ''}>🎯 全部连刷 (${basePool.length}题)</option>
-                ${Array.from({ length: totalStages }, (_, si) => {
-                  const stNum = si + 1;
-                  const fIdx = si * 30 + 1;
-                  const tIdx = Math.min(basePool.length, stNum * 30);
-                  const stDone = basePool.slice(si * 30, tIdx).filter((x) => doneMap[x.uid]).length;
-                  return `<option value="${stNum}" ${activeStage === stNum ? 'selected' : ''}>第 ${stNum} 关 (${fIdx}–${tIdx}题 · 已刷${stDone}/${tIdx - fIdx + 1})</option>`;
-                }).join('')}
-              </select>
+              <button class="chip ${activeStage > 0 || qb.stagesOpen ? 'active' : ''}" data-qb-togglestages="1">
+                🎯 ${activeStage > 0 ? `第 ${activeStage} 关 (${(activeStage - 1) * 30 + 1}–${Math.min(basePool.length, activeStage * 30)})` : `选关闯关 (${totalStages}关)`} ${qb.stagesOpen ? '▴' : '▾'}
+              </button>
             ` : ''}
             <button class="chip ${qb.onlyUnanswered ? 'active' : ''}" data-qb-unanswered="1">只看未做</button>
           </div>
+          ${totalStages > 1 && qb.stagesOpen ? (() => {
+            const groupSize = 26;
+            const totalGroups = Math.max(1, Math.ceil(totalStages / groupSize));
+            const curGroup = (typeof qb.stagePage === 'number' && qb.stagePage >= 0 && qb.stagePage < totalGroups)
+              ? qb.stagePage
+              : (activeStage > 0 ? Math.floor((activeStage - 1) / groupSize) : 0);
+            const gStart = curGroup * groupSize;
+            const gEnd = Math.min(totalStages, gStart + groupSize);
+            return `
+              <div class="qb-stage-drawer">
+                <div class="qb-stage-top">
+                  <div class="chip-group">
+                    <button class="chip ${activeStage === 0 ? 'active' : ''}" data-qb-stage="0">🌐 全部连刷 (${basePool.length}题)</button>
+                    ${totalGroups > 1 ? Array.from({ length: totalGroups }, (_, gi) => {
+                      const f = gi * groupSize + 1;
+                      const t = Math.min(totalStages, (gi + 1) * groupSize);
+                      return `<button class="chip ${gi === curGroup ? 'active' : ''}" style="padding:4px 10px;font-size:12px;" data-qb-stagepage="${gi}">${f}–${t}关</button>`;
+                    }).join('') : ''}
+                  </div>
+                  <button class="btn-outline qb-mini-btn" data-qb-togglestages="1">收起 ✕</button>
+                </div>
+                <div class="qb-stage-grid">
+                  ${Array.from({ length: gEnd - gStart }, (_, offset) => {
+                    const si = gStart + offset;
+                    const stNum = si + 1;
+                    const fIdx = si * 30 + 1;
+                    const tIdx = Math.min(basePool.length, stNum * 30);
+                    const totalInSt = tIdx - fIdx + 1;
+                    const stDone = basePool.slice(si * 30, tIdx).filter((x) => doneMap[x.uid]).length;
+                    const pct = totalInSt ? Math.round((stDone / totalInSt) * 100) : 0;
+                    const isClear = stDone >= totalInSt;
+                    const isActive = activeStage === stNum;
+                    return `
+                      <button class="qb-stage-tile ${isActive ? 'is-active' : ''} ${isClear ? 'is-clear' : (stDone > 0 ? 'is-doing' : '')}" data-qb-stage="${stNum}">
+                        <div class="qb-stage-tile-top">
+                          <strong>第 ${stNum} 关</strong>
+                          <span>${isClear ? '✓ 已通关' : `${stDone}/${totalInSt}`}</span>
+                        </div>
+                        <div class="qb-stage-tile-range">${fIdx}–${tIdx} 题</div>
+                        <div class="qb-stage-prog"><div style="width:${pct}%;"></div></div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })() : ''}
         </div>
       ` : ''}
 

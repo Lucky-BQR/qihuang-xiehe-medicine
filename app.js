@@ -313,6 +313,8 @@
       cat: 'all',
       kw: '',
       stage: 0,
+      stagesOpen: false,
+      stagePage: -1,
       onlyUnanswered: false,
       idx: 0,
       sheetOpen: false,
@@ -3827,21 +3829,14 @@
       qbKwInput.addEventListener('input', (e) => {
         state.qbank.kw = e.target.value;
         state.qbank.stage = 0;
+        state.qbank.stagesOpen = false;
+        state.qbank.stagePage = -1;
         state.qbank.idx = 0;
         state.qbank.sheetPage = -1;
         const pos = e.target.selectionStart;
         render();
         const refreshed = document.getElementById('qbSearchInput');
         if (refreshed) { refreshed.focus(); refreshed.setSelectionRange(pos, pos); }
-      });
-    }
-    const qbStageSel = document.getElementById('qbStageSelect');
-    if (qbStageSel) {
-      qbStageSel.addEventListener('change', (e) => {
-        state.qbank.stage = Number(e.target.value) || 0;
-        state.qbank.idx = 0;
-        state.qbank.sheetPage = -1;
-        render();
       });
     }
     map.forEach(([id, key]) => {
@@ -5029,6 +5024,8 @@
     if (qbMode) {
       state.qbank.mode = qbMode.dataset.qbMode;
       state.qbank.stage = 0;
+      state.qbank.stagesOpen = false;
+      state.qbank.stagePage = -1;
       state.qbank.idx = 0;
       state.qbank.sheetOpen = false;
       state.qbank.sheetPage = -1;
@@ -5040,6 +5037,29 @@
     if (qbCat) {
       state.qbank.cat = qbCat.dataset.qbCat;
       state.qbank.stage = 0;
+      state.qbank.stagesOpen = false;
+      state.qbank.stagePage = -1;
+      state.qbank.idx = 0;
+      state.qbank.sheetPage = -1;
+      render();
+      return;
+    }
+    if (target.closest('[data-qb-togglestages]')) {
+      state.qbank.stagesOpen = !state.qbank.stagesOpen;
+      state.qbank.stagePage = -1;
+      render();
+      return;
+    }
+    const qbStPage = target.closest('[data-qb-stagepage]');
+    if (qbStPage) {
+      state.qbank.stagePage = Number(qbStPage.dataset.qbStagepage) || 0;
+      render();
+      return;
+    }
+    const qbStageBtn = target.closest('[data-qb-stage]');
+    if (qbStageBtn) {
+      state.qbank.stage = Number(qbStageBtn.dataset.qbStage) || 0;
+      state.qbank.stagesOpen = false;
       state.qbank.idx = 0;
       state.qbank.sheetPage = -1;
       render();
@@ -5048,6 +5068,8 @@
     if (target.closest('[data-qb-unanswered]')) {
       state.qbank.onlyUnanswered = !state.qbank.onlyUnanswered;
       state.qbank.stage = 0;
+      state.qbank.stagesOpen = false;
+      state.qbank.stagePage = -1;
       state.qbank.idx = 0;
       state.qbank.sheetPage = -1;
       render();
@@ -5058,6 +5080,8 @@
       state.qbank.cat = 'all';
       state.qbank.kw = '';
       state.qbank.stage = 0;
+      state.qbank.stagesOpen = false;
+      state.qbank.stagePage = -1;
       state.qbank.onlyUnanswered = false;
       state.qbank.idx = 0;
       state.qbank.sheetPage = -1;
