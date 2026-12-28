@@ -14,7 +14,7 @@ window.MED_DATA.westStage4 = [
     subtitle: 'Neumann 肌动学、解剖列车 12 条筋膜链全景、Stecco/DNS/Maitland/McKenzie/PRI 手法、骨科术后分级协议与脑卒中偏瘫全周期康复',
     textbook: '《骨骼肌肉功能解剖学 Neumann 第3版》·《解剖列车第4版 Thomas Myers》·《Stecco 筋膜手法》·《临床康复学 Pavel Kolar (DNS)》·《骨科术后分级康复手册 2025》',
     hours: '个人藏书王牌核心 · 硬核实操全集',
-    summary: '现代康复医学绝非简单的“理疗烤电按摩”，而是建立在生物力学肌动学、连续张拉整体筋膜网络、神经可塑性与精准渐进负荷之上的临床功能重塑科学。本课程完整打通您的 6 大 ima 康复知识库精华：从关节凹凸定律与步态周期八时相切入，全景剖析《解剖列车》全部 12 条肌筋膜经线起止站点与体态松解，落地当代国际五大手法与训练流派、四大骨科伤病/术后精准到周的分级协议，以及脑卒中偏瘫 Brunnstrom Ⅰ–Ⅵ 期防痉挛步行实操方案。',
+    summary: '现代康复医学绝非简单的“理疗烤电按摩”，而是建立在生物力学肌动学、连续张拉整体筋膜网络、神经可塑性与精准渐进负荷之上的临床功能重塑科学。本课程完整打通六大骨科与运动神经康复核心体系：从关节凹凸定律与步态周期八时相切入，全景剖析《解剖列车》全部 12 条肌筋膜经线起止站点与体态松解，落地当代国际五大手法与训练流派、四大骨科伤病/术后精准到周的分级协议，以及脑卒中偏瘫 Brunnstrom Ⅰ–Ⅵ 期防痉挛步行实操方案。',
     relatedKbs: ['kb-gkkf', 'kb-kfxl', 'kb-ydkfjs', 'kb-kfydtn', 'kb-ds-rehab', 'kb-discover-anatomy'],
     crossRefs: [
       { targetSystem: 'tcm', targetCourse: 'tcm-tuina-yangsheng', label: '中医互参：经筋筋膜理论、龙氏治脊手法与导引功法融合' },

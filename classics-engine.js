@@ -553,7 +553,7 @@
               <div class="p-conclusion-label">💡 外治核心：</div>
               <ul class="p-conclusion-list">
                 <li>涵盖 <strong>艾灸、刮痧、拔罐、刺络放血、五音疗愈、穴位贴敷</strong> 及 <strong>八段锦真人八式</strong></li>
-                <li>含真实真人操作图（点击放大）与 20 症联合速查表，重点操作与禁忌已提炼为短句卡片</li>
+                <li>含真实真人操作图（点击放大）与 20 症联合速查表，逐项列出操作参数与禁忌红线</li>
               </ul>
             </div>
             <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ext.externalHero?.image)}" data-lightbox-title="${escHtml(ext.externalHero?.title)}" data-lightbox-caption="${escHtml(ext.externalHero?.caption)}">🖼️ 查看五音外治工笔图</button>
@@ -1227,19 +1227,23 @@
             }).join('')}
           </div>
 
-          <div class="safety-picker-grid">
-            <div class="safety-panel" style="border-color:#86efac;background:#f7fef9;">
-              <h3 style="margin:0 0 8px;font-size:15.5px;color:#14532d;">✅ 第二步：等待 120 期间的黄金救命步骤 SOP</h3>
-              <ol class="cw-move-steps">
-                ${(activeTree.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
-              </ol>
-            </div>
-            <div class="safety-panel" style="border-color:#fca5a5;background:#fef2f2;">
-              <h3 style="margin:0 0 8px;font-size:15.5px;color:#991b1b;">⛔ 第三步：绝对禁止的致命错误做法！</h3>
-              <ul class="redflag-list">
-                ${(activeTree.donts || []).map((dt) => `<li>${fmtRich(dt)}</li>`).join('')}
-              </ul>
-            </div>
+          <div class="p-grid-2" style="margin-top:12px;">
+            <article class="p-card p-theme-mint">
+              <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">✅</span><strong>第二步：等待 120 期间救命步骤 SOP</strong></div></div>
+              <div class="p-card-body">
+                <ol class="cw-move-steps">
+                  ${(activeTree.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
+                </ol>
+              </div>
+            </article>
+            <article class="p-card p-theme-rose">
+              <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">⛔</span><strong>第三步：绝对禁止的错误做法</strong></div></div>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  ${(activeTree.donts || []).map((dt) => `<li>${fmtRich(dt)}</li>`).join('')}
+                </ul>
+              </div>
+            </article>
           </div>
         </section>
       ` : ''}
@@ -1722,7 +1726,7 @@
           <div class="p-conclusion-label">👶 儿推与全息：</div>
           <ul class="p-conclusion-list">
             <li>完整收录 <strong>小儿推拿 20 大特定穴补泻方向</strong>（配手掌实拍图与方向总图）及 <strong>5 大儿科组合</strong></li>
-            <li>附 <strong>16 组上病下治/左病右治全息止痛</strong>、第二掌骨侧 11 穴与腕踝针 6 纵区，详注收于折叠抽屉</li>
+            <li>附 <strong>16 组上病下治/左病右治全息止痛</strong>、第二掌骨侧 11 穴与腕踝针 6 纵区定位</li>
           </ul>
         </div>
         <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(ph.heroImage)}" data-lightbox-title="${escHtml(ph.title)}" data-lightbox-caption="${escHtml(ph.heroCaption)}">🖼️ 查看儿推真人特写图</button>
@@ -1859,22 +1863,58 @@
       <!-- 四、第二掌骨侧全息 11 穴 ＋ 张心曙腕踝针六纵区 ＋ 缪刺巨刺 -->
       ${ph.secondMetacarpal ? `
         <section class="meridian-article-card">
-          <h2 style="margin:0 0 8px;font-size:19px;color:#1b4332;">四、第二掌骨侧全息 11 穴“折半定位法”全图解</h2>
-          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.secondMetacarpal.intro)}</p>
+          <h2 style="margin:0 0 10px;font-size:19px;color:#18181b;">四、第二掌骨侧全息 11 穴“折半定位法”全图解</h2>
+          <article class="p-card p-theme-mint" style="margin-bottom:14px;">
+            <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">✋</span><strong>全息折半定位法与安全注意</strong></div></div>
+            <div class="p-card-body">
+              <ul class="p-bullets">
+                <li><strong>定位原理：</strong>食指指根远端为「头穴」，近腕基底部为「腿足穴」，中点为「胃穴(1/2)」逐级折半</li>
+                <li><strong>手法禁忌：</strong>拇指贴紧第二掌骨桡侧骨缘轻压揉拨配患处慢动，妊娠期禁用且忌暴力伤骨膜</li>
+              </ul>
+              <details class="p-raw-drawer">
+                <summary>展开完整原理说明、探痛点四步手法与安全禁忌 ▾</summary>
+                <div class="p-raw-body">
+                  <div>${fmtRich(ph.secondMetacarpal.intro)}</div>
+                  <div style="margin-top:6px;"><strong>🖐 操作手法：</strong>${fmtRich(ph.secondMetacarpal.method)}</div>
+                  <div style="margin-top:6px;color:#991b1b;"><strong>⚠ 安全边界：</strong>${fmtRich(ph.secondMetacarpal.caution)}</div>
+                </div>
+              </details>
+            </div>
+          </article>
           <div class="table-scroll">
             <table class="med-table">
               <thead><tr><th>序位（远→近）</th><th>全息穴名</th><th>折半精准定位规律</th><th>对应调理病症</th></tr></thead>
               <tbody>${(ph.secondMetacarpal.points || []).map((p) => `<tr><td><strong>${escHtml(p.order)}</strong></td><td><strong>${escHtml(p.name)}</strong></td><td>${fmtRich(p.positionRule)}</td><td>${fmtRich(p.indications)}</td></tr>`).join('')}</tbody>
             </table>
           </div>
-          <div class="pearl-box" style="margin-top:10px;"><strong>探痛点手法与禁忌：</strong>${fmtRich(ph.secondMetacarpal.method)} ｜ ${fmtRich(ph.secondMetacarpal.caution)}</div>
         </section>
       ` : ''}
 
       ${ph.wristAnkle ? `
         <section class="meridian-article-card">
-          <h2 style="margin:0 0 8px;font-size:19px;color:#4c1d95;">五、张心曙《实用腕踝针疗法》六纵区与 30° 皮下浅刺规范</h2>
-          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.wristAnkle.intro)}</p>
+          <h2 style="margin:0 0 10px;font-size:19px;color:#18181b;">五、张心曙《实用腕踝针疗法》六纵区与 30° 皮下浅刺规范</h2>
+          <article class="p-card p-theme-lav" style="margin-bottom:14px;">
+            <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">📐</span><strong>六纵区分区规律与居家无创替代边界</strong></div></div>
+            <div class="p-card-body">
+              <ul class="p-bullets">
+                <li><strong>分区铁律：</strong>以横膈为界「上病取腕(腕上2寸)、下病取踝(踝上3寸)」，分左右对称 6 纵区</li>
+                <li><strong>操作红线：</strong>针刺仅限执业医师皮下平刺（严禁酸麻胀重），居家仅用拇指顺推或贴敷</li>
+              </ul>
+              <details class="p-raw-drawer">
+                <summary>展开完整体系介绍、6 条浅刺铁律与禁忌提醒 ▾</summary>
+                <div class="p-raw-body">
+                  <div>${fmtRich(ph.wristAnkle.intro)}</div>
+                  <div style="margin-top:6px;">
+                    <strong>⚠ 腕踝针 30° 皮下浅刺核心铁律：</strong>
+                    ${Array.isArray(ph.wristAnkle.needleRules)
+                      ? `<ul class="bullet-list" style="margin:4px 0;">${ph.wristAnkle.needleRules.map((nr) => `<li>${fmtRich(nr)}</li>`).join('')}</ul>`
+                      : fmtRich(ph.wristAnkle.needleRules)}
+                  </div>
+                  <div style="margin-top:6px;color:#991b1b;"><strong>禁忌提醒：</strong>${fmtRich(ph.wristAnkle.caution)}</div>
+                </div>
+              </details>
+            </div>
+          </article>
           ${ph.wristAnkle.zonesTable && ph.wristAnkle.zonesTable.headers ? `
             <div class="table-scroll">
               <table class="med-table">
@@ -1883,20 +1923,28 @@
               </table>
             </div>
           ` : ''}
-          <div class="acu-method-box has-danger" style="margin-top:12px;">
-            <strong>⚠ 腕踝针 30° 皮下浅刺核心铁律（严禁追求酸麻胀重得气感）：</strong>
-            ${Array.isArray(ph.wristAnkle.needleRules)
-              ? `<ul style="margin:6px 0;padding-left:18px;display:grid;gap:4px;">${ph.wristAnkle.needleRules.map((nr) => `<li>${fmtRich(nr)}</li>`).join('')}</ul>`
-              : fmtRich(ph.wristAnkle.needleRules)}
-            <div style="margin-top:6px;"><strong>禁忌提醒：</strong>${fmtRich(ph.wristAnkle.caution)}</div>
-          </div>
         </section>
       ` : ''}
 
       ${ph.miaoCiGuide ? `
         <section class="meridian-article-card">
-          <h2 style="margin:0 0 8px;font-size:19px;color:#7c2d12;">六、《素问·缪刺论》缪刺 vs 巨刺与居家健侧动气指压转化</h2>
-          <p style="font-size:13.5px;color:var(--text-muted);">${fmtRich(ph.miaoCiGuide.summary)}</p>
+          <h2 style="margin:0 0 10px;font-size:19px;color:#18181b;">六、《素问·缪刺论》缪刺 vs 巨刺与居家健侧动气指压转化</h2>
+          <article class="p-card p-theme-peach" style="margin-bottom:14px;">
+            <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">⚖️</span><strong>左病右治、右病左治核心机理</strong></div></div>
+            <div class="p-card-body">
+              <ul class="p-bullets">
+                <li><strong>缪刺 vs 巨刺：</strong>缪刺治浅表大络（四末井穴/浮络），巨刺治深层正经（同名经合原输穴）</li>
+                <li><strong>居家转化：</strong>按压健侧镜像扳机点配合患处慢动（动气法），零二次损伤触发中枢下行镇痛</li>
+              </ul>
+              <details class="p-raw-drawer">
+                <summary>展开完整《内经》缪刺/巨刺原理解析与心法 ▾</summary>
+                <div class="p-raw-body">
+                  <div>${fmtRich(ph.miaoCiGuide.summary)}</div>
+                  ${ph.miaoCiGuide.pearl ? `<div style="margin-top:6px;color:#14532d;"><strong>💡 心法精要：</strong>${fmtRich(ph.miaoCiGuide.pearl)}</div>` : ''}
+                </div>
+              </details>
+            </div>
+          </article>
           ${ph.miaoCiGuide.table && ph.miaoCiGuide.table.headers ? `
             <div class="table-scroll">
               <table class="med-table">
@@ -1905,7 +1953,6 @@
               </table>
             </div>
           ` : ''}
-          ${ph.miaoCiGuide.pearl ? `<div class="pearl-box"><strong>💡 心法精要：</strong>${fmtRich(ph.miaoCiGuide.pearl)}</div>` : ''}
         </section>
       ` : ''}
     `;

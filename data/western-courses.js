@@ -571,10 +571,10 @@ window.MED_DATA.westernCourses = [
     system: 'western',
     stage: 'specialty',
     title: '康复医学、筋膜链与运动治疗学',
-    subtitle: '深度整合您的 6 大康复 ima 知识库：解剖列车、肌动学、术后分级与神经康复',
+    subtitle: '深度整合六大康复专题体系：解剖列车、肌动学、术后分级与神经康复',
     textbook: '《骨骼肌肉功能解剖学 Neumann》《解剖列车第4版》《临床康复学 Pavel Kolar》《骨科术后分级康复手册》',
     hours: '个人藏书王牌模块 · 深度打全',
-    summary: '这是您个人 ima 知识库中藏书最厚实、体系最前沿的西医特色板块！全面整合肌动学生物力学、Thomas Myers 十二条筋膜经线、Stecco 筋膜手法、触发点、骨科术后分级路径及神经偏瘫康复。',
+    summary: '全面整合现代运动康复前沿体系，打通肌动学生物力学、Thomas Myers 十二条筋膜经线、Stecco 筋膜手法、触发点、骨科术后分级路径及神经偏瘫康复。',
     relatedKbs: ['kb-gkkf', 'kb-kfxl', 'kb-ydkfjs', 'kb-kfydtn', 'kb-ds-rehab'],
     crossRefs: [{ targetSystem: 'tcm', targetCourse: 'tcm-tuina-yangsheng', label: '中医互参：筋膜学与经络推拿、龙氏治脊融合' }],
     visuals: [
@@ -609,7 +609,7 @@ window.MED_DATA.westernCourses = [
         }
       },
       {
-        heading: '二、当代国际主流康复技术流派速览（对应您的 ima 专著藏书）',
+        heading: '二、当代国际主流康复技术流派速览（对应经典专著体系）',
         bullets: [
           '<strong>DNS 动态神经肌肉稳定技术（Pavel Kolar）</strong>：以婴儿发育运动学为蓝本，重塑膈肌-腹横肌-盆底肌协同形成的圆柱形腹内压（IAP），从根本上解决慢性腰痛与运动损伤。',
           '<strong>Maitland（麦特兰德）关节松动术</strong>：Ⅰ–Ⅱ 级小振幅振动用于缓解疼痛，Ⅲ–Ⅳ 级末端牵伸用于改善关节囊粘连与活动度（ROM）受限。',

@@ -421,7 +421,7 @@
         ${nSub === 'roots' ? `
           <section class="meridian-article-card">
             <h2 style="margin:0 0 6px;font-size:19.5px;color:var(--accent);">⚡ 手指麻 / 脚背勾不起 / 腿后窜痛？点选症状一秒反查对应脊神经根（C5–S4）</h2>
-            <p style="margin:0 0 14px;font-size:13.2px;color:var(--text-muted);">结合 ima《3分钟骨骼肌肉和周围神经检查》与《体节·皮节·肌节》，点击下方任意麻木或无力表现，左侧立即高亮呈现体表麻木皮节特写，右侧锁定关键肌群、腱反射与双卡鉴别：</p>
+            <p style="margin:0 0 14px;font-size:13.2px;color:var(--text-muted);">结合《3分钟骨骼肌肉和周围神经检查》与《体节·皮节·肌节》，点击下方任意麻木或无力表现，左侧立即高亮呈现体表麻木皮节特写，右侧锁定关键肌群、腱反射与双卡鉴别：</p>
 
             <div class="rehab-root-pills">
               ${roots.map((r) => `
@@ -442,29 +442,42 @@
                   <div class="nsv-root-fig">
                     ${NSV ? NSV.renderSpinalRootZoom(activeRoot) : ''}
                   </div>
-                  <div style="min-width:0;">
-                    <div class="rmc-info-grid">
-                      <div class="rmc-info-box">
-                        <strong>🗺️ 体表感觉皮节（Dermatome）</strong>
-                        <div>${fmtRich(activeRoot.dermatome)}</div>
+                  <div style="min-width:0;display:grid;gap:12px;">
+                    <article class="p-card p-theme-blue">
+                      <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🗺️</span><strong>皮节 · 肌节 · 反射定位</strong></div></div>
+                      <div class="p-card-body">
+                        <ul class="p-bullets">
+                          <li><strong>感觉皮节：</strong>${escHtml(trimText(activeRoot.dermatome, 44))}</li>
+                          <li><strong>关键肌节：</strong>${escHtml(trimText(activeRoot.myotome, 44))}</li>
+                          <li><strong>反射查体：</strong>${escHtml(trimText(activeRoot.reflex, 24))} ｜ ${escHtml(trimText(activeRoot.specialTest, 28))}</li>
+                        </ul>
+                        <details class="p-raw-drawer">
+                          <summary>展开完整皮节、肌节、反射与诱发查体 ▾</summary>
+                          <div class="p-raw-body">
+                            <div><strong>🗺️ 体表感觉皮节：</strong>${fmtRich(activeRoot.dermatome)}</div>
+                            <div style="margin-top:5px;"><strong>💪 支配关键肌节：</strong>${fmtRich(activeRoot.myotome)}</div>
+                            <div style="margin-top:5px;"><strong>🔨 深腱反射：</strong>${fmtRich(activeRoot.reflex)}</div>
+                            <div style="margin-top:5px;"><strong>🧪 诱发测试：</strong>${fmtRich(activeRoot.specialTest)}</div>
+                          </div>
+                        </details>
                       </div>
-                      <div class="rmc-info-box">
-                        <strong>💪 支配关键肌节（Myotome）</strong>
-                        <div>${fmtRich(activeRoot.myotome)}</div>
+                    </article>
+                    <article class="p-card p-theme-rose">
+                      <div class="p-card-head"><div class="p-card-title-row"><span class="p-card-icon">🔍</span><strong>双卡鉴别 & 急诊红旗</strong></div></div>
+                      <div class="p-card-body">
+                        <ul class="p-bullets">
+                          <li><strong>双卡鉴别：</strong>${escHtml(trimText(activeRoot.differential, 44))}</li>
+                          <li><strong>转诊红旗：</strong>${escHtml(trimText(activeRoot.redFlag, 44))}</li>
+                        </ul>
+                        <details class="p-raw-drawer">
+                          <summary>展开完整周围神经鉴别与骨科急诊红旗 ▾</summary>
+                          <div class="p-raw-body">
+                            <div><strong>🔍 双卡鉴别：</strong>${fmtRich(activeRoot.differential)}</div>
+                            <div style="margin-top:5px;color:#991b1b;"><strong>🚨 急诊与骨科转诊红旗：</strong>${fmtRich(activeRoot.redFlag)}</div>
+                          </div>
+                        </details>
                       </div>
-                      <div class="rmc-info-box">
-                        <strong>🔨 对应深腱反射 & 诱发测试</strong>
-                        <div>• <b>腱反射：</b>${fmtRich(activeRoot.reflex)}</div>
-                        <div>• <b>查体：</b>${fmtRich(activeRoot.specialTest)}</div>
-                      </div>
-                      <div class="rmc-info-box">
-                        <strong>🔍 双卡鉴别（极易混淆的周围神经）</strong>
-                        <div>${fmtRich(activeRoot.differential)}</div>
-                      </div>
-                    </div>
-                    <div class="acu-method-box has-danger" style="margin-top:10px;">
-                      <strong>🚨 急诊与骨科转诊红旗：</strong>${fmtRich(activeRoot.redFlag)}
-                    </div>
+                    </article>
                   </div>
                 </div>
               </div>
@@ -692,7 +705,7 @@
         <div class="subblock-nav-bar">
           <button class="chip ${sSub === 'nine' ? 'active' : ''}" data-rehab-ssub="nine">🏛️ 国际九大康复核心流派速通 (${schools.length}派)</button>
           <button class="chip ${sSub === 'fms' ? 'active' : ''}" data-rehab-ssub="fms">📐 FMS 7项 21分动作筛查交互打分器</button>
-          <button class="chip ${sSub === 'books' ? 'active' : ''}" data-rehab-ssub="books">📚 您的 ima 6 大康复书库藏书总目 (${books.length}部)</button>
+          <button class="chip ${sSub === 'books' ? 'active' : ''}" data-rehab-ssub="books">📚 现代康复专业藏书总目 (${books.length}部)</button>
         </div>
 
         ${sSub === 'nine' ? `
@@ -749,56 +762,83 @@
                   : `<strong>🟢 基础动作质量良好（总分 ${totalFms} / 21 分）：</strong>${lowItems.length ? `仍建议针对性补强 1 分薄弱项（${lowItems.map((x) => x.name).join('、')}），` : ''}可稳步推进抗阻与专项训练（注：FMS 用于筛查基础动作短板，不直接等同专项运动能力）。`)}
             </div>
 
-            <div class="cw-moves-grid">
-              ${fmsEntries.map((it, idx) => `
-                <div class="cw-move-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                    <h3 style="margin:0;font-size:16px;color:var(--text);">${idx + 1}. ${escHtml(it.name)} ${it.bilateral ? '<span class="badge">左右取低分</span>' : ''}</h3>
-                    <strong style="color:var(--accent);font-size:15px;">${it.val} 分</strong>
-                  </div>
-                  ${NSV ? `<div class="nsv-fms-fig">${NSV.renderFmsCardVisual(it.id)}</div>` : ''}
-                  <div style="font-size:12.6px;color:var(--text-muted);"><strong>测试动作：</strong>${fmtRich(escHtml(it.testHow))}</div>
-                  <div class="chip-group" style="margin:4px 0;">
-                    <button class="chip ${it.val === 3 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="3">3分·标准完美</button>
-                    <button class="chip ${it.val === 2 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="2">2分·有代偿完成</button>
-                    <button class="chip ${it.val === 1 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="1">1分·无法完成</button>
-                    <button class="chip ${it.val === 0 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="0">0分·动作疼痛</button>
-                  </div>
-                  <div style="font-size:12.2px;color:var(--text-muted);line-height:1.55;">
-                    <div>• <b>3 分标准：</b>${fmtRich(escHtml(it.score3))}</div>
-                    <div>• <b>2 分代偿：</b>${fmtRich(escHtml(it.score2))}</div>
-                    <div>• <b>优先纠偏：</b>${fmtRich(it.fixTip)}</div>
-                  </div>
-                </div>
-              `).join('')}
+            <div class="p-grid-2">
+              ${fmsEntries.map((it, idx) => {
+                const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+                return `
+                  <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row"><span class="p-card-icon">0${idx + 1}</span><strong>${escHtml(it.name)}</strong></div>
+                      <span class="p-card-badge">${it.val} 分${it.bilateral ? ' · 左右取低' : ''}</span>
+                    </div>
+                    <div class="p-card-body">
+                      ${NSV ? `<div class="nsv-fms-fig" style="margin-bottom:8px;">${NSV.renderFmsCardVisual(it.id)}</div>` : ''}
+                      <div class="chip-group" style="margin:6px 0 8px;">
+                        <button class="chip ${it.val === 3 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="3">3分·完美</button>
+                        <button class="chip ${it.val === 2 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="2">2分·代偿</button>
+                        <button class="chip ${it.val === 1 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="1">1分·不能</button>
+                        <button class="chip ${it.val === 0 ? 'active' : ''}" data-fms-id="${escHtml(it.id)}" data-fms-val="0">0分·疼痛</button>
+                      </div>
+                      <ul class="p-bullets">
+                        <li><strong>动作要求：</strong>${escHtml(trimText(it.testHow, 40))}</li>
+                        <li><strong>优先纠偏：</strong>${escHtml(trimText(it.fixTip, 42))}</li>
+                      </ul>
+                      <details class="p-raw-drawer">
+                        <summary>展开 0–3 分评分细则与完整纠偏方案 ▾</summary>
+                        <div class="p-raw-body">
+                          <div><strong>测试动作：</strong>${fmtRich(escHtml(it.testHow))}</div>
+                          <div style="margin-top:4px;"><strong>3 分标准：</strong>${fmtRich(escHtml(it.score3))}</div>
+                          <div style="margin-top:4px;"><strong>2 分代偿：</strong>${fmtRich(escHtml(it.score2))}</div>
+                          ${it.score1 ? `<div style="margin-top:4px;"><strong>1 分表现：</strong>${fmtRich(escHtml(it.score1))}</div>` : ''}
+                          ${it.score0 ? `<div style="margin-top:4px;color:#991b1b;"><strong>0 分疼痛：</strong>${fmtRich(escHtml(it.score0))}</div>` : ''}
+                          <div style="margin-top:4px;color:#14532d;"><strong>优先纠偏：</strong>${fmtRich(it.fixTip)}</div>
+                        </div>
+                      </details>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           </section>
         ` : ''}
 
         ${sSub === 'books' ? `
           <section class="meridian-article-card">
-            <h2 style="margin:0 0 6px;font-size:19.5px;color:var(--accent);">📚 源自您腾讯 ima 6 大康复书库的经典专业藏书目录（${books.length} 部代表作）</h2>
-            <p style="margin:0 0 12px;font-size:13.2px;color:var(--text-muted);">真实采自您已订阅的《运动康复治疗技术》(405项)、《骨科康复》(398+项)、《康复训练方案库》(936项)、《康复/运动/推拿》、《DeepSeek运动损伤康复师》与《运动康复》，全部核心体系已熔炼为本专馆交互图谱：</p>
+            <h2 style="margin:0 0 6px;font-size:19.5px;color:#18181b;">📚 现代运动康复经典专业藏书目录（${books.length} 部代表作）</h2>
+            <p style="margin:0 0 12px;font-size:13.2px;color:var(--text-muted);">涵盖解剖肌动触诊、骨科术后分级、运动康复训练方案、物理治疗推拿、神经调控与解剖图谱核心书系：</p>
             <div class="filter-toolbar" style="margin-bottom:14px;">
               <div class="chip-group">
                 ${bookCats.map((c) => `<button class="chip ${bCat === c ? 'active' : ''}" data-rehab-bcat="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
               </div>
               <input id="rehabBookSearchInput" class="inline-input" style="min-width:230px;" type="text" value="${escHtml(state.rehabBookKw || '')}" placeholder="搜书名/作者/流派：如 解剖列车、DNS、PNF、迷走..." />
             </div>
-            <div class="ancient-books-grid">
-              ${filteredBooks.map((bk) => `
-                <div class="ancient-book-card in-ima">
-                  <div class="ancient-book-head">
-                    <h3 class="ancient-book-title" style="color:var(--accent);font-size:15.8px;">${escHtml(bk.title)}</h3>
-                    <span class="ima-pill-badge">📚 ima 在库</span>
-                  </div>
-                  <div class="ancient-book-meta">分类：${escHtml(bk.category)} ｜ 来源库：《${escHtml(bk.kbName)}》</div>
-                  <div style="font-size:13px;line-height:1.6;">${fmtRich(bk.focus)}</div>
-                  <div style="margin-top:auto;padding-top:6px;">
-                    <button class="btn-outline" style="padding:4px 10px;font-size:12px;" data-rehab-tab="${escHtml(bk.targetView || 'muscles')}">去对应交互模块实操 →</button>
-                  </div>
-                </div>
-              `).join('')}
+            <div class="p-grid-2">
+              ${filteredBooks.map((bk, bki) => {
+                const pThemes = ['mint', 'blue', 'sky', 'peach', 'lav', 'rose'];
+                return `
+                  <article class="p-card p-theme-${pThemes[bki % pThemes.length]}">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row"><span class="p-card-icon">📘</span><strong>${escHtml(bk.title)}</strong></div>
+                      <span class="p-card-badge">${escHtml(bk.category)}</span>
+                    </div>
+                    <div class="p-card-body">
+                      <ul class="p-bullets">
+                        <li><strong>专题归属：</strong>${escHtml(bk.kbName)}</li>
+                        <li><strong>核心特色：</strong>${escHtml(trimText(bk.focus, 46))}</li>
+                      </ul>
+                      ${String(bk.focus || '').length > 48 ? `
+                        <details class="p-raw-drawer">
+                          <summary>展开完整提要 ▾</summary>
+                          <div class="p-raw-body">${fmtRich(bk.focus)}</div>
+                        </details>
+                      ` : ''}
+                      <div class="p-card-footer">
+                        <button class="btn-outline" style="padding:4px 10px;font-size:12px;" data-rehab-tab="${escHtml(bk.targetView || 'muscles')}">去对应交互模块实操 →</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           </section>
         ` : ''}

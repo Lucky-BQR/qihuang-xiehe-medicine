@@ -587,7 +587,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <div class="chip-group">
             ${cats.map((c) => `<button class="chip ${cat === c ? 'active' : ''}" data-anc-cat="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
-            <button class="chip ${imaOnly ? 'active' : ''}" style="${imaOnly ? 'background:#1b4332;border-color:#1b4332;' : ''}" data-anc-ima="1">🏷️ 仅看 ima 藏书在库 (${imaCount})</button>
+            <button class="chip ${imaOnly ? 'active' : ''}" style="${imaOnly ? 'background:#1b4332;border-color:#1b4332;' : ''}" data-anc-ima="1">🏷️ 仅看精选镇馆藏书 (${imaCount})</button>
             ${excerptCount ? `<button class="chip ${excerptOnly ? 'active' : ''}" style="${excerptOnly ? 'background:#7c2d12;border-color:#7c2d12;' : ''}" data-anc-excerpt="1">📜 仅看镇馆原文/歌诀精读 (${excerptCount}部)</button>` : ''}
           </div>
           <span style="font-size:13px;color:var(--text-muted);">共命中 <strong>${list.length}</strong> / ${books.length} 部（本页展示 <strong>${shownBooks.length}</strong> 部）</span>
@@ -693,9 +693,9 @@
 
           ${(mod.sections || []).map((sec, sIdx) => `
             <section class="meridian-article-card">
-              <h2 style="margin:0 0 8px;font-size:19.5px;color:#7c2d12;">${escHtml(sec.heading)}</h2>
-              ${sec.lead ? `<div class="meridian-flow-box" style="margin-bottom:12px;">${fmtRich(sec.lead)}</div>` : ''}
+              <h2 style="margin:0 0 8px;font-size:19.5px;color:#18181b;">${escHtml(sec.heading)}</h2>
               ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderChapterSummaryCard(sec, sIdx, false) : ''}
+              ${sec.lead ? `<details class="p-raw-drawer" style="margin-bottom:10px;"><summary>展开本章导言 ▾</summary><div class="p-raw-body">${fmtRich(sec.lead)}</div></details>` : ''}
               ${(sec.paragraphs || []).length ? (
                 window.MINDMAP_ENGINE
                   ? window.MINDMAP_ENGINE.renderEnhancedProse(sec.paragraphs, state.courseReadMode || 'cards', `sup-${sub}-${sIdx}`)

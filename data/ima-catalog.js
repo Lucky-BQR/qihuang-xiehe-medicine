@@ -8,7 +8,7 @@ window.MED_DATA.imaCatalog = {
     subscribedItems: 9808,
     discoverRecommendedCount: 4,
     discoverItems: 15001,
-    note: '所有书目与链接均真实采自您的 ima 账号已订阅医学知识库（含最新全量出库的《舌诊》85项专库）及发现广场公开西医教材/临床指南库；点击任意知识库卡片可直达 ima 原页面，在 ima 桌面客户端中可打开或下载全文。'
+    note: '汇集权威高校规划教材、历代传世中医经典、临床诊疗指南及专科参考书单，配合站内正文精讲与全文检索按需对照查阅。'
   },
   knowledgeBases: [
     // ======================== 已订阅：中医舌诊专库（新增！） ========================
@@ -22,7 +22,7 @@ window.MED_DATA.imaCatalog = {
       totalItems: 85,
       url: 'https://ima.qq.com/wikis?knowledgeBaseId=7319165161452879',
       tags: ['中国舌诊大全', '许家佗彩图谱', '吴中朝完全图解', '曹炳章辨舌指南', '罗大伦舌诊三书', '杨春虎最新舌诊'],
-      description: '本站《中医舌诊全图谱总馆》核心出库母库（85 项）：系统囊括现代权威舌诊彩图谱、民国《辨舌指南》、罗大伦体质舌诊全系、杨春虎微征象连载、温病与名医医案。',
+      description: '本站《中医舌诊全图谱总馆》核心参考书目：系统囊括现代权威舌诊彩图谱、民国《辨舌指南》、罗大伦体质舌诊全系、杨春虎微征象连载、温病与名医医案。',
       relatedCourses: ['tcm-diag', 'tcm-pulse-tongue-diag', 'tcm-wenbing', 'tcm-constitution-solar'],
       folders: [
         {
@@ -594,7 +594,7 @@ window.MED_DATA.imaCatalog = {
       totalItems: 4208,
       url: 'https://ima.qq.com/wikis?knowledgeBaseId=7303689928731465&subSceneId=6002&needAutoLogin=0&launchChannel=',
       tags: ['中华医学会共识', '全专科指南', 'AI要点'],
-      description: '中国各医学会官方指南与专家共识合集，支持在 ima 客户端查看全文。',
+      description: '中国各医学会官方指南与专家共识合集，按心内、呼吸、消化、神经、内分泌、肿瘤等专科归档。',
       relatedCourses: ['west-internal', 'west-obgyn-ped', 'west-neuro-em', 'west-diag'],
       folders: [
         {

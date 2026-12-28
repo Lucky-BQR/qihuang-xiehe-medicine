@@ -737,25 +737,13 @@
         </div>
       ` : ''}
 
-      <!-- 清爽纯白页头 + 💡 全站核心结论条（贴合高留白轻卡片设计） -->
-      <header class="p-page-header">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-          <div>
-            <h1>岐黄 · 协和 医学全科图文典藏</h1>
-            <p class="p-page-sub">西医 ${S.westCount} 科 × 中医 ${S.tcmCount} 科 × ${S.totalAcupoints} 穴经络 × 60 肌运动神经 × 41 实拍舌象 · 共 ${S.wanChars} 万字精讲与居家实战工具</p>
-          </div>
+      <header class="p-page-header" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <h1 style="margin:0;">岐黄 · 协和 医学全科图文典藏</h1>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn-outline" data-go-view="guide">📖 30秒使用指南</button>
             <button class="btn-outline" data-open-search="1">🔍 全站秒搜</button>
           </div>
-        </div>
-        <div class="p-conclusion-box">
-          <div class="p-conclusion-label">💡 核心结论：</div>
-          <ul class="p-conclusion-list">
-            <li>全站默认以 <strong>「柔色短句卡片」</strong> 呈现重点，告别长文压迫感，<strong>全部正文、古籍与方表零删减</strong>收于卡片下方折叠抽屉</li>
-            <li>仅保留 <strong>必要的解剖图谱、真人循行与临床舌象实拍</strong>（点图可放大），去掉花哨多余装饰，适合每日轻松翻阅</li>
-            <li>覆盖看病前导诊、检查报告白话翻译、慢病饮食对照、中西药冲突扫雷与系统医学精读</li>
-          </ul>
         </div>
       </header>
 
@@ -1189,7 +1177,7 @@
                   </button>
                 </div>
                 <div class="read-mode-switch" role="group" aria-label="正文阅读密度切换">
-                  <button class="rm-btn ${state.courseReadMode !== 'full' ? 'active' : ''}" data-read-mode="cards" title="默认柔色短句卡片模式，要点一眼看清，点下方即可展开完整原文">✨ 精炼卡片版</button>
+                  <button class="rm-btn ${state.courseReadMode !== 'full' ? 'active' : ''}" data-read-mode="cards" title="精炼卡片模式，点下方可展开完整原文">✨ 精炼卡片版</button>
                   <button class="rm-btn ${state.courseReadMode === 'full' ? 'active' : ''}" data-read-mode="full" title="一次性展开全部完整原文正文">📖 展开完整原文</button>
                 </div>
               </div>
@@ -1972,20 +1960,36 @@
           </div>
         </div>
 
-        ${ranked.length ? ranked.map((m, idx) => `
-          <div class="match-pattern-card">
-            <div class="match-pattern-head">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <h4 style="margin:0;font-size:16.5px;color:#14532d;">${idx + 1}. ${escHtml(m.name)}</h4>
-                <span class="match-score-pill">四诊契合度 ${m.pct}%（命中 ${m.hitCount} 项特征）</span>
+        ${ranked.length ? `<div class="p-grid-2" style="margin-top:14px;">${ranked.map((m, idx) => {
+          const pThemes = ['mint', 'blue', 'peach', 'sky'];
+          const sM = (s) => escHtml(String(s || '').split(/[。！？；]/)[0].slice(0, 42));
+          return `
+            <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">0${idx + 1}</span><strong>${escHtml(m.name)}</strong></div>
+                <span class="p-card-badge">契合 ${m.pct}%（${m.hitCount}项）</span>
               </div>
-              <button class="btn-outline" data-jump-system="tcm" data-jump-course="${m.courseId}">📖 ${escHtml(m.courseName)} →</button>
-            </div>
-            <div class="match-line"><strong>核心病机：</strong>${escHtml(m.mechanism)}</div>
-            <div class="match-line" style="color:#78350f;"><strong>方药思路：</strong>${escHtml(m.formulas)}</div>
-            <div class="match-line" style="color:#1b4332;"><strong>针灸与董氏奇穴参考：</strong>${escHtml(m.acupoints)}</div>
-          </div>
-        `).join('') : `
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>病机：</strong>${sM(m.mechanism)}</li>
+                  <li><strong>方药：</strong>${sM(m.formulas)}</li>
+                  <li><strong>配穴：</strong>${sM(m.acupoints)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开完整病机、方药加减与针灸配穴 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>核心病机：</strong>${escHtml(m.mechanism)}</div>
+                    <div style="margin-top:4px;color:#78350f;"><strong>方药思路：</strong>${escHtml(m.formulas)}</div>
+                    <div style="margin-top:4px;color:#14532d;"><strong>针灸与董氏奇穴参考：</strong>${escHtml(m.acupoints)}</div>
+                  </div>
+                </details>
+                <div class="p-card-footer">
+                  <button class="btn-outline" data-jump-system="tcm" data-jump-course="${m.courseId}">📖 ${escHtml(m.courseName)} →</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}</div>` : `
           <div class="info-card" style="text-align:center;padding:30px;color:var(--text-muted);">
             请至少勾选上方 1 个症状标签，或点击任意“一键预设场景”，立即查看经方与针灸配穴辨证推演！
           </div>
@@ -2275,17 +2279,19 @@
     }
 
     return `
-      <div class="section-header-row" style="margin-bottom:14px;">
-        <div>
-          <h1 style="margin:0;font-size:26px;color:var(--accent);">全科医学词典、报告翻译、中西对照与交互避坑实验室</h1>
-          <p>集成 检查报告白话翻译、24慢病中西同屏对照、16慢病三餐红黄绿灯、十八反与中西药冲突扫雷、12大家庭急症分诊、80种中成药避坑、四维舌诊与 ${SITE_STATS.totalDict} 词条大词典</p>
+      <header class="p-page-header" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1 style="margin:0;">全科医学词典、报告翻译、中西对照与避坑实验室</h1>
+            <p class="p-page-sub" style="margin:4px 0 0;">集成报告翻译、24慢病对照、16慢病饮食、冲突扫雷、急救分诊、中成药避坑与 ${SITE_STATS.totalDict} 词条大词典</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" data-go-classics="study">👨‍👩‍👧 家庭健康档案</button>
+            <button class="btn-outline" data-go-classics="ancient">📚 古籍藏经阁</button>
+            <button class="btn-outline" data-go-view="ima">📖 延伸参考书目 (${(DATA.imaCatalog?.knowledgeBases || []).length || 12}库)</button>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-classics" style="padding:8px 14px;font-size:13px;" data-go-classics="study">👨‍👩‍👧 家庭健康档案</button>
-          <button class="btn-meridian" style="padding:8px 14px;font-size:13px;" data-go-classics="ancient">📚 古籍藏经阁</button>
-          <button class="btn-outline" style="padding:8px 14px;font-size:13px;" data-go-view="ima">📖 延伸参考书目 (${(DATA.imaCatalog?.knowledgeBases || []).length || 12}库)</button>
-        </div>
-      </div>
+      </header>
 
       <div class="tools-tabs">
         <button class="tool-tab ${tab === 'imaging' ? 'active' : ''}" data-tool-tab="imaging">🩻 报告白话翻译 & 防筛</button>
@@ -2550,28 +2556,29 @@
                   }).join('')}
                 </div>
                 ${activeLvl ? `
-                  <div class="cw-level-detail" style="border-color:${escHtml(activeLvl.color || '#8c2f1b')};">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                      <h3 style="margin:0;font-size:18px;color:${escHtml(activeLvl.color || '#7c2d12')};">第 ${activeLvl.level} 级：${escHtml(activeLvl.name)}</h3>
-                      <span class="m-meta-tag" style="background:${escHtml(activeLvl.color || '#7c2d12')}18;color:${escHtml(activeLvl.color || '#7c2d12')};border-color:${escHtml(activeLvl.color || '#7c2d12')}55;">${escHtml(activeLvl.status)}</span>
+                  <article class="p-card p-theme-peach" style="margin-top:10px;">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row"><span class="p-card-icon">第${activeLvl.level}级</span><strong>${escHtml(activeLvl.name)}</strong></div>
+                      <span class="p-card-badge">${escHtml(String(activeLvl.status || '').split(/[，。]/)[0].slice(0, 18))}</span>
                     </div>
-                    <div class="cw-level-detail-grid">
-                      <div class="cw-detail-box">
-                        <h4>🔍 日常典型体征信号</h4>
-                        <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
-                          ${(activeLvl.signals || []).map((sg) => `<li>${fmtRich(sg)}</li>`).join('')}
-                        </ul>
-                      </div>
-                      <div class="cw-detail-box" style="background:#fff7ed;">
-                        <h4 style="color:#9a3412;">⚠ 最常见认知误区</h4>
-                        <div>${fmtRich(activeLvl.illusion)}</div>
-                      </div>
-                      <div class="cw-detail-box" style="background:#ecfdf5;">
-                        <h4 style="color:#15803d;">🧭 本级调养策略与忌讳</h4>
-                        <div>${fmtRich(activeLvl.strategy)}</div>
-                      </div>
+                    <div class="p-card-body">
+                      <ul class="p-bullets">
+                        <li><strong>典型体征：</strong>${escHtml(String((activeLvl.signals || [])[0] || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42))}</li>
+                        <li><strong>常见误区：</strong>${escHtml(String(activeLvl.illusion || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42))}</li>
+                        <li><strong>调养策略：</strong>${escHtml(String(activeLvl.strategy || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42))}</li>
+                      </ul>
+                      <details class="p-raw-drawer">
+                        <summary>展开完整体征列表、误区剖析与调养忌讳 ▾</summary>
+                        <div class="p-raw-body">
+                          <div><strong>🔍 日常典型体征信号：</strong>
+                            <ul class="bullet-list" style="margin:4px 0 8px;">${(activeLvl.signals || []).map((sg) => `<li>${fmtRich(sg)}</li>`).join('')}</ul>
+                          </div>
+                          <div style="color:#9a3412;"><strong>⚠ 最常见认知误区：</strong>${fmtRich(activeLvl.illusion)}</div>
+                          <div style="margin-top:5px;color:#14532d;"><strong>🧭 本级调养策略与忌讳：</strong>${fmtRich(activeLvl.strategy)}</div>
+                        </div>
+                      </details>
                     </div>
-                  </div>
+                  </article>
                 ` : ''}
               </section>
             ` : ''}
@@ -2763,14 +2770,15 @@
       const dkw = (state.dongshiKeyword || '').trim().toLowerCase();
       const dlist = DONGSHI_50.filter((pt) => !dkw || [pt.code, pt.name, pt.region, pt.location, pt.indications, pt.method].join(' ').toLowerCase().includes(dkw));
       bodyHtml = `
-        <div class="meridian-overview-card">
-          <div class="meridian-overview-head">
-            <div>
-              <h2>⚡ 董氏奇穴临床特效专库（全收 ${DONGSHI_50.length} 大奇穴）</h2>
-              <div style="font-size:13.5px;color:var(--text-muted);margin-top:4px;">源自董景昌先生嫡传奇穴体系，讲究<strong>全息对应、倒马针法（二至三穴并列加强）、牵引针法与健侧动气取穴</strong>，在急慢性痛症、中风后遗、妇科与内脏杂病中常具立竿见影之效。</div>
-            </div>
-            <button class="btn-outline" data-jump-system="tcm" data-jump-course="tcm-acupuncture-deep">精读《针灸大成与董氏奇穴》长文 →</button>
+        <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+            <div class="p-conclusion-label">⚡ 董氏奇穴 (${DONGSHI_50.length}穴)：</div>
+            <ul class="p-conclusion-list">
+              <li>源自董景昌先生嫡传奇穴体系，讲究<strong>全息对应、倒马针法（二至三穴并列）、牵引针法与健侧动气取穴</strong></li>
+              <li>在急慢性痛症、中风后遗、妇科与内脏杂病中常具速效；点击下方穴卡展开完整定位与配穴</li>
+            </ul>
           </div>
+          <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-jump-system="tcm" data-jump-course="tcm-acupuncture-deep">精读《针灸大成与董氏奇穴》 →</button>
         </div>
         <div class="filter-toolbar">
           <div style="font-size:13.5px;color:var(--text-muted);">命中 <strong>${dlist.length}</strong> / ${DONGSHI_50.length} 个董氏奇穴</div>
@@ -2826,9 +2834,9 @@
           </div>
         ` : ''}
 
-        <div class="meridian-overview-card">
-          <h2 style="margin:0 0 8px;font-size:19px;color:#7c2d12;">★ 十大经典特定穴一键聚合总览（从 361 正经穴中自动提取）</h2>
-          <div class="chip-group" style="margin-bottom:10px;">
+        <div class="p-conclusion-box" style="margin-bottom:14px;display:block;">
+          <div style="font-weight:800;font-size:15px;color:#18181b;margin-bottom:8px;">★ 十大经典特定穴一键聚合总览（从 361 正经穴中自动提取）</div>
+          <div class="chip-group" style="margin-bottom:8px;">
             ${specialDefs.map((d) => `<button class="chip ${state.specialFilter === d.key ? 'active' : ''}" data-special-filter="${escHtml(d.key)}">${escHtml(d.label)}</button>`).join('')}
           </div>
           <div style="font-size:13px;color:var(--text-muted);">已从十四正经中精准聚合 <strong>${escHtml(activeSpDef.label)}</strong> 共 <strong>${matchedSp.length}</strong> 个国标特定穴：</div>
@@ -2927,15 +2935,15 @@
     });
 
     return `
-      <section class="ima-banner">
-        <h1>📖 延伸参考书目与医学典籍索引</h1>
-        <p>
-          本站 ${SITE_STATS.totalCourses} 门核心、专科与中医经典大家专馆医学知识已全部编写为站内详尽图文正文与逐科深挖模块。此处额外归档了权威教材、古籍与临床指南延伸书单，便于按需查阅原著。
-        </p>
-        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn-classics" data-go-classics="ancient">📚 进入中华历代中医古籍藏经阁名录（169 部 · 159 部同步标注 ima《中医藏书》在库） →</button>
+      <header class="p-page-header" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1 style="margin:0;">延伸参考书目与医学典籍索引</h1>
+            <p class="p-page-sub" style="margin:4px 0 0;">归档权威高校教材、历代古籍与临床诊疗指南书单（共 ${knowledgeBases.length} 大专题参考库），点击卡片即可展开详目或跳转站内正文</p>
+          </div>
+          <button class="btn-outline" data-go-classics="ancient">📚 进入中华历代古籍藏经阁（169 部） →</button>
         </div>
-      </section>
+      </header>
 
       <div class="filter-toolbar">
         <div class="chip-group">
@@ -2946,39 +2954,51 @@
         <input id="imaSearchInput" class="inline-input" type="text" value="${escHtml(state.imaKeyword)}" placeholder="筛选参考书名：如 人卫、解剖列车、伤寒论..." />
       </div>
 
-      <div class="kb-cards-grid">
-        ${filtered.length ? filtered.map((kb) => `
-          <div class="kb-card">
-            <div class="kb-card-header">
-              <div>
-                <h3>${escHtml(kb.name)}</h3>
-                <div class="kb-meta">${escHtml(kb.creator)} · <strong>${kb.totalItems.toLocaleString()} 项</strong></div>
+      <div class="p-grid-2">
+        ${filtered.length ? filtered.map((kb, ki) => {
+          const pThemes = ['blue', 'mint', 'peach', 'sky', 'lav', 'rose'];
+          const sysLbl = kb.system === 'tcm' ? '中医典籍' : (kb.system === 'both' ? '中西医融合' : '西医教材/指南');
+          const cleanDesc = String(kb.description || '').replace(/（?85\s*项）?/g, '').replace(/ima\s*客户端/g, '原著书目');
+          const descRaw = cleanDesc.split(/[。！？；]/)[0].replace(/[：:\s+、]+$/, '');
+          const descShort = descRaw.length > 40 ? descRaw.slice(0, 39) + '…' : descRaw;
+          const firstBooks = (kb.folders || []).flatMap((f) => f.books || []).slice(0, 3).join('、');
+          const booksShort = firstBooks.length > 40 ? firstBooks.slice(0, 39) + '…' : firstBooks;
+          return `
+            <article class="p-card p-theme-${pThemes[ki % pThemes.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">📖</span><strong>${escHtml(kb.name)}</strong></div>
+                <span class="p-card-badge">${sysLbl}</span>
               </div>
-              <span class="tag ${kb.system === 'tcm' ? 'tag-tcm' : (kb.system === 'both' ? 'tag-both' : 'tag-west')}">
-                ${kb.system === 'tcm' ? '中医典籍' : (kb.system === 'both' ? '中西医融合' : '西医教材/指南')}
-              </span>
-            </div>
-            <div style="font-size:13.5px;color:var(--text-muted);">${escHtml(kb.description)}</div>
-            <div>
-              ${(kb.folders || []).map((f, idx) => `
-                <details class="kb-folder" ${idx === 0 || kw ? 'open' : ''}>
-                  <summary>${escHtml(f.name)}（${f.count} 项）</summary>
-                  <ul class="kb-book-list">
-                    ${(f.books || []).map((b) => `<li>${escHtml(b)}</li>`).join('')}
-                  </ul>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>核心内容：</strong>${escHtml(descShort)}</li>
+                  ${booksShort ? `<li><strong>代表书目：</strong>${escHtml(booksShort)}</li>` : ''}
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开全部 ${(kb.folders || []).length} 个分类目录与书单 ▾</summary>
+                  <div class="p-raw-body">
+                    <div>${escHtml(cleanDesc)}</div>
+                    ${(kb.folders || []).map((f) => `
+                      <div style="margin-top:8px;">
+                        <strong>▸ ${escHtml(f.name)}（${f.count} 项）</strong>
+                        <ul class="kb-book-list" style="margin:4px 0 0;">
+                          ${(f.books || []).map((b) => `<li>${escHtml(b)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    `).join('')}
+                  </div>
                 </details>
-              `).join('')}
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border);margin-top:auto;">
-              ${kb.relatedCourses && kb.relatedCourses.length ? `
-                <button class="btn-primary ${kb.system === 'tcm' ? 'btn-tcm' : 'btn-west'}" style="padding:8px 14px;font-size:13px;" data-jump-system="${kb.relatedCourses[0].startsWith('tcm') ? 'tcm' : 'western'}" data-jump-course="${kb.relatedCourses[0]}">
-                  阅读站内精编正文 →
-                </button>
-              ` : ''}
-              <a href="${kb.url}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size:12.5px;">ima 源库 ↗</a>
-            </div>
-          </div>
-        `).join('') : '<div class="info-card">未找到匹配的参考书目。</div>'}
+                ${kb.relatedCourses && kb.relatedCourses.length ? `
+                  <div class="p-card-footer">
+                    <button class="btn-outline" data-jump-system="${kb.relatedCourses[0].startsWith('tcm') ? 'tcm' : 'western'}" data-jump-course="${kb.relatedCourses[0]}">
+                      阅读站内精编正文 →
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('') : '<div class="info-card">未找到匹配的参考书目。</div>'}
       </div>
     `;
   }
@@ -3353,7 +3373,7 @@
       (window.TCM_CLASSICS_SUPPLEMENT.ancientBooks || []).forEach((b) => {
         items.push({
           scope: 'classics',
-          badge: `古籍 · ${b.eraGroup}${b.inIma ? ' · ima在库' : ''}`,
+          badge: `古籍 · ${b.eraGroup}`,
           title: `《${b.title.replace(/^《|》$/g, '')}》（${b.author}）`,
           desc: `${b.era}｜${(b.coreSummary || '').replace(/\*\*/g, '').slice(0, 82)}`,
           text: ['古籍', '古书', '中医藏书', b.title, b.alias || '', b.era, b.eraGroup, b.author, b.category, b.coreSummary, b.classicQuote, b.keyFormulas].join(' ').toLowerCase(),
@@ -3828,7 +3848,7 @@
     if (rmBtn) {
       state.courseReadMode = rmBtn.dataset.readMode;
       render();
-      showToast(state.courseReadMode === 'full' ? '📖 已切换至完整原文展开模式' : '✨ 已切换至极简精炼卡片模式（正文零删减收于抽屉）');
+      showToast(state.courseReadMode === 'full' ? '📖 已切换至完整原文展开模式' : '✨ 已切换至精炼卡片模式（点击卡片下方可展开原文）');
       return;
     }
 

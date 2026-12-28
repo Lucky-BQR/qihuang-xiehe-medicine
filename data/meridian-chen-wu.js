@@ -4,7 +4,7 @@ window.MED_DATA = window.MED_DATA || {};
 
 window.MED_DATA.meridianChenWu = {
   title: '陈玉琴循经指压 × 吴清忠《人体使用手册》经络养生实战体系',
-  subtitle: '源自 ima《循经指压》《人体使用手册》核心归纳 · 血气能量五级模型 · 一式三招全拆解 · 随症寻经指压矩阵与现代安全边界',
+  subtitle: '源自《循经指压》《人体使用手册》核心归纳 · 血气能量五级模型 · 一式三招全拆解 · 随症寻经指压矩阵与现代安全边界',
   heroImage: 'assets/images/tcm-chen-wu-acupuressure.jpg',
   heroCaption: '本图全景呈现循经指压与血气养护闭环：左侧标示足少阳胆经大腿外侧四点（环跳GB30→风市GB31→中渎GB32→膝阳关GB33），促胆汁分泌与营养吸收；右侧勾勒陈玉琴压心包经经典路径（先启昆仑BL60开闸引流，再静压膻中CV17宽胸理气，继沿天池至中冲逐点探压）；中枢以子时前早睡养血为造血枢纽，贯通进料、造血与清淤三环。',
 

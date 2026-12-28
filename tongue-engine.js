@@ -938,8 +938,8 @@
           <div class="p-conclusion-label">💡 核心结论：</div>
           <ul class="p-conclusion-list">
             <li>望舌遵循 <strong>「先舌质后舌苔、再看舌下络脉」</strong>；<strong>舌形慢变</strong>看长期体质，<strong>舌苔快变</strong>看当下邪气</li>
-            <li>本馆采用 <strong>41 幅真实医院临床实拍舌象</strong>，完整涵盖 32 项舌质、全谱舌苔、10 组真图 PK 与 8 大口腔黏膜病鉴别</li>
-            <li>重点要点已提炼为 <strong>清爽短句卡片</strong>，详细医理、30 方证与古籍原文收于卡片下方折叠抽屉，零删减随时可展开</li>
+            <li>本馆收录 <strong>41 幅真实医院临床实拍舌象</strong>，完整涵盖 32 项舌质、全谱舌苔、10 组真图 PK 与 8 大口腔黏膜病鉴别</li>
+            <li>望舌务必在自然日光下进行，谨防 <strong>饮食药物染苔、孕妇生理瘀象误诊</strong>；固定位置舌溃疡超 2 周须口腔科排雷</li>
           </ul>
         </div>
       </header>
