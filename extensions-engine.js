@@ -1,6 +1,8 @@
 // 岐黄 · 协和 终极扩展内容与家庭健康交互引擎
 // 覆盖：检查报告白话翻译与全龄防筛 · 24大慢病中西同屏对照 · 16大慢病红黄绿灯饮食 · 历代古籍藏经阁与四大补遗 · 本地家庭健康档案与SVG趋势折线图 · PWA一键全站离线下载
 (function () {
+  const PASTEL = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+
   function escHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -11,6 +13,17 @@
 
   function fmtRich(str) {
     return String(str || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function shortCue(str, maxLen = 40) {
+    const clean = String(str || '')
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/^\s*(?:【[^】]{1,24}】|\([^)]{1,20}\)|[①②③④⑤])\s*[：:\s—\-]*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return '';
+    const first = clean.split(/[。！？；]/)[0] || clean;
+    return escHtml(first.length > maxLen ? first.slice(0, maxLen - 1) + '…' : first);
   }
 
   // ===================== 一、检查报告“吓人术语”白话翻译机 × 全龄防筛 × 疫苗 × 3分钟看病卡 =====================
@@ -61,26 +74,39 @@
           <span style="font-size:13px;color:var(--text-muted);">匹配 <strong>${terms.length}</strong> / ${(ip.terms || []).length} 条（本页展示 <strong>${shownTerms.length}</strong> 条）</span>
         </div>
 
-        <div class="cw-moves-grid">
-          ${shownTerms.length ? shownTerms.map((t) => {
+        <div class="p-grid-2">
+          ${shownTerms.length ? shownTerms.map((t, ti) => {
             const cObj = catMap[t.category] || { icon: '🩻', name: '检查报告' };
-            const lvlCls = t.level === 'red' ? 'lvl-danger' : (t.level === 'yellow' ? 'lvl-warn' : 'lvl-ok');
+            const theme = t.level === 'red' ? 'rose' : (t.level === 'green' ? 'mint' : PASTEL[ti % PASTEL.length]);
             return `
-              <div class="cw-move-card ext-term-card ext-lvl-${escHtml(t.level || 'yellow')}">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                  <h3 style="margin:0;font-size:17px;color:var(--accent);">${escHtml(t.term)}</h3>
-                  <span class="badge">${escHtml(cObj.icon)} ${escHtml(cObj.name)}</span>
+              <article class="p-card p-theme-${theme}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row">
+                    <span class="p-card-icon">${escHtml(cObj.icon)}</span>
+                    <strong>${escHtml(t.term)}</strong>
+                  </div>
+                  <span class="p-card-badge">${escHtml(cObj.name)}</span>
                 </div>
-                ${(t.aliases && t.aliases.length) ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px;">常见别名：${t.aliases.map((a) => escHtml(a)).join(' / ')}</div>` : ''}
-                <div class="safety-alert-card ${lvlCls}" style="margin:8px 0;padding:8px 12px;">
-                  <strong>${escHtml(t.levelLabel)}</strong>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>风险灯：</strong>${escHtml(t.levelLabel)}</li>
+                    <li><strong>白话真相：</strong>${shortCue(t.plainTruth, 44)}</li>
+                    <li><strong>复查周期：</strong>${shortCue(t.followUpPlan, 42)}</li>
+                    <li><strong>急诊红线：</strong>${shortCue(t.redFlags, 42)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整解读、大小分级标尺与中医调养 ▾</summary>
+                    <div class="p-raw-body">
+                      ${(t.aliases && t.aliases.length) ? `<div><strong>常见别名：</strong>${t.aliases.map((a) => escHtml(a)).join(' / ')}</div>` : ''}
+                      <div style="margin-top:5px;"><strong>💬 大白话真相：</strong>${fmtRich(t.plainTruth)}</div>
+                      <div style="margin-top:5px;"><strong>📏 大小 / 分级标尺：</strong>${fmtRich(t.sizeOrGradeRule)}</div>
+                      <div style="margin-top:5px;"><strong>📅 权威复查周期：</strong>${fmtRich(t.followUpPlan)}</div>
+                      <div style="margin-top:5px;color:#991b1b;"><strong>🚨 专科干预红线：</strong>${fmtRich(t.redFlags)}</div>
+                      <div style="margin-top:5px;"><strong>🌿 中医协同养护：</strong>${fmtRich(t.tcmSynergy)}</div>
+                    </div>
+                  </details>
                 </div>
-                <div class="acu-row"><strong>💬 大白话真相：</strong>${fmtRich(t.plainTruth)}</div>
-                <div class="acu-row"><strong>📏 大小 / 分级标尺：</strong>${fmtRich(t.sizeOrGradeRule)}</div>
-                <div class="acu-pair-row"><strong>📅 权威复查周期：</strong>${fmtRich(t.followUpPlan)}</div>
-                <div class="acu-method-box has-danger"><strong>🚨 须尽快专科干预红线：</strong>${fmtRich(t.redFlags)}</div>
-                <div class="acu-method-box"><strong>🌿 中医体质协同养护：</strong>${fmtRich(t.tcmSynergy)}</div>
-              </div>
+              </article>
             `;
           }).join('') : '<div class="info-card">未找到匹配的报告术语，请尝试更简短的关键词（如“结节”“息肉”“斑块”“积液”）。</div>'}
         </div>
@@ -552,50 +578,59 @@
           <span style="font-size:13px;color:var(--text-muted);">共命中 <strong>${list.length}</strong> / ${books.length} 部（本页展示 <strong>${shownBooks.length}</strong> 部）</span>
         </div>
 
-        <div class="ancient-books-grid">
-          ${shownBooks.length ? shownBooks.map((b) => {
+        <div class="p-grid-2">
+          ${shownBooks.length ? shownBooks.map((b, bi) => {
             const ex = excerptsMap[b.id];
             return `
-            <div class="ancient-book-card ${b.inIma ? 'in-ima' : ''}">
-              <div class="ancient-book-head">
-                <div>
-                  <h3 class="ancient-book-title">《${escHtml(b.title.replace(/^《|》$/g, ''))}》</h3>
-                  ${b.alias ? `<div style="font-size:11.8px;color:var(--text-muted);">别名：${escHtml(b.alias)}</div>` : ''}
+            <article class="p-card p-theme-${PASTEL[bi % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row">
+                  <span class="p-card-icon">📚</span>
+                  <strong>《${escHtml(b.title.replace(/^《|》$/g, ''))}》</strong>
                 </div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-                  ${ex ? `<span class="ima-pill-badge" style="background:#9a3412;">📜 含原文/歌诀精读</span>` : ''}
-                  ${b.inIma ? `<span class="ima-pill-badge">📚 ima藏书在库</span>` : ''}
-                  <span class="badge">${escHtml(b.eraGroup)}</span>
-                  <span class="badge">${escHtml(b.category)}</span>
-                </div>
+                <span class="p-card-badge">${escHtml(b.eraGroup)} · ${escHtml(b.category)}</span>
               </div>
-              <div class="ancient-book-meta">👤 <strong>${escHtml(b.author)}</strong> ｜ 🕰️ ${escHtml(b.era)}</div>
-              <div class="acu-row"><strong>【核心价值】</strong>${fmtRich(b.coreSummary)}</div>
-              ${b.classicQuote ? `<div class="ancient-quote">“${escHtml(b.classicQuote)}”</div>` : ''}
-              ${b.keyFormulas ? `<div class="acu-pair-row" style="margin-top:6px;"><strong>💊 代表方药 / 绝学：</strong>${fmtRich(b.keyFormulas)}</div>` : ''}
-              ${ex ? `
-                <details class="ancient-excerpt-drawer">
-                  <summary>📜 展开镇馆必背原文 / 歌诀与临证白话心法（${escHtml(ex.badge || `${(ex.passages || []).length} 则精粹`)}）</summary>
-                  <div class="ancient-excerpt-body">
-                    ${(ex.passages || []).map((p, pi) => `
-                      <div class="ancient-passage-item">
-                        <div class="ancient-passage-title">${pi + 1}. ${escHtml(p.title)}</div>
-                        <div class="ancient-passage-orig">${fmtRich(p.original)}</div>
-                        <div class="ancient-passage-row"><strong>【白话精译】</strong>${fmtRich(p.translation)}</div>
-                        <div class="ancient-passage-row" style="color:#14532d;"><strong>【临证落地】</strong>${fmtRich(p.clinicalUse)}</div>
-                      </div>
-                    `).join('')}
-                    ${ex.readingPath ? `<div class="ancient-reading-path"><strong>🗺️ 新手三步防劝退读法：</strong>${fmtRich(ex.readingPath)}</div>` : ''}
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>作者朝代：</strong>${escHtml(b.author)}（${escHtml(b.era)}）</li>
+                  <li><strong>核心价值：</strong>${shortCue(b.coreSummary, 44)}</li>
+                  ${b.keyFormulas ? `<li><strong>代表绝学：</strong>${shortCue(b.keyFormulas, 42)}</li>` : ''}
+                  ${b.classicQuote ? `<li><strong>名言：</strong>“${shortCue(b.classicQuote, 38)}”</li>` : ''}
+                </ul>
+                ${ex ? `
+                  <details class="p-raw-drawer">
+                    <summary>📜 展开原文 / 歌诀精读与完整介绍（${escHtml(ex.badge || `${(ex.passages || []).length} 则`)}） ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>完整价值：</strong>${fmtRich(b.coreSummary)}</div>
+                      ${(ex.passages || []).map((p, pi) => `
+                        <div class="ancient-passage-item" style="margin-top:8px;">
+                          <div class="ancient-passage-title">${pi + 1}. ${escHtml(p.title)}</div>
+                          <div class="ancient-passage-orig">${fmtRich(p.original)}</div>
+                          <div class="ancient-passage-row"><strong>【白话精译】</strong>${fmtRich(p.translation)}</div>
+                          <div class="ancient-passage-row" style="color:#14532d;"><strong>【临证落地】</strong>${fmtRich(p.clinicalUse)}</div>
+                        </div>
+                      `).join('')}
+                      ${ex.readingPath ? `<div class="ancient-reading-path"><strong>🗺️ 读法：</strong>${fmtRich(ex.readingPath)}</div>` : ''}
+                    </div>
+                  </details>
+                ` : `
+                  <details class="p-raw-drawer">
+                    <summary>查看完整书目提要 ▾</summary>
+                    <div class="p-raw-body">
+                      <div>${fmtRich(b.coreSummary)}</div>
+                      ${b.classicQuote ? `<div style="margin-top:6px;"><strong>名言：</strong>“${escHtml(b.classicQuote)}”</div>` : ''}
+                      ${b.keyFormulas ? `<div style="margin-top:6px;"><strong>代表方药：</strong>${fmtRich(b.keyFormulas)}</div>` : ''}
+                    </div>
+                  </details>
+                `}
+                ${b.relatedCourseId ? `
+                  <div class="p-card-footer">
+                    ${ex ? `<button class="btn-outline" style="font-size:12px;padding:4px 10px;" data-speak-excerpt="${escHtml(b.id)}">🔊 朗读</button>` : ''}
+                    <button class="btn-outline" style="font-size:12px;padding:4px 10px;" data-jump-system="tcm" data-jump-course="${escHtml(b.relatedCourseId)}">直达站内精讲：${escHtml(b.relatedCourseName || '课程')} →</button>
                   </div>
-                </details>
-              ` : ''}
-              ${b.relatedCourseId ? `
-                <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-                  ${ex ? `<button class="btn-outline" style="font-size:12px;padding:5px 11px;" data-speak-excerpt="${escHtml(b.id)}">🔊 朗读本卷精华</button>` : ''}
-                  <button class="btn-outline" style="font-size:12px;padding:5px 11px;" data-jump-system="tcm" data-jump-course="${escHtml(b.relatedCourseId)}">📖 直达站内精讲：${escHtml(b.relatedCourseName || '对应课程')} →</button>
-                </div>
-              ` : ''}
-            </div>
+                ` : ''}
+              </div>
+            </article>
           `;
           }).join('') : '<div class="info-card">未检索到匹配的古书名目，请清空筛选条件后重试。</div>'}
         </div>

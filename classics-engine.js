@@ -1,5 +1,7 @@
 // 岐黄 · 协和 终极扩展交互引擎：五运六气实时排盘 · 仲景112首经方演化与汉制换算 · 十八反十九畏及中西药冲突扫描 · 六大外治 · 家庭急症分诊 · 个人书房
 (function () {
+  const PASTEL = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+
   function escHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -10,6 +12,17 @@
 
   function fmtRich(str) {
     return String(str || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function shortCue(str, maxLen = 40) {
+    const clean = String(str || '')
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/^\s*(?:【[^】]{1,24}】|\([^)]{1,20}\)|[①②③④⑤])\s*[：:\s—\-]*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return '';
+    const first = clean.split(/[。！？；]/)[0] || clean;
+    return escHtml(first.length > maxLen ? first.slice(0, maxLen - 1) + '…' : first);
   }
 
   // ===================== 一、五运六气零依赖精准排盘核心算法 =====================
@@ -145,19 +158,17 @@
 
         const wySub = state.wuyunSubTab || 'calc';
         bodyHtml = `
-          <div class="cw-hero-grid">
-            <div class="cw-hero-img" data-lightbox-img="${escHtml(wl.heroImage)}" data-lightbox-title="${escHtml(wl.title)}" data-lightbox-caption="${escHtml(wl.heroCaption)}">
-              <img src="${escHtml(wl.heroImage)}" alt="五运六气天人圆运动工笔图" />
+          <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+              <div class="p-conclusion-label">💡 运气核心：</div>
+              <ul class="p-conclusion-list">
+                <li><strong>先岁气、次司天在泉、再六步客主加临</strong>；天符/岁会/太乙天符之年气候偏胜尤剧</li>
+                <li>点击「2024–2030 重点年份」或输入任意 1900–2100 年份，秒出当年<strong>气候病机与陈无择三因司天方</strong></li>
+              </ul>
             </div>
-            <div>
-              <span class="home-meridian-kicker">☯ 《素问》七篇大论 × 龙砂开阖枢 × 陈无择十六首三因司天方</span>
-              <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#312e81;">${escHtml(wl.title)}</h2>
-              <div style="font-size:13.2px;color:var(--text-muted);margin-bottom:10px;">${escHtml(wl.subtitle)}</div>
-              <p style="margin:0;font-size:13.8px;line-height:1.72;">${fmtRich(wl.heroCaption)}</p>
-            </div>
+            <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(wl.heroImage)}" data-lightbox-title="${escHtml(wl.title)}" data-lightbox-caption="${escHtml(wl.heroCaption)}">🖼️ 查看五运六气工笔图</button>
           </div>
 
-          <!-- 五运六气清爽三分块切换（单页告别十几屏拖长） -->
           <div class="subblock-nav-bar">
             <button class="chip ${wySub === 'calc' ? 'active' : ''}" data-wuyun-sub="calc">🧭 万年干支实时排盘 & 2024–2030</button>
             <button class="chip ${wySub === 'sanyin' ? 'active' : ''}" data-wuyun-sub="sanyin">📜 十六首三因司天方全谱</button>
@@ -166,11 +177,11 @@
 
           ${wySub === 'calc' ? `
           <!-- 实时交互：任意年份/出生年份五运六气干支排盘计算器 -->
-          <section class="wylq-calc-box">
-            <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">🧭 任意公历年份 / 出生年份 · 五运六气实时排盘引擎</h2>
-            <p style="margin:0 0 12px;font-size:13.3px;color:var(--text-muted);">输入任意年份（1900–2100），秒算岁运太过不及、司天在泉、六步客主加临顺逆、先天体质禀赋与匹配三因司天双主方：</p>
+          <section class="wylq-calc-box" id="wuyunCalcAnchor">
+            <h2 style="margin:0 0 6px;font-size:19px;color:#18181b;">🧭 万年干支实时排盘（1900–2100）</h2>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--text-muted);">输入公历年份或点选快捷年份，实时排定岁运、司天在泉、六步加临与匹配司天双主方：</p>
             <div class="wylq-controls">
-              <label style="font-size:13.5px;font-weight:700;">查询公历年份：</label>
+              <label style="font-size:13.5px;font-weight:700;">查询年份：</label>
               <input id="wuyunYearInput" class="wylq-year-input" type="number" min="1900" max="2100" value="${escHtml(state.wuyunYear)}" />
               <div class="chip-group">
                 ${[2025, 2026, 2027, 2028, 1990, 1985, 1978, 2000].map((yr) => `
@@ -180,120 +191,181 @@
             </div>
 
             ${res ? `
-              <div class="wylq-result-header">
-                <div class="wylq-seal">
-                  <strong>${escHtml(res.ganzhi)}</strong>
-                  <span>${res.year} 年</span>
-                </div>
-                <div>
-                  <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px;">
-                    <span class="acu-code-badge" style="background:#b45309;">岁运：${escHtml(res.stemObj.yunName)}（${escHtml(res.stemObj.element)}运${escHtml(res.stemObj.excess)}）</span>
-                    <span class="acu-code-badge" style="background:#dc2626;">司天：${escHtml(res.branchObj.sitian)}</span>
-                    <span class="acu-code-badge" style="background:#1d4ed8;">在泉：${escHtml(res.branchObj.zaiquan)}</span>
-                    ${res.badges.map((b) => `<span class="m-meta-tag" style="background:${b.color}18;color:${b.color};border-color:${b.color}55;">★ ${escHtml(b.text)}</span>`).join('')}
+              <article class="p-card p-theme-lav" style="margin-bottom:14px;">
+                <div class="p-card-head">
+                  <div class="p-card-title-row">
+                    <span class="p-card-icon">☯</span>
+                    <strong>${res.year} ${escHtml(res.ganzhi)}年 · ${escHtml(res.stemObj.yunName)}（${escHtml(res.stemObj.element)}运${escHtml(res.stemObj.excess)}）</strong>
                   </div>
-                  <div style="font-size:13.2px;color:var(--text);margin-bottom:4px;"><strong>【气候与病机总纲】</strong>${fmtRich(res.stemObj.climate)} ${fmtRich(res.stemObj.pathology)}</div>
-                  <div style="font-size:13px;color:#1b4332;margin-bottom:4px;"><strong>【上半年司天 vs 下半年在泉】</strong>上半年（大寒–大暑）：${fmtRich(res.branchObj.firstHalf)} ｜ 下半年（大暑–大寒）：${fmtRich(res.branchObj.secondHalf)}</div>
-                  <div style="font-size:12.8px;color:#4c1d95;"><strong>【先天出生禀赋参考】</strong>若出生于 ${res.year} 年：${fmtRich(res.stemObj.birthTrait)} ${fmtRich(res.branchObj.birthTrait)}（${escHtml(res.zhengType)}）</div>
-                  <div style="font-size:12.8px;color:#78350f;margin-top:4px;"><strong>【当年顺时养生建议】</strong>${fmtRich(res.stemObj.regimen)}</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="p-card-badge">司天：${escHtml(res.branchObj.sitian)}</span>
+                    <span class="p-card-badge">在泉：${escHtml(res.branchObj.zaiquan)}</span>
+                  </div>
                 </div>
-              </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>气候病机：</strong>${shortCue(res.stemObj.climate, 42)}；${shortCue(res.stemObj.pathology, 38)}</li>
+                    <li><strong>上下半年：</strong>大寒–大暑 ${shortCue(res.branchObj.firstHalf, 30)}；大暑–大寒 ${shortCue(res.branchObj.secondHalf, 30)}</li>
+                    <li><strong>顺时调养：</strong>${shortCue(res.stemObj.regimen, 44)}</li>
+                    <li><strong>格局特征：</strong>${res.badges.map((b) => escHtml(b.text)).join(' · ')}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整气候病机、出生禀赋与南北政详情 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>【气候与病机总纲】</strong>${fmtRich(res.stemObj.climate)} ${fmtRich(res.stemObj.pathology)}</div>
+                      <div style="margin-top:6px;"><strong>【上半年司天 vs 下半年在泉】</strong>上半年（大寒–大暑）：${fmtRich(res.branchObj.firstHalf)} ｜ 下半年（大暑–大寒）：${fmtRich(res.branchObj.secondHalf)}</div>
+                      <div style="margin-top:6px;"><strong>【先天出生禀赋】</strong>若出生于 ${res.year} 年：${fmtRich(res.stemObj.birthTrait)} ${fmtRich(res.branchObj.birthTrait)}（${escHtml(res.zhengType)}）</div>
+                      <div style="margin-top:6px;"><strong>【当年顺时养生】</strong>${fmtRich(res.stemObj.regimen)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
 
-              <div style="font-size:13.5px;font-weight:800;color:#7c2d12;margin-bottom:6px;">📅 ${res.year} ${escHtml(res.ganzhi)}年 · 六步客主加临全周期时间表（每步约 60 日）：</div>
+              <div style="font-size:13.5px;font-weight:800;color:#18181b;margin-bottom:6px;">📅 ${res.year} ${escHtml(res.ganzhi)}年 · 六步客主加临时间表（每步约 60 日）：</div>
               <div class="wylq-six-grid">
                 ${res.steps.map((st) => `
                   <div class="wylq-step-card ${st.isSitian ? 'is-sitian' : (st.isZaiquan ? 'is-zaiquan' : '')}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
-                      <strong style="color:#1c1917;">${escHtml(st.name)} · ${escHtml(st.solarRange)}</strong>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                      <strong style="color:#18181b;">${escHtml(st.name)} · ${escHtml(st.solarRange)}</strong>
                       <span class="badge">${escHtml(st.role)}</span>
                     </div>
-                    <div style="margin-bottom:3px;"><strong>主气：</strong>${escHtml(st.qi)} ｜ <strong style="color:#8c2f1b;">客气：${escHtml(st.keQi)}</strong></div>
-                    <div style="font-size:11.8px;font-weight:700;color:${st.rel.cls === 'lvl-danger' ? '#b91c1c' : (st.rel.cls === 'lvl-warn' ? '#b45309' : '#15803d')};margin-bottom:3px;">加临判读：${escHtml(st.rel.tag)}</div>
-                    <div style="font-size:11.8px;color:var(--text-muted);">${escHtml(st.rel.desc)}</div>
+                    <div style="margin-bottom:3px;font-size:12.5px;">主${escHtml(st.qi)} ＋ <strong>客${escHtml(st.keQi)}</strong></div>
+                    <div style="font-size:12px;font-weight:700;color:${st.rel.cls === 'lvl-danger' ? '#b91c1c' : (st.rel.cls === 'lvl-warn' ? '#b45309' : '#15803d')};">${escHtml(st.rel.tag)}</div>
                   </div>
                 `).join('')}
               </div>
 
               ${(res.yunFormula || res.qiFormula) ? `
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px;">
-                  ${[res.yunFormula, res.qiFormula].filter(Boolean).map((f) => `
-                    <div class="info-card" style="border:1.5px solid #d97706;background:#fffdf7;">
-                      <h4 style="color:#7c2d12;">📜 ${res.year} 年对应三因司天方：${escHtml(f.name)} <span class="badge">${escHtml(f.eraTitle)}</span></h4>
-                      <div style="font-size:13px;margin-bottom:5px;"><strong>组成：</strong>${fmtRich(f.composition)}</div>
-                      <div style="font-size:12.8px;color:var(--text-muted);margin-bottom:5px;"><strong>主治与法象：</strong>${fmtRich(f.indications)}</div>
-                      <div style="font-size:12.2px;color:#991b1b;background:#fef2f2;padding:6px 9px;border-radius:7px;"><strong>⚠ 安全边界：</strong>${fmtRich(f.caution)}</div>
-                    </div>
+                <div class="p-grid-2" style="margin-top:14px;">
+                  ${[res.yunFormula, res.qiFormula].filter(Boolean).map((f, fi) => `
+                    <article class="p-card p-theme-${fi === 0 ? 'peach' : 'blue'}">
+                      <div class="p-card-head">
+                        <div class="p-card-title-row"><span class="p-card-icon">📜</span><strong>${res.year}年对应三因方：${escHtml(f.name)}</strong></div>
+                        <span class="p-card-badge">${escHtml(f.eraTitle)}</span>
+                      </div>
+                      <div class="p-card-body">
+                        <ul class="p-bullets">
+                          <li><strong>组成：</strong>${shortCue(f.composition, 42)}</li>
+                          <li><strong>主治：</strong>${shortCue(f.indications, 42)}</li>
+                          <li><strong>边界：</strong>${shortCue(f.caution, 42)}</li>
+                        </ul>
+                        <details class="p-raw-drawer">
+                          <summary>展开完整方药与安全说明 ▾</summary>
+                          <div class="p-raw-body">
+                            <div><strong>组成：</strong>${fmtRich(f.composition)}</div>
+                            <div style="margin-top:5px;"><strong>主治与法象：</strong>${fmtRich(f.indications)}</div>
+                            <div style="margin-top:5px;color:#991b1b;"><strong>⚠ 安全边界：</strong>${fmtRich(f.caution)}</div>
+                          </div>
+                        </details>
+                      </div>
+                    </article>
                   `).join('')}
                 </div>
               ` : ''}
             ` : ''}
           </section>
 
-          <div class="cw-vectors-2col">
-            ${vecs2.WYLQ_GANZHI_WHEEL ? `
-              <div class="meridian-svg-wrap" data-lightbox-cvec="WYLQ_GANZHI_WHEEL" data-lightbox-title="《素问》五运六气天干地支核心算法总图">
-                ${vecs2.WYLQ_GANZHI_WHEEL}
-                <div class="meridian-svg-hint"><span>📐 五运六气天干地支总图</span><span>🔍 点击放大</span></div>
-              </div>
-            ` : ''}
-            ${vecs2.WYLQ_KAIHESHU ? `
-              <div class="meridian-svg-wrap" data-lightbox-cvec="WYLQ_KAIHESHU" data-lightbox-title="顾植山龙砂医学三阴三阳开阖枢圆运动图">
-                ${vecs2.WYLQ_KAIHESHU}
-                <div class="meridian-svg-hint"><span>📐 龙砂三阴三阳开阖枢圆图</span><span>🔍 点击放大</span></div>
-              </div>
-            ` : ''}
-          </div>
+          <details class="p-raw-drawer" style="margin-bottom:16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 16px;">
+            <summary style="font-size:14px;color:#18181b;">📐 展开查看：五运六气天干地支总图 & 龙砂开阖枢圆图（2 幅核心示意图） ▾</summary>
+            <div class="cw-vectors-2col" style="margin-top:12px;margin-bottom:0;">
+              ${vecs2.WYLQ_GANZHI_WHEEL ? `
+                <div class="meridian-svg-wrap" data-lightbox-cvec="WYLQ_GANZHI_WHEEL" data-lightbox-title="《素问》五运六气天干地支核心算法总图">
+                  ${vecs2.WYLQ_GANZHI_WHEEL}
+                  <div class="meridian-svg-hint"><span>📐 五运六气天干地支总图</span><span>🔍 点击放大</span></div>
+                </div>
+              ` : ''}
+              ${vecs2.WYLQ_KAIHESHU ? `
+                <div class="meridian-svg-wrap" data-lightbox-cvec="WYLQ_KAIHESHU" data-lightbox-title="顾植山龙砂医学三阴三阳开阖枢圆运动图">
+                  ${vecs2.WYLQ_KAIHESHU}
+                  <div class="meridian-svg-hint"><span>📐 龙砂三阴三阳开阖枢圆图</span><span>🔍 点击放大</span></div>
+                </div>
+              ` : ''}
+            </div>
+          </details>
 
-          <!-- 近年重点年份 2024–2030 速览 -->
+          <!-- 近年重点年份 2024–2030 速览（柔色精炼短句卡 + 点此排盘自动跳转顶部排盘器 + 完整全文抽屉） -->
           ${(wl.focusYears || []).length ? `
-            <section class="meridian-article-card">
-              <h2 style="margin:0 0 10px;font-size:19px;color:#312e81;">📆 2024–2030 重点年份五运六气特征速查（点击一键载入上方排盘）</h2>
-              <div class="cards-grid-3">
-                ${wl.focusYears.map((fy) => `
-                  <div class="info-card" style="cursor:pointer;border-color:${Number(state.wuyunYear) === Number(fy.year) ? '#4c1d95' : 'var(--border)'};" data-wuyun-year="${fy.year}">
-                    <h4>${fy.year} · ${escHtml(fy.ganzhi)}年 <span class="badge">点此排盘 ↗</span></h4>
-                    <div style="font-size:12.8px;font-weight:700;color:#8c2f1b;margin-bottom:5px;">${fmtRich(escHtml(fy.highlight))}</div>
-                    <div style="font-size:12.8px;color:var(--text-muted);margin-bottom:6px;">${fmtRich(escHtml(fy.summary))}</div>
-                    <div style="font-size:12.3px;color:#14532d;background:#ecfdf5;padding:6px 8px;border-radius:7px;"><strong>调养要点：</strong>${fmtRich(escHtml(fy.advice))}</div>
-                  </div>
-                `).join('')}
-              </div>
-            </section>
+            <h3 class="p-sec-heading">📆 2024–2030 重点年份五运六气特征速查（点右上角「点此排盘 ↗」立刻跳到上方排盘）</h3>
+            <div class="p-grid-3">
+              ${wl.focusYears.map((fy, yi) => {
+                const isActYr = Number(state.wuyunYear) === Number(fy.year);
+                return `
+                  <article class="p-card p-theme-${PASTEL[yi % PASTEL.length]}" style="${isActYr ? 'outline:2px solid #4f46e5;' : ''}">
+                    <div class="p-card-head">
+                      <div class="p-card-title-row">
+                        <span class="p-card-icon">${isActYr ? '✓' : '📆'}</span>
+                        <strong>${fy.year} · ${escHtml(fy.ganzhi)}年</strong>
+                      </div>
+                      <button class="btn-outline" style="padding:2px 9px;font-size:11.5px;background:#fff;" data-wuyun-year="${fy.year}" data-wuyun-scroll="1">点此排盘 ↗</button>
+                    </div>
+                    <div class="p-card-body">
+                      <ul class="p-bullets">
+                        <li><strong>格局：</strong>${shortCue(fy.summary, 42)}</li>
+                        <li><strong>焦点：</strong>${shortCue(fy.highlight, 42)}</li>
+                        <li><strong>调养：</strong>${shortCue(fy.advice, 42)}</li>
+                      </ul>
+                      <details class="p-raw-drawer">
+                        <summary>展开 ${fy.year} 年详细推演与调养全文 ▾</summary>
+                        <div class="p-raw-body">
+                          <div><strong>核心推演：</strong>${fmtRich(fy.highlight)}</div>
+                          <div style="margin-top:6px;"><strong>全年气象：</strong>${fmtRich(fy.summary)}</div>
+                          <div style="margin-top:6px;"><strong>调养指南：</strong>${fmtRich(fy.advice)}</div>
+                        </div>
+                      </details>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
           ` : ''}
           ` : ''}
 
           ${wySub === 'sanyin' ? `
           <!-- 全部 16 首陈无择《三因极一病证方论》三因司天方全库 -->
-          <section class="meridian-article-card">
-            <h2 style="margin:0 0 6px;font-size:20px;color:#7c2d12;">📜 宋·陈无择《三因极一病证方论》十六首三因司天方全谱</h2>
-            <p style="margin:0 0 12px;font-size:13.3px;color:var(--text-muted);">十干岁运方（10首）应对五运太过不及之胜复病机，六气司天方（6首）应对司天在泉六步气候偏颇，临证严守“用热远热、用寒远寒”四畏法则。</p>
-            <div class="filter-toolbar">
-              <div class="chip-group">
-                <button class="chip ${fType === 'all' ? 'active' : ''}" data-sanyin-filter="all">全部 16 首</button>
-                <button class="chip ${fType === 'yun' ? 'active' : ''}" data-sanyin-filter="yun">十干岁运方 (10)</button>
-                <button class="chip ${fType === 'qi' ? 'active' : ''}" data-sanyin-filter="qi">六气司天方 (6)</button>
-              </div>
-              <input id="sanyinSearchInput" class="inline-input" type="text" value="${escHtml(state.sanyinKeyword || '')}" placeholder="搜方名/干支/药味/主治：如 正阳汤、丙、湿土..." />
+          <div class="p-conclusion-box" style="margin-bottom:14px;">
+            <div class="p-conclusion-label">💡 三因司天方：</div>
+            <ul class="p-conclusion-list">
+              <li>十干岁运方（10首）应对五运太过不及，六气司天方（6首）应对司天在泉，严守「用热远热、用寒远寒」</li>
+            </ul>
+          </div>
+          <div class="filter-toolbar">
+            <div class="chip-group">
+              <button class="chip ${fType === 'all' ? 'active' : ''}" data-sanyin-filter="all">全部 16 首</button>
+              <button class="chip ${fType === 'yun' ? 'active' : ''}" data-sanyin-filter="yun">十干岁运方 (10)</button>
+              <button class="chip ${fType === 'qi' ? 'active' : ''}" data-sanyin-filter="qi">六气司天方 (6)</button>
             </div>
-            <div class="acu-361-grid">
-              ${fList.map((f) => `
-                <div class="acu-361-card is-special">
-                  <div class="acu-card-head">
-                    <div class="acu-card-title">
-                      <span class="acu-code-badge" style="background:${f.type === 'yun' ? '#b45309' : '#4c1d95'};">${escHtml(f.matchKey)}</span>
-                      <span class="acu-name-zh">${escHtml(f.name)}</span>
-                    </div>
-                    <span class="acu-region-pill">${escHtml(f.eraTitle)}</span>
+            <input id="sanyinSearchInput" class="inline-input" type="text" value="${escHtml(state.sanyinKeyword || '')}" placeholder="搜方名/干支/药味..." />
+          </div>
+          <div class="p-grid-2">
+            ${fList.map((f, fi) => `
+              <article class="p-card p-theme-${PASTEL[fi % PASTEL.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row">
+                    <span class="p-card-icon">${escHtml(f.matchKey)}</span>
+                    <strong>${escHtml(f.name)}</strong>
                   </div>
-                  <div class="acu-row"><strong>【经典组成】</strong>${fmtRich(f.composition)}</div>
-                  <div class="acu-row"><strong>【配伍法象】</strong>${fmtRich(f.mechanism)}</div>
-                  <div class="acu-row"><strong>【主治证候】</strong>${fmtRich(f.indications)}</div>
-                  <div class="acu-pair-row"><strong>🔄 加减心法：</strong>${fmtRich(f.modifications)}</div>
-                  <div class="acu-method-box has-danger"><strong>⚠ 安全边界：</strong>${fmtRich(f.caution)}</div>
+                  <span class="p-card-badge">${escHtml(f.eraTitle)}</span>
                 </div>
-              `).join('')}
-            </div>
-          </section>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>组成：</strong>${shortCue(f.composition, 42)}</li>
+                    <li><strong>主治：</strong>${shortCue(f.indications, 42)}</li>
+                    <li><strong>边界：</strong>${shortCue(f.caution, 42)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整组成、配伍法象与加减心法 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>【经典组成】</strong>${fmtRich(f.composition)}</div>
+                      <div style="margin-top:5px;"><strong>【配伍法象】</strong>${fmtRich(f.mechanism)}</div>
+                      <div style="margin-top:5px;"><strong>【主治证候】</strong>${fmtRich(f.indications)}</div>
+                      <div style="margin-top:5px;"><strong>【加减心法】</strong>${fmtRich(f.modifications)}</div>
+                      <div style="margin-top:5px;color:#991b1b;"><strong>⚠ 安全边界：</strong>${fmtRich(f.caution)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `).join('')}
+          </div>
           ` : ''}
 
           ${wySub === 'articles' ? `
@@ -413,29 +485,41 @@
           命中 <strong>${filteredJf.length}</strong> 首仲景经方（当前展示 <strong>${shownJf.length}</strong> 首 · 已按 <strong>1 两 = ${activeSchool.gramPerLiang}g</strong> 实时折算）
         </div>
 
-        <div class="acu-361-grid">
-          ${shownJf.length ? shownJf.map((f) => `
-            <div class="acu-361-card is-special">
-              <div class="acu-card-head">
-                <div class="acu-card-title">
-                  <span class="acu-code-badge" style="background:#7c2d12;">${escHtml(f.family)}</span>
-                  <span class="acu-name-zh">${escHtml(f.name)}</span>
+        <div class="p-grid-2">
+          ${shownJf.length ? shownJf.map((f, ji) => `
+            <article class="p-card p-theme-${PASTEL[ji % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row">
+                  <span class="p-card-icon">📜</span>
+                  <strong>${escHtml(f.name)}</strong>
                 </div>
-                <span class="acu-region-pill">${escHtml(f.source)}</span>
+                <span class="p-card-badge">${escHtml(f.family)} · ${escHtml(f.source)}</span>
               </div>
-              <div style="font-size:12.2px;font-weight:700;color:#4c1d95;">【六经八纲】${escHtml(f.sixMeridian)}</div>
-              <div class="jf-herb-chips">
-                ${(f.ingredients || []).map((ing) => `
-                  <span class="jf-herb-chip">${escHtml(ing.herb)}${ing.prep ? `(${escHtml(ing.prep)})` : ''} ${ing.amount}${escHtml(ing.unit)}<em>≈${escHtml(convertHanIngredient(ing, activeSchool.gramPerLiang))}</em></span>
-                `).join('')}
+              <div class="p-card-body">
+                <div class="jf-herb-chips" style="margin-bottom:8px;">
+                  ${(f.ingredients || []).map((ing) => `
+                    <span class="jf-herb-chip">${escHtml(ing.herb)}${ing.prep ? `(${escHtml(ing.prep)})` : ''} ${ing.amount}${escHtml(ing.unit)}<em>≈${escHtml(convertHanIngredient(ing, activeSchool.gramPerLiang))}</em></span>
+                  `).join('')}
+                </div>
+                <ul class="p-bullets">
+                  <li><strong>抓独方证：</strong>${shortCue(f.keySymptoms, 42)}</li>
+                  <li><strong>腹诊体质：</strong>${shortCue(f.abdominalSign, 24)}；${shortCue(f.huangType, 22)}</li>
+                  <li><strong>煎服与禁忌：</strong>${shortCue(f.safety, 42)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开完整六经、腹诊、药人、煎服与安全红线 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>【六经八纲】</strong>${escHtml(f.sixMeridian)}</div>
+                    <div style="margin-top:5px;"><strong>【抓独症 / 方证】</strong>${fmtRich(f.keySymptoms)}</div>
+                    <div style="margin-top:5px;"><strong>【经方腹诊】</strong>${fmtRich(f.abdominalSign)}</div>
+                    <div style="margin-top:5px;"><strong>【黄煌方人体质】</strong>${fmtRich(f.huangType)}</div>
+                    <div style="margin-top:5px;"><strong>【临证心法与演化】</strong>${fmtRich(f.niPearl)} ｜ ${fmtRich(f.evolution)}</div>
+                    <div style="margin-top:5px;"><strong>【仲景煎服法】</strong>${fmtRich(f.decoction)}</div>
+                    <div style="margin-top:5px;color:#991b1b;"><strong>⚠ 安全红线：</strong>${fmtRich(f.safety)}</div>
+                  </div>
+                </details>
               </div>
-              <div class="acu-row"><strong>【抓独症 / 方证】</strong>${fmtRich(f.keySymptoms)}</div>
-              <div class="acu-row"><strong>【经方腹诊】</strong>${fmtRich(f.abdominalSign)}</div>
-              <div class="acu-row"><strong>【黄煌方人体质】</strong>${fmtRich(f.huangType)}</div>
-              <div class="acu-pair-row"><strong>💡 临证心法与演化：</strong>${fmtRich(f.niPearl)} ｜ ${fmtRich(f.evolution)}</div>
-              <div class="acu-method-box"><strong>🔥 仲景煎服法：</strong>${fmtRich(f.decoction)}</div>
-              <div class="acu-method-box has-danger"><strong>⚠ 安全红线：</strong>${fmtRich(f.safety)}</div>
-            </div>
+            </article>
           `).join('') : '<div class="info-card">未找到匹配的仲景经方，请更换关键词或重置类方筛选。</div>'}
         </div>
 
@@ -1207,23 +1291,35 @@
             共命中 <strong>${list.length}</strong> / ${meds.length} 种家庭常见 OTC 中成药（当前展示 <strong>${shownOtc.length}</strong> 种）
           </div>
 
-          <div class="acu-361-grid">
-            ${shownOtc.length ? shownOtc.map((m) => `
-              <div class="acu-361-card is-special">
-                <div class="acu-card-head">
-                  <div class="acu-card-title">
-                    <span class="acu-code-badge" style="background:#1b4332;">${escHtml(m.category)}</span>
-                    <span class="acu-name-zh">${escHtml(m.name)}</span>
+          <div class="p-grid-2">
+            ${shownOtc.length ? shownOtc.map((m, oi) => `
+              <article class="p-card p-theme-${PASTEL[oi % PASTEL.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row">
+                    <span class="p-card-icon">💊</span>
+                    <strong>${escHtml(m.name)}</strong>
                   </div>
-                  <span class="acu-region-pill">${escHtml(m.source)}</span>
+                  <span class="p-card-badge">${escHtml(m.category)} · ${escHtml(m.source)}</span>
                 </div>
-                <div class="acu-row"><strong>【核心组成】</strong>${fmtRich(m.composition)}</div>
-                <div class="acu-row"><strong>【精准对证】</strong>${fmtRich(m.targetPattern)}</div>
-                <div class="acu-row"><strong>【对应舌脉】</strong>${fmtRich(m.tonguePulse)}</div>
-                <div class="acu-method-box has-danger"><strong>🔥 最易买错踩坑：</strong>${fmtRich(m.wrongBuyPitfall)}</div>
-                <div class="acu-method-box"><strong>⚠ 成分/西药联用警示：</strong>${fmtRich(m.westDrugAlert)}</div>
-                <div class="acu-pair-row"><strong>🍵 服法药引提示：</strong>${fmtRich(m.dosageTip)}</div>
-              </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>对证舌脉：</strong>${shortCue(m.targetPattern, 26)}；${shortCue(m.tonguePulse, 20)}</li>
+                    <li><strong>买错踩坑：</strong>${shortCue(m.wrongBuyPitfall, 42)}</li>
+                    <li><strong>联用警示：</strong>${shortCue(m.westDrugAlert, 42)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开组成、经方溯源、完整禁忌与服法 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>【核心组成】</strong>${fmtRich(m.composition)}</div>
+                      <div style="margin-top:5px;"><strong>【精准对证】</strong>${fmtRich(m.targetPattern)}</div>
+                      <div style="margin-top:5px;"><strong>【对应舌脉】</strong>${fmtRich(m.tonguePulse)}</div>
+                      <div style="margin-top:5px;color:#991b1b;"><strong>🔥 最易买错踩坑：</strong>${fmtRich(m.wrongBuyPitfall)}</div>
+                      <div style="margin-top:5px;"><strong>⚠ 西药联用警示：</strong>${fmtRich(m.westDrugAlert)}</div>
+                      <div style="margin-top:5px;"><strong>🍵 服法药引：</strong>${fmtRich(m.dosageTip)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
             `).join('') : '<div class="info-card">未找到匹配的中成药，请换一个关键词或切换分类。</div>'}
           </div>
           ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderPaginationBar(list.length, otcPage, otcPageSize, 'otc', otcShowAll) : ''}
@@ -1645,18 +1741,29 @@
         <div class="chip-group" style="margin-bottom:14px;">
           ${holoCats.map((c) => `<button class="chip ${state.holoCategory === c ? 'active' : ''}" data-holo-cat="${escHtml(c)}">${escHtml(c)}</button>`).join('')}
         </div>
-        <div class="acu-361-grid">
-          ${holoList.map((hp) => `
-            <div class="acu-361-card is-special">
-              <div class="acu-card-head">
-                <span class="acu-name-zh">${escHtml(hp.painSite)}</span>
-                <span class="badge">${escHtml(hp.category)}</span>
+        <div class="p-grid-2">
+          ${holoList.map((hp, hi) => `
+            <article class="p-card p-theme-${PASTEL[hi % PASTEL.length]}">
+              <div class="p-card-head">
+                <div class="p-card-title-row"><span class="p-card-icon">🦴</span><strong>${escHtml(hp.painSite)}</strong></div>
+                <span class="p-card-badge">${escHtml(hp.category)}</span>
               </div>
-              <div class="acu-pair-row"><strong>🎯 远端对称靶点：</strong>${fmtRich(hp.targetPoints)}</div>
-              <div class="acu-row"><strong>【全息/同名经机理】</strong>${fmtRich(hp.principle)}</div>
-              <div class="acu-method-box"><strong>🖐 健侧按压 + 患侧微动：</strong>${fmtRich(hp.method)}</div>
-              <div class="acu-method-box has-danger"><strong>⚠ 禁按排查红灯：</strong>${fmtRich(hp.redFlag)}</div>
-            </div>
+              <div class="p-card-body">
+                <ul class="p-bullets">
+                  <li><strong>远端靶点：</strong>${fmtRich(hp.targetPoints)}</li>
+                  <li><strong>动气指压：</strong>${shortCue(hp.method, 42)}</li>
+                  <li><strong>排查红灯：</strong>${shortCue(hp.redFlag, 42)}</li>
+                </ul>
+                <details class="p-raw-drawer">
+                  <summary>展开全息机理、完整手法与禁忌 ▾</summary>
+                  <div class="p-raw-body">
+                    <div><strong>【全息/同名经机理】</strong>${fmtRich(hp.principle)}</div>
+                    <div style="margin-top:5px;"><strong>【健侧按压+患侧微动】</strong>${fmtRich(hp.method)}</div>
+                    <div style="margin-top:5px;color:#991b1b;"><strong>⚠ 禁按排查红灯：</strong>${fmtRich(hp.redFlag)}</div>
+                  </div>
+                </details>
+              </div>
+            </article>
           `).join('')}
         </div>
       </section>

@@ -487,23 +487,42 @@
           <div class="safety-alert-card lvl-warn" style="margin-bottom:14px;">
             <strong>💡 神经动力学铁律（滑动 Slider vs 张力 Tensioner）：</strong>急性发炎高敏感期务必首选 <strong>「滑动术 Slider（一端轻拉、另一端同步卸载）」</strong>，神经位移大而内部张力最小；仅在慢性稳定低敏感期酌情进阶 <strong>「张力术 Tensioner（两端同拉）」</strong>。操作时诱发微牵拉感应在卸荷数秒内立刻消退，绝不追求越痛越狠！
           </div>
-          <div class="cw-moves-grid">
-            ${(neuro.peripheralNerves || []).map((pn) => `
-              <div class="cw-move-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <h3 style="margin:0;font-size:17.5px;color:var(--accent);">⚡ ${escHtml(pn.name)}</h3>
-                  <span class="badge">来源：${escHtml(pn.roots)}</span>
-                </div>
-                ${NSV ? NSV.renderPeripheralNerveDual(pn) : ''}
-                <div class="acu-row"><strong>🚧 多点易卡压解剖隘口（双卡排查）：</strong>${fmtInline(pn.entrapmentSites, ' → ')}</div>
-                <div class="acu-row"><strong>🖐️ 典型麻痛与肌无力特征：</strong>${fmtRich(pn.symptoms)}</div>
-                <div class="acu-pair-row"><strong>🔎 神经动力学张力测试：</strong>${fmtRich(pn.tensionTest)}</div>
-                <div class="acu-method-box"><strong>🟢 急性/高敏期首选 · 滑动术（Slider）：</strong>${fmtStepsHtml(pn.sliderSteps)}</div>
-                <div class="acu-method-box" style="border-left-color:#0284c7;"><strong>🔵 慢性/低敏期进阶 · 张力术（Tensioner）：</strong>${fmtStepsHtml(pn.tensionerSteps)}</div>
-                <div class="acu-row" style="font-size:12.6px;"><strong>⏱ 安全剂量：</strong>${fmtRich(pn.dosage)}</div>
-                <div class="acu-method-box has-danger"><strong>🚨 禁忌与立停红线：</strong>${fmtRich(pn.contraindications)}</div>
-              </div>
-            `).join('')}
+          <div class="p-grid-2">
+            ${(neuro.peripheralNerves || []).map((pn, pni) => {
+              const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+              const sC = (str) => {
+                const c = String(str || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\s+/g, ' ').trim();
+                const f = c.split(/[。！？；]/)[0] || c;
+                return escHtml(f.length > 40 ? f.slice(0, 39) + '…' : f);
+              };
+              return `
+                <article class="p-card p-theme-${pThemes[pni % pThemes.length]}">
+                  <div class="p-card-head">
+                    <div class="p-card-title-row"><span class="p-card-icon">⚡</span><strong>${escHtml(pn.name)}</strong></div>
+                    <span class="p-card-badge">${escHtml(pn.roots)}</span>
+                  </div>
+                  <div class="p-card-body">
+                    ${NSV ? NSV.renderPeripheralNerveDual(pn) : ''}
+                    <ul class="p-bullets" style="margin-top:8px;">
+                      <li><strong>卡压隘口：</strong>${fmtInline(pn.entrapmentSites, ' → ')}</li>
+                      <li><strong>麻痛特征：</strong>${sC(pn.symptoms)}</li>
+                      <li><strong>张力测试：</strong>${sC(pn.tensionTest)}</li>
+                      <li><strong>剂量红线：</strong>${sC(pn.dosage)}</li>
+                    </ul>
+                    <details class="p-raw-drawer">
+                      <summary>展开 Slider 滑动术 / Tensioner 张力术完整步骤与禁忌 ▾</summary>
+                      <div class="p-raw-body">
+                        <div><strong>🖐️ 麻痛与肌无力：</strong>${fmtRich(pn.symptoms)}</div>
+                        <div style="margin-top:6px;"><strong>🟢 急性期 · 滑动术（Slider）：</strong>${fmtStepsHtml(pn.sliderSteps)}</div>
+                        <div style="margin-top:6px;"><strong>🔵 慢性期 · 张力术（Tensioner）：</strong>${fmtStepsHtml(pn.tensionerSteps)}</div>
+                        <div style="margin-top:6px;"><strong>⏱ 安全剂量：</strong>${fmtRich(pn.dosage)}</div>
+                        <div style="margin-top:6px;color:#991b1b;"><strong>🚨 禁忌红线：</strong>${fmtRich(pn.contraindications)}</div>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         ` : ''}
 
@@ -575,14 +594,16 @@
             ${NSV ? NSV.renderCentralModuleVisual(activeMod.id) : ''}
 
             <div class="sec-subblock-title">⚡ 核心神经康复原则与机制</div>
-            <div class="prose-cards-stack">
-              ${(activeMod.keyPrinciples || []).map((kp, ki) => `
-                <div class="prose-card">
-                  <div class="prose-card-tag"><span class="prose-idx">0${ki + 1}</span><strong>核心要义 ${ki + 1}</strong></div>
-                  <p class="prose-card-text">${fmtRich(kp)}</p>
-                </div>
-              `).join('')}
-            </div>
+            ${window.MINDMAP_ENGINE ? window.MINDMAP_ENGINE.renderEnhancedProse(activeMod.keyPrinciples || [], state.courseReadMode || 'cards', `cen-${activeMod.id}`) : `
+              <div class="prose-cards-stack">
+                ${(activeMod.keyPrinciples || []).map((kp, ki) => `
+                  <div class="prose-card">
+                    <div class="prose-card-tag"><span class="prose-idx">0${ki + 1}</span><strong>核心要义 ${ki + 1}</strong></div>
+                    <p class="prose-card-text">${fmtRich(kp)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
 
             ${activeMod.stagesTable && activeMod.stagesTable.headers ? `
               <div class="sec-subblock-title">📊 分期功能特征与精准康复干预对照表</div>
@@ -669,24 +690,35 @@
         </div>
 
         ${sSub === 'nine' ? `
-          <div class="rehab-ex-cards-list">
-            ${schools.map((sc, idx) => `
-              <div class="cw-move-card nsv-school-card">
-                <div class="nsv-school-fig">
-                  ${NSV ? NSV.renderSchoolCardVisual(sc.id) : ''}
-                </div>
-                <div class="nsv-school-body">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                    <h3 style="margin:0;font-size:16.5px;color:var(--accent);">${idx + 1}. ${escHtml(sc.name)}</h3>
-                    <span class="badge">${escHtml(sc.founder)}</span>
+          <div class="p-grid-2">
+            ${schools.map((sc, idx) => {
+              const pThemes = ['blue', 'mint', 'peach', 'sky', 'lav', 'rose'];
+              return `
+                <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                  <div class="p-card-head">
+                    <div class="p-card-title-row"><span class="p-card-icon">🏛️</span><strong>${idx + 1}. ${escHtml(sc.name)}</strong></div>
+                    <span class="p-card-badge">${escHtml(sc.founder)}</span>
                   </div>
-                  <div class="acu-row"><strong>💡 底层核心思想：</strong>${fmtRich(sc.coreIdea)}</div>
-                  <div class="acu-pair-row"><strong>🔎 招牌评估与定位法：</strong>${fmtRich(sc.assessment)}</div>
-                  <div class="acu-method-box"><strong>🛠️ 代表手法与训练动作：</strong>${fmtRich(sc.signatureMoves)}</div>
-                  <div class="acu-row" style="font-size:12.3px;color:var(--text-muted);"><strong>🔬 循证与理性边界：</strong>${fmtRich(sc.evidenceNote)}</div>
-                </div>
-              </div>
-            `).join('')}
+                  <div class="p-card-body">
+                    ${NSV ? `<div style="margin-bottom:8px;">${NSV.renderSchoolCardVisual(sc.id)}</div>` : ''}
+                    <ul class="p-bullets">
+                      <li><strong>核心思想：</strong>${escHtml(trimText(sc.coreIdea, 42))}</li>
+                      <li><strong>招牌评估：</strong>${escHtml(trimText(sc.assessment, 42))}</li>
+                      <li><strong>代表手法：</strong>${escHtml(trimText(sc.signatureMoves, 42))}</li>
+                    </ul>
+                    <details class="p-raw-drawer">
+                      <summary>展开完整流派精讲、评估手法与循证边界 ▾</summary>
+                      <div class="p-raw-body">
+                        <div><strong>💡 底层核心思想：</strong>${fmtRich(sc.coreIdea)}</div>
+                        <div style="margin-top:5px;"><strong>🔎 招牌评估与定位：</strong>${fmtRich(sc.assessment)}</div>
+                        <div style="margin-top:5px;"><strong>🛠️ 代表手法与动作：</strong>${fmtRich(sc.signatureMoves)}</div>
+                        <div style="margin-top:5px;color:var(--text-muted);"><strong>🔬 循证与边界：</strong>${fmtRich(sc.evidenceNote)}</div>
+                      </div>
+                    </details>
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         ` : ''}
 

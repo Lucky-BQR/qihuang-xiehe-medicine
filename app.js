@@ -968,17 +968,37 @@
 
       <section class="content-section">
         <h2>一、本科核心难点深度剖析与防坑实战（${(dd.coreTopics || []).length} 大硬核专题）</h2>
-        <div class="deepdive-grid">
-          ${(dd.coreTopics || []).map((tp, idx) => `
-            <div class="deep-topic-card">
-              <h3>专题 ${idx + 1}：${escHtml(tp.title)}</h3>
-              <div class="deep-topic-row"><strong>【底层机制深拆】</strong>${fmtRich(tp.mechanism)}</div>
-              <div class="deep-topic-row" style="color:#9a3412;"><strong>【临床高频误区】</strong>${fmtRich(tp.pitfalls)}</div>
-              <div class="deep-topic-row" style="color:#14532d;background:var(--surface-soft);padding:8px 12px;border-radius:8px;margin-top:6px;">
-                <strong>【一线实战抓手】</strong>${fmtRich(tp.clinicalTip)}
-              </div>
-            </div>
-          `).join('')}
+        <div class="p-grid-2">
+          ${(dd.coreTopics || []).map((tp, idx) => {
+            const pThemes = ['blue', 'sky', 'mint', 'peach', 'lav', 'rose'];
+            const shortT = (s) => {
+              const c = String(s || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\s+/g, ' ').trim();
+              const f = c.split(/[。！？；]/)[0] || c;
+              return escHtml(f.length > 42 ? f.slice(0, 41) + '…' : f);
+            };
+            return `
+              <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                <div class="p-card-head">
+                  <div class="p-card-title-row"><span class="p-card-icon">🔬</span><strong>专题 ${idx + 1}：${escHtml(tp.title)}</strong></div>
+                </div>
+                <div class="p-card-body">
+                  <ul class="p-bullets">
+                    <li><strong>机制：</strong>${shortT(tp.mechanism)}</li>
+                    <li><strong>误区：</strong>${shortT(tp.pitfalls)}</li>
+                    <li><strong>抓手：</strong>${shortT(tp.clinicalTip)}</li>
+                  </ul>
+                  <details class="p-raw-drawer">
+                    <summary>展开完整机制深拆、误区与实战抓手 ▾</summary>
+                    <div class="p-raw-body">
+                      <div><strong>【底层机制深拆】</strong>${fmtRich(tp.mechanism)}</div>
+                      <div style="margin-top:6px;color:#9a3412;"><strong>【临床高频误区】</strong>${fmtRich(tp.pitfalls)}</div>
+                      <div style="margin-top:6px;color:#14532d;"><strong>【一线实战抓手】</strong>${fmtRich(tp.clinicalTip)}</div>
+                    </div>
+                  </details>
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       </section>
 
@@ -1246,16 +1266,38 @@
 
                   ${sec.classics && sec.classics.length ? `
                     <div class="sec-subblock-title">📜 经典原典精译与临证心法（${sec.classics.length} 条）</div>
-                    <div class="classics-stack">
-                      ${sec.classics.map((cl) => `
-                        <div class="classic-card">
-                          <div class="classic-source">📜 ${escHtml(cl.source || '经典条文')}</div>
-                          <div class="classic-original">${fmtRich(cl.original || cl.quote || '')}</div>
-                          ${cl.translation ? `<div class="classic-trans"><strong>【白话精译】</strong>${fmtRich(cl.translation)}</div>` : ''}
-                          ${cl.note ? `<div class="classic-trans"><strong>【经义精解】</strong>${fmtRich(cl.note)}</div>` : ''}
-                          ${cl.clinical ? `<div class="classic-clinical"><strong>【临证心法】</strong>${fmtRich(cl.clinical)}</div>` : ''}
-                        </div>
-                      `).join('')}
+                    <div class="p-grid-2">
+                      ${sec.classics.map((cl, ci) => {
+                        const pThemes = ['peach', 'mint', 'blue', 'lav', 'sky', 'rose'];
+                        const origTxt = String(cl.original || cl.quote || '');
+                        const isFullMode = state.courseReadMode === 'full';
+                        const shortO = origTxt.replace(/\*\*/g, '').slice(0, 44) + (origTxt.replace(/\*\*/g, '').length > 44 ? '…' : '');
+                        const shortTr = String(cl.translation || cl.clinical || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42);
+                        return `
+                          <article class="p-card p-theme-${pThemes[ci % pThemes.length]}">
+                            <div class="p-card-head">
+                              <div class="p-card-title-row"><span class="p-card-icon">📜</span><strong>${escHtml(cl.source || '经典条文')}</strong></div>
+                            </div>
+                            <div class="p-card-body">
+                              ${!isFullMode ? `
+                                <ul class="p-bullets">
+                                  <li><strong>原文：</strong>${escHtml(shortO)}</li>
+                                  ${shortTr ? `<li><strong>要义：</strong>${escHtml(shortTr)}</li>` : ''}
+                                </ul>
+                              ` : ''}
+                              <details class="p-raw-drawer" ${isFullMode ? 'open' : ''}>
+                                <summary>${isFullMode ? '原典全文与临证心法' : '展开原文、白话精译与临证心法 ▾'}</summary>
+                                <div class="p-raw-body">
+                                  <div class="classic-original">${fmtRich(origTxt)}</div>
+                                  ${cl.translation ? `<div style="margin-top:5px;"><strong>【白话精译】</strong>${fmtRich(cl.translation)}</div>` : ''}
+                                  ${cl.note ? `<div style="margin-top:5px;"><strong>【经义精解】</strong>${fmtRich(cl.note)}</div>` : ''}
+                                  ${cl.clinical ? `<div style="margin-top:5px;color:#14532d;"><strong>【临证心法】</strong>${fmtRich(cl.clinical)}</div>` : ''}
+                                </div>
+                              </details>
+                            </div>
+                          </article>
+                        `;
+                      }).join('')}
                     </div>
                   ` : ''}
 
@@ -1308,24 +1350,45 @@
 
                   ${cases.length ? `
                     <div class="sec-subblock-title">🩺 典型临床病例 / 经方医案剖析（${cases.length} 宗）</div>
-                    ${cases.map((cs) => `
-                      <div class="case-card">
-                        <div class="case-card-title">🩺 ${escHtml(cs.title || '临床案例')}</div>
-                        <div class="case-grid">
-                          ${cs.patient ? `<div class="case-row"><strong>【患者主诉与病史】</strong>${fmtRich(cs.patient)}</div>` : ''}
-                          ${cs.scenario ? `<div class="case-row"><strong>【临床情境与检查】</strong>${fmtRich(cs.scenario)}</div>` : ''}
-                          ${cs.presentation ? `<div class="case-row"><strong>【病史与四诊/检查】</strong>${fmtRich(cs.presentation)}</div>` : ''}
-                          ${cs.exam ? `<div class="case-row"><strong>【体格检查 / 四诊舌脉】</strong>${fmtRich(cs.exam)}</div>` : ''}
-                          ${cs.diagnosis ? `<div class="case-row"><strong>【临床诊断与辨证】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
-                          ${cs.analysis ? `<div class="case-row"><strong>【鉴别与病机推理】</strong>${fmtRich(cs.analysis)}</div>` : ''}
-                          ${cs.treatment ? `<div class="case-row"><strong>【治法与处方方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
-                          ${cs.management ? `<div class="case-row"><strong>【规范处置与转归】</strong>${fmtRich(cs.management)}</div>` : ''}
-                          ${cs.plan ? `<div class="case-row"><strong>【诊疗方案与转归】</strong>${fmtRich(cs.plan)}</div>` : ''}
-                          ${cs.outcome ? `<div class="case-row"><strong>【复诊效验与转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
-                          ${cs.takeaway ? `<div class="case-row"><strong>【核心临床启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
-                        </div>
-                      </div>
-                    `).join('')}
+                    <div class="p-grid-2">
+                      ${cases.map((cs, csi) => {
+                        const pThemes = ['mint', 'blue', 'sky', 'peach', 'lav', 'rose'];
+                        const isFullMode = state.courseReadMode === 'full';
+                        const sumA = String(cs.patient || cs.scenario || cs.presentation || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42);
+                        const sumB = String(cs.diagnosis || cs.treatment || cs.takeaway || '').replace(/\*\*/g, '').split(/[。！？]/)[0].slice(0, 42);
+                        return `
+                          <article class="p-card p-theme-${pThemes[csi % pThemes.length]}">
+                            <div class="p-card-head">
+                              <div class="p-card-title-row"><span class="p-card-icon">🩺</span><strong>${escHtml(cs.title || '临床案例')}</strong></div>
+                            </div>
+                            <div class="p-card-body">
+                              ${!isFullMode ? `
+                                <ul class="p-bullets">
+                                  ${sumA ? `<li><strong>病史情境：</strong>${escHtml(sumA)}</li>` : ''}
+                                  ${sumB ? `<li><strong>辨治启示：</strong>${escHtml(sumB)}</li>` : ''}
+                                </ul>
+                              ` : ''}
+                              <details class="p-raw-drawer" ${isFullMode ? 'open' : ''}>
+                                <summary>${isFullMode ? '完整病案与推理细节' : '展开完整病史、四诊与处方全案 ▾'}</summary>
+                                <div class="p-raw-body">
+                                  ${cs.patient ? `<div><strong>【患者主诉与病史】</strong>${fmtRich(cs.patient)}</div>` : ''}
+                                  ${cs.scenario ? `<div style="margin-top:4px;"><strong>【临床情境与检查】</strong>${fmtRich(cs.scenario)}</div>` : ''}
+                                  ${cs.presentation ? `<div style="margin-top:4px;"><strong>【病史与四诊/检查】</strong>${fmtRich(cs.presentation)}</div>` : ''}
+                                  ${cs.exam ? `<div style="margin-top:4px;"><strong>【体格检查 / 四诊舌脉】</strong>${fmtRich(cs.exam)}</div>` : ''}
+                                  ${cs.diagnosis ? `<div style="margin-top:4px;"><strong>【临床诊断与辨证】</strong>${fmtRich(cs.diagnosis)}</div>` : ''}
+                                  ${cs.analysis ? `<div style="margin-top:4px;"><strong>【鉴别与病机推理】</strong>${fmtRich(cs.analysis)}</div>` : ''}
+                                  ${cs.treatment ? `<div style="margin-top:4px;"><strong>【治法与处方方案】</strong>${fmtRich(cs.treatment)}</div>` : ''}
+                                  ${cs.management ? `<div style="margin-top:4px;"><strong>【规范处置与转归】</strong>${fmtRich(cs.management)}</div>` : ''}
+                                  ${cs.plan ? `<div style="margin-top:4px;"><strong>【诊疗方案与转归】</strong>${fmtRich(cs.plan)}</div>` : ''}
+                                  ${cs.outcome ? `<div style="margin-top:4px;"><strong>【复诊效验与转归】</strong>${fmtRich(cs.outcome)}</div>` : ''}
+                                  ${cs.takeaway ? `<div style="margin-top:4px;color:#14532d;"><strong>【核心临床启示】</strong>${fmtRich(cs.takeaway)}</div>` : ''}
+                                </div>
+                              </details>
+                            </div>
+                          </article>
+                        `;
+                      }).join('')}
+                    </div>
                   ` : ''}
 
                   ${sec.pearl ? `
@@ -2362,20 +2425,15 @@
 
         const cwSub = state.cwSubTab || 'moves';
         bodyHtml = `
-          <div class="cw-safety-alert">
-            <strong>🛡️ 理性养生与现代医学安全边界总声明：</strong>本专馆系统归纳了陈玉琴“循经指压”与吴清忠《人体使用手册》中广受关注的居家作息、气血调养与指压实践思路，用于<strong>日常亚健康生活调理与中医经络科普研习</strong>。若出现<strong>持续压榨性胸痛胸闷、突发偏瘫言语不清、剧烈头痛、高热不退、咯血黑便、血压骤升、不明原因消瘦</strong>或妊娠期/重大器质性疾病症状，<strong>请立即前往医院急诊规范检查治疗，切勿以“排病反应”拖延病情，绝不可擅自停用降压、降糖、抗凝等处方药！</strong>
-          </div>
-
-          <div class="cw-hero-grid">
-            <div class="cw-hero-img" data-lightbox-img="${escHtml(cw.heroImage || 'assets/images/tcm-chen-wu-acupuressure.jpg')}" data-lightbox-title="${escHtml(cw.title)}" data-lightbox-caption="${escHtml(cw.heroCaption || '')}">
-              <img src="${escHtml(cw.heroImage || 'assets/images/tcm-chen-wu-acupuressure.jpg')}" alt="敲胆经与压心包经循经指压图" />
+          <div class="p-conclusion-box" style="margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+            <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:240px;">
+              <div class="p-conclusion-label">💡 循经指压边界：</div>
+              <ul class="p-conclusion-list">
+                <li><strong>核心一式三招：</strong>敲胆经、早睡造血、压心包经（配不生气、护脾胃），用于日常作息与亚健康调养</li>
+                <li><strong>急危红线：</strong>若遇胸痛胸闷、偏瘫言謇、高热咯血或血压骤升，<strong>立刻医院急诊，绝不以“排病反应”拖延</strong></li>
+              </ul>
             </div>
-            <div>
-              <span class="home-meridian-kicker">📚 源自 ima《循经指压》《人体使用手册》精华原创归纳</span>
-              <h2 style="margin:0 0 8px;font-size:22px;font-family:var(--font-serif);color:#431407;">${escHtml(cw.title)}</h2>
-              <div style="font-size:13.5px;color:#78716c;margin-bottom:10px;">${escHtml(cw.subtitle)}</div>
-              <p style="margin:0;font-size:13.8px;line-height:1.72;color:var(--text);">${fmtRich(cw.heroCaption || '')}</p>
-            </div>
+            <button class="btn-outline" style="padding:5px 11px;font-size:12px;flex-shrink:0;" data-lightbox-img="${escHtml(cw.heroImage || 'assets/images/tcm-chen-wu-acupuressure.jpg')}" data-lightbox-title="${escHtml(cw.title)}" data-lightbox-caption="${escHtml(cw.heroCaption || '')}">🖼️ 查看循经指压图</button>
           </div>
 
           <!-- 清爽四大分块切换（告别十几屏超长页面） -->
@@ -2458,25 +2516,50 @@
                     <div class="meridian-svg-hint"><span>🧍 真人动作示范：轻揉膻中 × 拇指循压心包经</span><span>🔍 点击放大</span></div>
                   </div>
                 </div>
-                <div class="cw-moves-grid">
-                  ${moves.map((mv, idx) => `
-                    <div class="cw-move-card">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <h3>${idx + 1}. ${escHtml(mv.title)}</h3>
-                        <span class="acu-special-tag">${escHtml(mv.tagline)}</span>
-                      </div>
-                      <div class="acu-row"><strong>【核心机理】</strong>${fmtRich(mv.goal)}</div>
-                      <div>
-                        <strong style="font-size:13px;color:#44403c;">【分步实操动作】</strong>
-                        <ol class="cw-move-steps">
-                          ${(mv.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
-                        </ol>
-                      </div>
-                      <div class="acu-pair-row" style="margin-top:2px;"><strong>⏱ 黄金时段与频次：</strong>${fmtRich(mv.timing)}</div>
-                      <div class="acu-method-box"><strong>✨ 有效体感判据：</strong>${fmtRich(mv.feedback)}</div>
-                      <div class="acu-method-box has-danger"><strong>🚨 禁忌与现代医疗边界：</strong>${fmtRich(mv.contraindications)}</div>
-                    </div>
-                  `).join('')}
+                <div class="p-grid-2">
+                  ${moves.map((mv, idx) => {
+                    const pThemes = ['peach', 'mint', 'sky', 'blue', 'lav'];
+                    const shortMv = (s) => {
+                      const c = String(s || '')
+                        .replace(/\*\*(.+?)\*\*/g, '$1')
+                        .replace(/^\s*(?:【[^】]{1,26}】|[①②③④⑤])\s*[：:\s—\-]*/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                      const f = c.split(/[。！？；]/)[0] || c;
+                      return escHtml(f.length > 42 ? f.slice(0, 41) + '…' : f);
+                    };
+                    return `
+                      <article class="p-card p-theme-${pThemes[idx % pThemes.length]}">
+                        <div class="p-card-head">
+                          <div class="p-card-title-row"><span class="p-card-icon">👐</span><strong>${idx + 1}. ${escHtml(mv.title)}</strong></div>
+                          <span class="p-card-badge">一式三招</span>
+                        </div>
+                        <div class="p-card-body">
+                          <ul class="p-bullets">
+                            <li><strong>心法：</strong>${shortMv(mv.tagline)}</li>
+                            <li><strong>机理：</strong>${shortMv(mv.goal)}</li>
+                            <li><strong>时段：</strong>${shortMv(mv.timing)}</li>
+                            <li><strong>禁忌：</strong>${shortMv(mv.contraindications)}</li>
+                          </ul>
+                          <details class="p-raw-drawer">
+                            <summary>展开完整 ${(mv.steps || []).length} 步实操动作、体感判据与禁忌详情 ▾</summary>
+                            <div class="p-raw-body">
+                              <div><strong>【核心机理】</strong>${fmtRich(mv.goal)}</div>
+                              <div style="margin-top:8px;">
+                                <strong>【分步实操动作】</strong>
+                                <ol class="cw-move-steps" style="margin-top:4px;">
+                                  ${(mv.steps || []).map((st) => `<li>${fmtRich(st)}</li>`).join('')}
+                                </ol>
+                              </div>
+                              <div style="margin-top:6px;"><strong>⏱ 黄金时段与频次：</strong>${fmtRich(mv.timing)}</div>
+                              <div style="margin-top:6px;color:#14532d;"><strong>✨ 有效体感判据：</strong>${fmtRich(mv.feedback)}</div>
+                              <div style="margin-top:6px;color:#991b1b;"><strong>🚨 禁忌与现代边界：</strong>${fmtRich(mv.contraindications)}</div>
+                            </div>
+                          </details>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
                 </div>
               </section>
             ` : ''}
@@ -4038,7 +4121,18 @@
     if (cTab) { state.classicsTab = cTab.dataset.classicsTab; syncUrlHash(); render(); window.scrollTo(0, 0); return; }
 
     const wyBtn = target.closest('[data-wuyun-year]');
-    if (wyBtn) { state.wuyunYear = Number(wyBtn.dataset.wuyunYear) || 2026; syncUrlHash(); render(); return; }
+    if (wyBtn) {
+      const yr = Number(wyBtn.dataset.wuyunYear) || 2026;
+      const shouldScroll = !!wyBtn.dataset.wuyunScroll;
+      state.wuyunYear = yr;
+      syncUrlHash();
+      render();
+      if (shouldScroll) {
+        setTimeout(() => scrollToElementById('wuyunCalcAnchor'), 40);
+      }
+      showToast(`✅ 已载入 ${yr} 年五运六气实时排盘`);
+      return;
+    }
 
     const syFilter = target.closest('[data-sanyin-filter]');
     if (syFilter) { state.sanyinFilter = syFilter.dataset.sanyinFilter; render(); return; }
